@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Build output (electron-vite, electron-builder) and caches
+out/
+dist/
+*.tsbuildinfo
+
+# Secrets: only the names-only template is committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Local app data: never commit a database, keyring or backup
+*.db
+*.db-journal
+keyring.json
+*.spendfold
+
+# Test and quality reports
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+reports/
+.stryker-tmp/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors: keep the shared settings, ignore personal ones
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.zed/*
+!.zed/settings.json
+.idea/
+
+# Claude Code: settings.json is shared, local overrides are personal
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
