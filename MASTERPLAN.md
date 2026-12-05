@@ -1,0 +1,648 @@
+# MASTERPLAN: Spendfold
+
+Spendfold is an offline, single-machine desktop application for recording and analysing expenses, organised as **Families → Classes → Expenses**. It is a full redesign of _SaGip_, a Windows Forms application the owner wrote in 2017, built to showcase senior-level desktop engineering on Electron and Node.js.
+
+| Item          | Value                                                                 |
+| ------------- | --------------------------------------------------------------------- |
+| Product name  | Spendfold                                                             |
+| App ID        | `dev.moliveda.spendfold`                                              |
+| Product type  | `desktop`                               |
+| Repository    | `spendfold_desktop` (public, GitHub owner `M-oliveda`, owner-created) |
+| First release | `1.0.0`                                                               |
+| License       | AGPL-3.0-only                                                         |
+| Author        | Mauricio Oliveda                                                      |
+
+Reference project for tooling, process and conventions: [moliveda_web](https://github.com/M-oliveda/moliveda_web). Design system: [origin-ui](https://github.com/M-oliveda/origin-ui_web).
+
+---
+
+## 1. Goals and non-goals
+
+### Goals
+
+- Keep every SaGip core feature (accounts, families, classes, expenses with receipts, filtered lists, printing, PDF, backup and restore, help) and fix its known defects (section 13, Appendix A).
+- Run on **Windows, macOS and Linux** with one codebase.
+- Ship in **English (default), Spanish, French and Portuguese**, including the in-app help.
+- Protect the data at rest: an encrypted SQLite database whose key is derived from the user's password, with a recovery key.
+- Show clean, auditable engineering in a public repository: strict TypeScript, a typed and validated IPC contract, 100% unit and integration coverage, Playwright end-to-end tests on all three operating systems, mutation testing, reproducible CI builds.
+- Produce a ready-to-download build for **every environment** (preview, development, staging, production).
+- Send nothing over the network except the update check (D25, section 2.4).
+
+### Non-goals (for v1.0.0)
+
+- No server, no cloud sync, no telemetry, no crash upload, no analytics.
+- No multi-currency conversion or exchange rates (one app-wide currency, D12).
+- No code signing or notarization (free project, D24).
+- No automatic backups (manual export and import only, D21).
+- No import of SaGip `.db` files.
+- No outside contributions (personal showcase): no `CONTRIBUTING.md`, no issue templates.
+
+---
+
+## 2. Decisions
+
+### 2.1 Confirmed with the owner
+
+| #   | Decision                                                                                                                                                                                                                                          |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | New project, version `1.0.0`, complete redesign. Built in the new folder `spendfold_desktop`; the C# code is deleted by the owner once this project is finished.                                                                                  |
+| D2  | Product name **Spendfold** (renamed from SaGip). Open source under **AGPL-3.0-only**. No serial key. The app credits the author ("Developed by Mauricio Oliveda") in About and Help.                                                              |
+| D3  | Targets: Windows, macOS (Intel and Apple Silicon), Linux.                                                                                                                                                                                         |
+| D4  | Locales: `en` (default), `es`, `fr`, `pt`. In-app help is translated too.                                                                                                                                                                         |
+| D5  | Single user at a time, offline, one machine. Several local accounts with roles are allowed (D16).                                                                                                                                                 |
+| D6  | **Electron** with a **React + Vite SPA** renderer. Expo is not used (it does not target desktop).                                                                                                                                                 |
+| D7  | One window with in-app navigation, dialogs and side sheets.                                                                                                                                                                                       |
+| D8  | **SQLite, one database file** for all data. Dates filter the data; there is no per-month database.                                                                                                                                                |
+| D9  | **Drizzle ORM** on `better-sqlite3-multiple-ciphers` (Prisma cannot open an already-unlocked SQLCipher connection or migrate an encrypted file; see ADR 0001).                                                                                    |
+| D10 | Real foreign keys (`ON DELETE RESTRICT`); renames never orphan rows; IDs are never renumbered.                                                                                                                                                    |
+| D11 | Family names and class names are each **unique across the app** (case-insensitive), as in SaGip.                                                                                                                                                  |
+| D12 | **One app-wide currency** (ISO 4217), chosen at setup and changeable in Settings. Amounts are stored as **integers in the currency's minor unit** (cents for USD/EUR, units for JPY). Users type and read normal decimals.                        |
+| D13 | Dates are stored as ISO `YYYY-MM-DD` and displayed with the **operating system's regional format**, independent of the UI language.                                                                                                               |
+| D14 | Receipts: a **receipt number** (text) separate from **attachments** (files). Several attachments per expense; images and PDFs; the user's original file is always **copied**, never moved.                                                        |
+| D15 | Encryption at rest with **SQLCipher**, key derived from the password (key wrapping, section 4.5).                                                                                                                                                 |
+| D16 | Local accounts with roles `ADMIN`, `EDITOR`, `VIEWER`; passwords processed with **Argon2id**; auto-lock after inactivity; a **recovery key** shown once at setup.                                                                                 |
+| D17 | **No default credentials.** The first launch runs a setup wizard that creates the first admin.                                                                                                                                                    |
+| D18 | UI built directly in code with **origin-ui** (shadcn `base-nova` on Base UI), copied into the repo like `moliveda_web` did. No separate design tool.                                                                                              |
+| D19 | Libraries: TanStack Query (over IPC), TanStack Table, Zustand, React Hook Form + Zod, Tailwind CSS 4, Recharts (origin-ui charts), React Router, i18next.                                                                                         |
+| D20 | Logging with **Winston** to rotating local files. Nothing is sent anywhere.                                                                                                                                                                       |
+| D21 | Backup: **manual Export / Import** of the data. No automatic or scheduled backups.                                                                                                                                                                |
+| D22 | Printing through the system print dialog (`webContents.print`) and PDF through `webContents.printToPDF`, both from an HTML report. Replaces DGVPrinter and iTextSharp.                                                                            |
+| D23 | Latest stable versions of every tool, pinned exactly (section 3).                                                                                                                                                                                 |
+| D24 | No code-signing certificates. Builds are unsigned (ad-hoc signed on macOS); OS warnings are documented for users.                                                                                                                                 |
+| D25 | Auto-update on Windows (NSIS) and Linux (AppImage). On macOS (and `.deb`) the app shows "A new version is available" with a link to the release page.                                                                                             |
+| D26 | Installer delivery: preview and development builds as **GitHub Actions artifacts**; staging as a GitHub **pre-release** `vX.Y.Z-rc.N`; production as a GitHub **release** `vX.Y.Z`.                                                               |
+| D27 | The Windows installer lets the user choose **all users** or **only me**.                                                                                                                                                                          |
+| D28 | Data folder: `Documents/Spendfold` (section 4.4).                                                                                                                                                                                                 |
+| D29 | Lists use **free ranges** (period, amounts) with pagination instead of fixed presets. The default period is the current month, with a period selector.                                                                                            |
+| D30 | Keep "hide row before printing" (excludes a row from the current printout without deleting it).                                                                                                                                                   |
+| D31 | Reuse as much of `moliveda_web`'s process as possible: `AGENTS.md` (copied and adapted) with its Mandatory Rules, `CLAUDE.md` symlink, Husky, Gitmoji, signed commits, gitleaks, CODEOWNERS, Dependabot, REUSE, CodeQL, Scorecard, Stryker, ADRs. |
+| D32 | Testing: 100% coverage gate on unit and integration tests, real SQLite in integration tests, Playwright end-to-end tests on Electron.                                                                                                             |
+| D33 | Checks run in Docker Compose. Packaging, launching the GUI, and end-to-end tests on Windows and macOS are host-only exceptions.                                                                                                                   |
+
+### 2.2 Recommended features accepted by the owner
+
+| #   | Feature                                                                                                              | Release |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ------- |
+| F1  | Dashboard: month total, change against the previous month, top families and classes, 12-month trend, recent expenses | 1.0.0   |
+| F2  | Reports across any period, grouped by family, class or month                                                         | 1.0.0   |
+| F3  | CSV export of lists and reports                                                                                      | 1.0.0   |
+| F4  | Command palette (`Ctrl/Cmd+K`) and keyboard shortcuts                                                                | 1.0.0   |
+| F5  | Audit log of who created, changed or deleted what (admin only)                                                       | 1.0.0   |
+| F6  | Light, dark and system themes                                                                                        | 1.0.0   |
+| F7  | Monthly budgets per family with in-app alerts                                                                        | 1.1.0   |
+| F8  | Excel (`.xlsx`) export                                                                                               | 1.1.0   |
+
+### 2.3 Open items
+
+| #   | Item                                                                                                                                                                                             | Needed before |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| O1  | ~~Name check~~ **Resolved:** "Expensia" and "Outlay" were already used by expense apps; the owner chose **Spendfold** (no exact match found on 2026-12-04; closest names are Fold and Spendful). | Done          |
+| O2  | GitHub repository created by the owner (`M-oliveda/spendfold_desktop`, public), with `main` and `develop`.                                                                                       | Phase 0       |
+| O3  | Verify that `electron-updater` accepts an `rc` pre-release channel. If it does not, staging uses `vX.Y.Z-beta.N` (same flow, different suffix).                                                  | Phase 3       |
+
+### 2.4 Assumptions (change them by telling the owner's agent)
+
+- The currency can be changed only while no expenses exist, because the meaning of a stored minor unit depends on the currency (USD cents ≠ JPY yen).
+- The UI language defaults to the OS language when supported, else English. Language and theme are app-wide (not per user) so the lock screen is already translated.
+- The update check runs at startup and can be turned off in Settings. It downloads release metadata from GitHub and sends no user data.
+- Auto-lock defaults to 15 minutes of inactivity (configurable 1–120, or off).
+- Attachments: PNG, JPEG, WebP and PDF only, at most 10 MB each and 5 per expense, checked by file signature, not by extension.
+
+---
+
+## 3. Tech stack
+
+Versions observed on 2026-12-04. Phase 1 pins the latest stable versions exactly (no `^`), and Dependabot proposes upgrades.
+
+| Area          | Choice                                                                                                                                 | Version seen                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Runtime       | Electron                                                                                                                               | 45.6.1                                         |
+| Tooling Node  | Node.js (same major as `moliveda_web`), npm                                                                                            | 26.x                                           |
+| Build         | electron-vite + Vite                                                                                                                   | 6.0.0 / 8.4.1                                  |
+| Packaging     | electron-builder                                                                                                                       | 26.18.0                                        |
+| Updates       | electron-updater                                                                                                                       | 6.8.11                                         |
+| Language      | TypeScript `strict` (see note)                                                                                                         | 6.0.x or 7.x                                   |
+| UI            | React, React Router, Tailwind CSS 4, origin-ui (`@base-ui/react`), lucide-react                                                        | 19.3.1 / 8.5.3 / 4.3.5 / 1.9.0                 |
+| Data fetching | TanStack Query (IPC transport)                                                                                                         | 5.108.4                                        |
+| Tables        | TanStack Table                                                                                                                         | 9.3.1                                          |
+| State         | Zustand (`src/renderer/src/stores/`)                                                                                                   | 5.1.0                                          |
+| Forms         | React Hook Form + `@hookform/resolvers` + Zod                                                                                          | 7.92.0 / 4.6.7                                 |
+| i18n          | i18next + react-i18next (main and renderer)                                                                                            | 27.2.11 / 18.0.3                               |
+| Charts        | Recharts (through origin-ui `chart`)                                                                                                   | 3.11.3                                         |
+| Database      | `better-sqlite3-multiple-ciphers` + Drizzle ORM + drizzle-kit                                                                          | 13.2.0 / 0.45.4 / 0.31.11                      |
+| Password KDF  | `@node-rs/argon2` (Argon2id, prebuilt binaries)                                                                                        | 2.2.2                                          |
+| Logging       | Winston + `winston-daily-rotate-file`                                                                                                  | 3.19.0 / 5.0.0                                 |
+| Zip (backup)  | `fflate` (pure JavaScript)                                                                                                             | latest                                         |
+| Excel (1.1.0) | `exceljs`                                                                                                                              | 4.4.0                                          |
+| Tests         | Vitest, Testing Library, jsdom, Playwright (`_electron`), `@axe-core/playwright`, Stryker                                              | Vitest 5.1.2, Playwright 1.65.2, others latest |
+| Quality       | ESLint (flat config, `typescript-eslint`, `eslint-plugin-boundaries`, Airbnb-equivalent rules), Prettier, Husky, lint-staged, gitleaks | –                                              |
+
+**TypeScript note:** npm already lists TypeScript 7 (the native compiler). Phase 1 uses 7.x only if `typescript-eslint` and electron-vite support it; otherwise it pins 6.0.x like `moliveda_web`. The choice is recorded in an ADR.
+
+---
+
+## 4. Architecture
+
+```mermaid
+flowchart LR
+    R["Renderer<br/>React SPA, sandboxed<br/>(Router, origin-ui, TanStack Query,<br/>Zustand stores, i18next)"]
+    P["Preload<br/>(sandboxed)<br/>contextBridge.exposeInMainWorld<br/>typed API from IPC contract"]
+    M["Main process<br/>(Node.js, privileged)<br/>IPC router, services + repositories,<br/>session, crypto/keyring, updater,<br/>logger, i18n"]
+    DB[("spendfold.db<br/>SQLCipher")]
+    K["keyring.json<br/>wrapped DEK"]
+    L["logs/<br/>Winston JSON"]
+    S["src/shared/<br/>IPC contract, Zod schemas,<br/>money, dates, error codes, roles"]
+    
+    R -->|"window.spendfold.*"| P
+    P -->|"ipcRenderer.invoke<br/>(allow-listed channels)"| M
+    M --> DB
+    M --> K
+    M --> L
+    R -.-> S
+    P -.-> S
+    M -.-> S
+    
+    style S fill:#e1f5ff,stroke:#0066cc
+```
+
+### 4.1 Process model and security baseline
+
+- Every `BrowserWindow`: `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, `webSecurity: true`, `spellcheck` per locale, no `@electron/remote`.
+- The renderer loads from a custom privileged scheme **`app://spendfold/`** (registered with `protocol.handle`) instead of `file://`. Paths resolve only inside the packaged renderer folder (path traversal rejected).
+- **Content-Security-Policy** set on every response of `app://`: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. Fonts are bundled (`@fontsource`), no remote resources. Dev mode adds only what the Vite dev server needs. Because `script-src` forbids `eval`, Zod runs with `z.config({ jitless: true })` (as in `moliveda_web`), and no dependency may inject `<style>` elements at runtime (checked in the Phase 2 spike).
+- Navigation locked: `will-navigate` and `will-redirect` denied outside `app://spendfold/`; `setWindowOpenHandler` denies every popup and opens only allow-listed `https://` links (the GitHub repository and releases) with `shell.openExternal`.
+- `session.setPermissionRequestHandler` and `setPermissionCheckHandler` deny everything (no camera, microphone, notifications from web content, geolocation).
+- **Electron Fuses** (`@electron/fuses` at packaging): `RunAsNode` off, `EnableNodeOptionsEnvironmentVariable` off, `EnableNodeCliInspectArguments` off, `EnableCookieEncryption` on, `EnableEmbeddedAsarIntegrityValidation` on, `OnlyLoadAppFromAsar` on.
+- Native modules (`better-sqlite3-multiple-ciphers`, `@node-rs/argon2`) are unpacked from the ASAR (`asarUnpack`) and loaded only in the main process.
+- `app.requestSingleInstanceLock()`: a second launch focuses the existing window (the database must have one writer).
+
+### 4.2 Typed IPC contract
+
+One contract in `src/shared/ipc/contract.ts` lists every channel with its input schema, output schema and required role. The main router, the preload API and the renderer client are all derived from it, so a channel cannot exist in one layer only.
+
+```ts
+// src/shared/ipc/contract.ts (shape only)
+export const ipcContract = {
+  "expenses:list": {
+    input: expenseListQuerySchema,
+    output: pagedSchema(expenseRowSchema),
+    role: "VIEWER",
+  },
+  "expenses:create": {
+    input: expenseCreateSchema,
+    output: expenseSchema,
+    role: "EDITOR",
+  },
+} as const satisfies IpcContract;
+```
+
+Router rules (in this order) for every `ipcMain.handle`:
+
+1. **Sender check:** reject unless `event.senderFrame` belongs to the main window and its URL is `app://spendfold/…`.
+2. **Channel allow-list:** only channels in the contract are registered; anything else is never handled.
+3. **Input validation** with the channel's Zod schema (`safeParse`); failure returns `VALIDATION_FAILED` with field issues.
+4. **Session and role check:** locked session → `SESSION_LOCKED`; insufficient role → `FORBIDDEN`. Roles never come from the renderer.
+5. **Service call** with a per-call correlation id for logs.
+6. **Output validation** in development and tests (catches leaks such as returning a password field).
+7. **Result envelope:** `{ ok: true, data } | { ok: false, error: { code, params } }`. Electron loses custom `Error` properties across IPC, so errors travel as data and the renderer maps `code` to a translated message.
+
+One-way events (main → renderer) are also in the contract: `session:locked`, `update:available`, `menu:command`.
+
+### 4.3 Data model (Drizzle, `src/main/db/schema.ts`)
+
+Tables are `snake_case`, plural; models are PascalCase; enums are UPPERCASE strings. Migrations are generated with `drizzle-kit generate` (no database connection needed), committed under `drizzle/`, shipped in the app resources and applied at runtime with Drizzle's `migrate()` right after unlock.
+
+| Table             | Columns (constraints)                                                                                                                                                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`           | `id` PK · `username` UNIQUE COLLATE NOCASE · `display_name` · `role` CHECK IN (`ADMIN`,`EDITOR`,`VIEWER`) · `must_change_password` · `is_active` · `last_login_at` · `created_at` · `updated_at`                                                                             |
+| `settings`        | single row: `currency` (ISO 4217) · `report_title` · `auto_lock_minutes` · `update_check_enabled` · `updated_at`                                                                                                                                                             |
+| `families`        | `id` PK · `name` UNIQUE COLLATE NOCASE (1–80 chars) · `description` (≤ 500) · `created_at` · `updated_at`                                                                                                                                                                    |
+| `classes`         | `id` PK · `family_id` FK → `families` ON DELETE RESTRICT · `name` UNIQUE COLLATE NOCASE · `description` · timestamps · INDEX (`family_id`)                                                                                                                                   |
+| `expenses`        | `id` PK · `class_id` FK → `classes` ON DELETE RESTRICT · `spent_on` TEXT ISO date · `amount_minor` INTEGER CHECK (> 0 and ≤ 10¹⁵) · `receipt_number` (≤ 64) · `notes` (≤ 1000) · `created_by` FK → `users` · timestamps · INDEX (`spent_on`), INDEX (`class_id`, `spent_on`) |
+| `attachments`     | `id` PK · `expense_id` FK → `expenses` ON DELETE CASCADE · `file_name` · `mime_type` · `size_bytes` · `sha256` · `content` BLOB · `created_at`                                                                                                                               |
+| `audit_events`    | `id` PK · `user_id` FK · `action` (`CREATE`,`UPDATE`,`DELETE`,`LOGIN`,`EXPORT`,`IMPORT`, …) · `entity` · `entity_id` · `at` · INDEX (`at`)                                                                                                                                   |
+| `budgets` (1.1.0) | `id` PK · `family_id` FK ON DELETE CASCADE UNIQUE · `amount_minor` · timestamps                                                                                                                                                                                              |
+
+- The family of an expense is derived through its class, so it cannot disagree.
+- Attachments live **inside the encrypted database** (ADR 0003): they are encrypted for free, the backup is one file, and nothing in `Documents` can leak a receipt.
+- Connection pragmas: `foreign_keys = ON`, `journal_mode = DELETE` (no `-wal`/`-shm` side files, safer when `Documents` is synced by OneDrive or iCloud), `busy_timeout`, `secure_delete = ON`.
+- Multi-step writes (expense + attachments + audit event) run in one transaction.
+- Queries select explicit columns, filter and paginate in SQL (`LIMIT`/`OFFSET` with a total count), and are parameterised by Drizzle. Sort columns come from a Zod enum, never from free text.
+
+### 4.4 Files on disk
+
+```text
+Documents/Spendfold/              (production)
+├── spendfold.db                  encrypted SQLite (SQLCipher 4 format)
+├── keyring.json                 wrapped data keys, no secrets in clear (4.5)
+├── preferences.json             language, theme, window bounds (non-sensitive, readable before unlock)
+└── logs/spendfold-YYYY-MM-DD.log JSON lines, rotated
+```
+
+- Each non-production environment has its own data folder (`Documents/Spendfold-local`, `-preview`, `-dev`, `-rc`), app ID (`dev.moliveda.spendfold.local`, `.preview`, `.dev`, `.rc`) and product name (`Spendfold Local`, `Spendfold Preview`, `Spendfold Dev`, `Spendfold RC`), as listed in section 10.1, so a tester can install them beside production without touching real data.
+- `SPENDFOLD_DATA_DIR` overrides the folder for development and tests.
+- If `Documents` is missing (some Linux setups), the app falls back to `app.getPath("userData")` and shows the path in Settings ("Open data folder").
+
+### 4.5 Encryption, accounts and sessions
+
+- **Data Encryption Key (DEK):** 32 random bytes from `crypto.randomBytes`, created at setup. The database is opened with the raw key (`PRAGMA key = "x'…'"`), using the SQLCipher 4 cipher configuration so the file is also readable with standard SQLCipher tools given the key (verified in the Phase 2 spike).
+- **Key wrapping:** for each user, `KEK = Argon2id(password, salt; m = 64 MiB, t = 3, p = 1)`; the DEK is wrapped with AES-256-GCM (`node:crypto`). `keyring.json` stores per user only `{ username, salt, kdfParams, iv, wrappedDek, tag }`. A wrong password fails the GCM tag check; there is no separate password hash to attack.
+- **Recovery key:** 128 random bits shown once at setup as grouped Base32 (`XXXX-XXXX-…`), which the admin must confirm by retyping part of it. It wraps the DEK the same way. It resets an admin's password. An admin can generate a new one (the old one stops working). Losing every password and the recovery key means the data cannot be recovered; the wizard says so plainly.
+- **Login:** unwrap the DEK → open the database → load the user row → reject if `is_active` is false → if `must_change_password`, force a change. Failed attempts add a growing delay (1 s, 2 s, 4 s … capped at 30 s).
+- **Users (admin):** creating a user or resetting a password sets a temporary password and `must_change_password`. Changing a password re-wraps the DEK. Deactivating a user removes their keyring entry. The last active admin cannot be removed or demoted.
+- **Roles** (enforced in the IPC router):
+
+| Capability                                                  | VIEWER | EDITOR | ADMIN |
+| ----------------------------------------------------------- | :----: | :----: | :---: |
+| Dashboard, lists, reports, print, PDF, CSV                  |   ✓    |   ✓    |   ✓   |
+| Create, edit, delete families, classes, expenses            |        |   ✓    |   ✓   |
+| Users, recovery key, audit log, currency, export and import |        |        |   ✓   |
+| Own password, language, theme                               |   ✓    |   ✓    |   ✓   |
+
+- **Session:** the DEK lives only in main-process memory. Lock (manual, `Ctrl/Cmd+L`, auto-lock, or system sleep and screen lock through `powerMonitor`) closes the database, overwrites the key buffer and sends `session:locked`; the renderer clears the TanStack Query cache and shows the lock screen.
+
+### 4.6 Features and screens (renderer routes)
+
+| Route                   | Screen                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/setup`                | First-run wizard: language → theme → currency → admin account → recovery key (show, confirm) → done                                                                                                                                                                                                                                                                                                          |
+| `/lock`                 | Sign in / unlock; "Forgot password" → recovery key flow                                                                                                                                                                                                                                                                                                                                                      |
+| `/`                     | Dashboard (F1)                                                                                                                                                                                                                                                                                                                                                                                               |
+| `/expenses`             | Table with period selector (this month, last month, this year, last 12 months, custom range), filters (family, class, amount min–max, has attachment, text in receipt number or notes), sortable columns, pagination, summary bar (count, total, average, min, max), "hide from print" per row, print, PDF, CSV. Create and edit in a side sheet with attachment drop zone and in-app image and PDF preview. |
+| `/families`, `/classes` | Tables with search, sort, usage count; create, edit, delete (blocked with a clear message when in use)                                                                                                                                                                                                                                                                                                       |
+| `/reports`              | Period report grouped by family, class or month, with chart and table; print, PDF, CSV                                                                                                                                                                                                                                                                                                                       |
+| `/users`                | Admin: users, roles, activate or deactivate, reset password, new recovery key                                                                                                                                                                                                                                                                                                                                |
+| `/audit`                | Admin: audit log with filters                                                                                                                                                                                                                                                                                                                                                                                |
+| `/settings`             | Language, theme, currency, report title, auto-lock, update check, data folder, export and import data, change own password                                                                                                                                                                                                                                                                                   |
+| `/help/*`               | Help center (4.9)                                                                                                                                                                                                                                                                                                                                                                                            |
+
+Layout: origin-ui sidebar (collapsible), header with breadcrumbs and the command palette, `sonner` toasts for results, confirmation dialogs for destructive actions, a guard that asks before leaving a form with unsaved changes (replaces SaGip's "¿Desea salir?" prompts). Minimum window size 1024 × 700; size and position are remembered. Native application menu with the same commands (required on macOS) and translated labels.
+
+### 4.7 Money and dates (`src/shared/`)
+
+- `money.ts`: `toMinor(input, currency, locale)` parses locale-formatted input (`1.234,56` or `1,234.56`) with the currency's fraction digits from `Intl.NumberFormat(…).resolvedOptions()`; `formatMoney(minor, currency, locale)`. Sums and averages run on integers (`SUM` in SQL); averages round half-even at display only.
+- Supported currencies: the ISO 4217 list from `Intl.supportedValuesOf("currency")`, with common ones (USD, EUR, GBP, JPY, CAD, AUD, CHF, MXN, BRL, ARS, CLP, COP) first.
+- `dates.ts`: ISO storage, display with `Intl.DateTimeFormat` using the OS regional locale (`app.getSystemLocale()` from main), first day of the week from the same locale in the date picker.
+
+### 4.8 Printing, PDF and exports
+
+- Reports render in a dedicated, hidden, sandboxed `print` window (`src/renderer/print.html`, same CSP) that receives a validated report model over IPC. Layout: report title from Settings, period, generation date, table, summary footer (count, total, min, max, average), page numbers; A4 or Letter from locale; portrait or landscape chosen by the user.
+- **Print:** `webContents.print({ silent: false })` (system dialog). **PDF:** `webContents.printToPDF` → native save dialog → written by main.
+- Rows marked "hide from print" are left out of that printout and its totals (the footer says "N rows hidden").
+- **CSV:** RFC 4180, UTF-8 with BOM (Excel-friendly), formula-injection guard (cells starting with `= + - @` are prefixed with `'`).
+- **Excel (1.1.0):** `exceljs` with typed number and date cells.
+
+### 4.9 Internationalisation and help
+
+- `locales/{en,es,fr,pt}/{common,app,errors,help}.json`, shared by main (menus, dialogs, reports) and renderer. ICU-style plurals; dates, numbers and currency through `Intl`, never hand-formatted.
+- Spanish, French and Portuguese are owner-reviewed, tracked in `locales/REVIEW.md` like `moliveda_web`'s `messages/REVIEW.md`. A test fails when a key is missing in any locale.
+- Help center: Getting started, Families and classes, Expenses and attachments, Reports and printing, Users and roles, Security and recovery key, Backup, Keyboard shortcuts, **Error codes**, About (version, author, AGPL notice, third-party notices). Content is Markdown per locale rendered with `react-markdown` **without raw HTML**, searchable.
+- Error codes: every `AppError` has a stable code (`SPF-1xxx` storage, `SPF-2xxx` validation, `SPF-3xxx` auth, `SPF-4xxx` files, `SPF-5xxx` backup, `SPF-9xxx` unexpected) with a translated message and a help entry. This replaces SaGip's codes 1–11.
+
+### 4.10 Backup (manual export and import)
+
+- **Export** (admin): writes `Spendfold-backup-YYYY-MM-DD.spendfold`, a zip (`fflate`) with the encrypted database copy (SQLite online backup API; the Phase 2 spike confirms the copy stays encrypted, otherwise `VACUUM INTO` on the keyed connection), `keyring.json` and `manifest.json` (app version, schema version, created at, SHA-256 of each entry).
+- **Import** (admin): validate the manifest and hashes → refuse a newer schema than the app → ask for a password valid **in the backup** (proves it can be opened) → write to a temp file, then atomically replace; keep the previous files as `*.previous` until the imported database opens and migrates, else roll back → lock and ask to sign in again.
+
+### 4.11 Logging and diagnostics
+
+- Winston in main: JSON lines, `defaultMeta: { service: "spendfold", version, env }`, `winston-daily-rotate-file` (14 days, 10 MB per file), level `info` (`debug` only in development).
+- Renderer logs go through a contract channel (`log:write`), validated and rate-limited.
+- Every IPC call logs channel, correlation id, duration and outcome code. **Never logged:** passwords, keys, recovery keys, amounts, notes, file contents, usernames other than the id.
+- `uncaughtException`, `unhandledRejection`, `render-process-gone` and `child-process-gone` are logged; the user sees a recovery screen. Electron's `crashReporter` is not started (nothing uploaded).
+- Help → "Open logs folder" lets the user attach logs to a GitHub issue by choice.
+
+### 4.12 Updates
+
+- `electron-updater` with the GitHub provider. Windows NSIS and Linux AppImage: download in the background, install on quit after the user agrees. macOS and `.deb`: `autoDownload = false`; show the new version with a link to the release page (D25).
+- Pre-release builds (`-rc.N`) set `allowPrerelease = true` so testers follow the staging channel; production builds only see stable releases.
+- Development and preview builds never check for updates.
+
+### 4.13 Accessibility and UX quality
+
+- WCAG 2.2 AA: keyboard reachable everything, visible focus, labelled controls, `aria-live` status for saves and errors, no color-only meaning (amount changes show an arrow and text), contrast checked by `@axe-core/playwright` on every screen in both themes.
+- Respects `prefers-reduced-motion`, OS high-contrast and font scaling (rem units).
+- Empty, loading, error and success states for every data screen.
+
+---
+
+## 5. Folder structure
+
+```text
+spendfold_desktop/
+├── .claude/
+│   ├── settings.json                # deny and ask lists, attribution off (from moliveda_web, adapted)
+│   ├── hooks/block-lint-suppressions.sh  # PreToolUse hook for the no-suppression rule
+│   └── skills/                      # verify, add-locale-string, release
+├── .github/
+│   ├── workflows/                   # ci, build-artifacts, release-rc, release, codeql, scorecard, scheduled
+│   ├── CODEOWNERS · dependabot.yml · PULL_REQUEST_TEMPLATE.md · release.yml
+├── .husky/                          # pre-commit, commit-msg, pre-push (from moliveda_web)
+├── build/                           # electron-builder resources: icons, entitlements.mac.plist, installer.nsh
+├── docker/                          # e2e image helpers (Xvfb)
+├── docs/
+│   ├── adr/                         # 0000-template … (section 6)
+│   └── runbooks/                    # release, rollback, install-unsigned-builds, recovery
+├── drizzle/                         # generated SQL migrations (committed)
+├── e2e/                             # Playwright specs, fixtures (launch app with temp data dir)
+├── locales/{en,es,fr,pt}/           # common, app, errors, help (+ help/*.md)
+├── scripts/                         # check-locales.ts, smoke-packaged.ts, release helpers
+├── src/
+│   ├── main/
+│   │   ├── index.ts                 # bootstrap only
+│   │   ├── app/                     # lifecycle, window, menu, protocol, security, single-instance
+│   │   ├── ipc/                     # router, sender guard, result envelope
+│   │   ├── db/                      # client (open with key), schema, migrate
+│   │   ├── crypto/                  # kdf, keyring, recovery-key
+│   │   ├── session/                 # session store, auto-lock, power events
+│   │   ├── features/                # one folder per domain: service.ts, repository.ts, handlers.ts, *.test.ts
+│   │   │   ├── auth/ users/ families/ classes/ expenses/ attachments/
+│   │   │   ├── dashboard/ reports/ settings/ backup/ audit/
+│   │   ├── print/                   # print window, PDF
+│   │   ├── updater/
+│   │   ├── i18n/
+│   │   └── lib/                     # logger, paths, errors, clock
+│   ├── preload/
+│   │   └── index.ts                 # contextBridge API built from the contract
+│   ├── shared/                      # no Node or DOM imports
+│   │   ├── ipc/contract.ts
+│   │   ├── schemas/                 # Zod: family, class, expense, user, settings, report, backup
+│   │   ├── money.ts · dates.ts · errors.ts · roles.ts · currencies.ts
+│   └── renderer/
+│       ├── index.html · print.html
+│       └── src/
+│           ├── app/                 # router, providers (query, i18n, theme), error boundary
+│           ├── components/ui/       # origin-ui components (copied)
+│           ├── components/layout/   # sidebar, header, command palette, page shell
+│           ├── features/            # setup, lock, dashboard, expenses, families, classes, reports, users, audit, settings, help
+│           │   └── <feature>/       # pages, components, hooks (queries), zod.ts (form schemas from shared)
+│           ├── stores/              # Zustand: ui, session, print selection
+│           ├── lib/                 # ipc client, query client, format helpers
+│           ├── i18n/
+│           └── styles/globals.css   # origin-ui tokens (Tailwind 4 CSS config)
+├── AGENTS.md · CLAUDE.md → AGENTS.md · DESIGN.md · MASTERPLAN.md · README.md
+├── LICENSE · LICENSES/ · REUSE.toml · THIRD_PARTY_NOTICES.md · SECURITY.md
+├── .vscode/ · .zed/                 # shared editor settings (format on save with the project's Prettier)
+├── .env.example · .editorconfig · .gitignore · .markdownlint.json · .npmrc · .nvmrc · .prettierrc.json · .prettierignore
+├── docker-compose.yaml · Dockerfile
+├── electron.vite.config.ts · electron-builder.yml · drizzle.config.ts
+├── eslint.config.mts · playwright.config.ts · vitest.config.ts · stryker.config.json
+└── tsconfig.json · tsconfig.node.json · tsconfig.web.json
+```
+
+Import boundaries (enforced by `eslint-plugin-boundaries`): `renderer` → `shared` only; `preload` → `shared` and `electron`; `main` → `shared`; `shared` imports nothing from the other three. Inside `main`, `handlers` → `service` → `repository` → `db`; services never import Electron (testable in plain Node).
+
+---
+
+## 6. Conventions and ADRs
+
+- Charter rules apply: SOLID, Repository pattern (repositories), Factory (`createApp`, `createDb`), dependency injection by constructor parameters (clock, logger, db), named exports, `interface` names with the `I` prefix, `PascalCase` types, `UPPER_SNAKE_CASE` exported constants, explicit return types on exported functions, no `any`, no non-null assertions, files under ~500 lines, JSDoc/TSDoc on public APIs.
+- Prettier with the charter's `.prettierrc.json` plus `prettier-plugin-tailwindcss`; ESLint zero warnings; no lint-suppression comments (`AGENTS.md` rule, from `moliveda_web`).
+- No user-facing literals in JSX (all through i18next), like `moliveda_web`.
+- `DESIGN.md` is a verbatim copy of origin-ui's `design-spec.md`; only its tokens, fonts and components are used.
+
+Initial ADRs (`docs/adr/`):
+
+| ADR  | Title                                                                    |
+| ---- | ------------------------------------------------------------------------ |
+| 0001 | Drizzle ORM instead of Prisma (SQLCipher connection, runtime migrations) |
+| 0002 | SQLCipher with Argon2id key wrapping and a recovery key                  |
+| 0003 | Attachments stored as BLOBs inside the encrypted database                |
+| 0004 | Money as integer minor units with one app-wide currency                  |
+| 0005 | `app://` custom protocol, strict CSP and Electron Fuses                  |
+| 0006 | Typed IPC contract with result envelopes                                 |
+| 0007 | Unsigned distribution through GitHub Releases and Actions artifacts      |
+| 0008 | Docker for checks only; native packaging on per-OS runners               |
+| 0009 | TypeScript version choice (6.x or 7.x)                                   |
+
+---
+
+## 7. Testing strategy
+
+Pyramid from the charter. **100% statements, branches, functions and lines** (Vitest thresholds, as in `moliveda_web`), with file-level exclusions listed and justified in `vitest.config.ts` (Electron bootstrap glue that only end-to-end tests can reach: `src/main/index.ts`, `app/window.ts`, `app/menu.ts`, `updater/`).
+
+| Level          | Scope                                                                                                                                                                                                                                                                                    | Tooling                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Unit           | `shared/` (money parsing per locale and currency, dates, schemas, error mapping), services with injected fakes, IPC router guards with fake events, stores                                                                                                                               | Vitest                                                                  |
+| Integration    | Repositories and services against a **real encrypted SQLite file** in a temp dir with migrations applied; keyring and recovery flows with real Argon2id (test-only lower cost params); backup export → import round trip; CSV output                                                     | Vitest (Node, in Docker)                                                |
+| Component      | Renderer screens with Testing Library; IPC mocked at the `window.spendfold` boundary; loading, empty, error and success states; forms and validation messages in all locales                                                                                                             | Vitest + jsdom                                                          |
+| End-to-end     | Packaged-like app via Playwright `_electron.launch` with `SPENDFOLD_DATA_DIR` per test: setup wizard, lock and unlock, auto-lock, recovery key, roles, CRUD, filters and pagination, attachments, print to PDF, CSV, export and import, language and theme switch, axe checks per screen | Playwright (Linux in Docker with Xvfb; Windows and macOS on CI runners) |
+| Visual         | Key screens in light and dark, 2 locales (Linux only, like `moliveda_web`)                                                                                                                                                                                                               | Playwright snapshots                                                    |
+| Packaged smoke | Install or unpack the built artifact on each OS, launch, reach the setup screen, quit cleanly                                                                                                                                                                                            | `scripts/smoke-packaged.ts` in CI                                       |
+| Mutation       | `src/shared/` and `src/main/features/`                                                                                                                                                                                                                                                   | Stryker (weekly, `scheduled.yml`)                                       |
+
+Native-module note: tests run under Node, the app under Electron (different ABI). The Docker `dev` service keeps its own `node_modules` volume built for Node; the host's `node_modules` is rebuilt for Electron by `electron-builder install-app-deps` in `postinstall`.
+
+---
+
+## 8. Docker and local development
+
+- `Dockerfile` (single, multi-stage): `base` (Node 26 slim + build tools for native modules) → `deps` → `dev` (lint, typecheck, unit, integration, coverage) → `e2e` (adds Xvfb and Electron system libraries). No runtime image: the product is not a server.
+- `docker-compose.yaml` (local only): service `dev` with a bind mount and a named `node_modules` volume; profile `e2e` for Linux end-to-end tests.
+- **Host-only exceptions** (`AGENTS.md`): `npm run dev` (opens the Electron window), `npm run package*`, end-to-end tests on Windows and macOS, and Git hooks.
+- README gets the charter's **Docker Operations** section, adapted (no staging or production compose overrides; those environments are installers).
+
+---
+
+## 9. Git, branching, versioning
+
+- Repository `spendfold_desktop`, created by the owner (O2). Initial `main`: `README.md`, `LICENSE` (AGPL-3.0-only, verbatim) and the files needed to start; `develop` created from it.
+- **GitFlow** as in `moliveda_web`: `main`, `develop`, `feature/*`, `release/x.y.z`, `hotfix/*`.
+- Rulesets on `main` and `develop`: PR required, single required check `CI passed`, conversation resolution, no force push, no deletion, **signed commits required**.
+- **Gitmoji** commit messages enforced by `.husky/commit-msg`; `pre-commit` (signing check, secret-file block, gitleaks, lint-staged, typecheck); `pre-push` (related tests). Never bypassed.
+- `AGENTS.md` Mandatory Rules copied from `moliveda_web` and adapted: human approval per commit, push and PR; no AI attribution in commits or PRs; checks in Docker Compose; never read secrets; ask before guessing; no lint suppressions. Removed: Stitch design rule (D18) and cloud deploy rules (no cloud).
+- Semantic Versioning. Development starts at `0.1.0`; the first public release is `1.0.0`. The version is bumped on the release branch. Tags are created **only** by the release workflows.
+
+---
+
+## 10. Environments and delivery
+
+### 10.1 Environment matrix
+
+| Environment | Git source        | Build version        | App ID / data folder                                             | Delivery                                                  | Updates        |
+| ----------- | ----------------- | -------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- | -------------- |
+| local       | any               | from `package.json`  | `.local` / `Documents/Spendfold-local` (or `SPENDFOLD_DATA_DIR`) | `npm run dev`, or `npm run package` for a local installer | off            |
+| preview     | PR into `develop` | `X.Y.Z-pr.<n>.<run>` | `.preview` / `Documents/Spendfold-preview`                       | Actions artifacts (14 days), link posted on the PR        | off            |
+| development | `develop`         | `X.Y.Z-dev.<run>`    | `.dev` / `Documents/Spendfold-dev`                               | Actions artifacts (30 days)                               | off            |
+| staging     | `release/x.y.z`   | `X.Y.Z-rc.<n>`       | `.rc` / `Documents/Spendfold-rc`                                 | GitHub **pre-release** `vX.Y.Z-rc.<n>`                    | rc channel     |
+| production  | `main`            | `X.Y.Z`              | `dev.moliveda.spendfold` / `Documents/Spendfold`                 | GitHub **release** `vX.Y.Z`                               | stable channel |
+
+Artifacts per build: Windows NSIS `.exe` (x64; arm64 when the runner supports it), macOS `.dmg` and `.zip` (x64 and arm64, ad-hoc signed), Linux `.AppImage` and `.deb` (x64), plus `latest*.yml` update metadata and SHA-256 checksums.
+
+### 10.2 Workflows (GitHub Actions)
+
+All workflows: `permissions: contents: read` at the top, widened per job; `timeout-minutes`; actions pinned to commit SHAs; `HUSKY: "0"`; superseded runs cancelled except on `main`.
+
+| Workflow                      | Trigger                                                                          | Jobs                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`                      | push to `main`, `develop`, `release/**`, `hotfix/**`; PRs into `main`, `develop` | `quality` (format, lint, locale check, typecheck, coverage gate, build) · `audit` (`npm audit --omit=dev --audit-level=high`, gitleaks, actionlint, REUSE, dependency review) · `e2e` (matrix ubuntu, windows, macos) · `package` (matrix, `electron-builder --publish never`, packaged smoke) · `CI passed` aggregator · calls below |
+| `build-artifacts.yml`         | reusable; from `ci.yml` on PRs (preview) and `develop` (development)             | stamps the version, packages per OS, uploads artifacts, comments the download link on the PR                                                                                                                                                                                                                                          |
+| `release-rc.yml`              | reusable; from `ci.yml` on `release/**`                                          | reads the version, fails if the tag exists, packages per OS, creates the pre-release `vX.Y.Z-rc.<n>` with assets and update metadata                                                                                                                                                                                                  |
+| `release.yml`                 | reusable; from `ci.yml` on `main`                                                | fails if `vX.Y.Z` exists or the version is not `MAJOR.MINOR.PATCH`, packages per OS, creates the release with `--generate-notes`, marks it latest                                                                                                                                                                                     |
+| `codeql.yml`, `scorecard.yml` | as in `moliveda_web`                                                             |                                                                                                                                                                                                                                                                                                                                       |
+| `scheduled.yml`               | weekly on `main`                                                                 | full `npm audit` (report), Stryker mutation tests, Electron security-release check                                                                                                                                                                                                                                                    |
+
+Publishing uses the workflow's `GITHUB_TOKEN` (`contents: write` only in the release jobs). The app needs **no runtime secrets**.
+
+### 10.3 Environment variables
+
+| Name                 | Where                 | Purpose                                                    |
+| -------------------- | --------------------- | ---------------------------------------------------------- |
+| `APP_ENV`            | build time            | `local`, `preview`, `development`, `staging`, `production` |
+| `LOG_LEVEL`          | development and tests | Winston level override                                     |
+| `SPENDFOLD_DATA_DIR` | development and tests | data folder override                                       |
+| `GH_TOKEN`           | CI only               | electron-builder publishing (set from `GITHUB_TOKEN`)      |
+
+`.env` is for local development only; `.env.example` lists names without values.
+
+### 10.4 Releasing and rollback
+
+- Release: `release/x.y.z` from `develop` → bump version → rc builds for testing → merge into `main` → `release.yml` publishes `vX.Y.Z` → merge back into `develop`.
+- Rollback: mark the bad release as pre-release (updaters stop offering it) and publish `X.Y.Z+1` with the fix; a database migration is never rolled back in place (backups and forward-only migrations). Runbook in `docs/runbooks/rollback.md`.
+- Unsigned installs: `docs/runbooks/install-unsigned-builds.md` and the README explain SmartScreen ("More info → Run anyway") and macOS Gatekeeper (Privacy & Security → "Open Anyway"; `xattr -dr com.apple.quarantine` if macOS reports the app as damaged).
+
+---
+
+## 11. Licensing
+
+- Code: **AGPL-3.0-only** (`LICENSE` verbatim), SPDX headers checked by REUSE (`REUSE.toml`, `LICENSES/`).
+- Dependencies must be AGPL-compatible (MIT, BSD, Apache-2.0, ISC, MPL-2.0, …); dependency review enforces the allow-list. `THIRD_PARTY_NOTICES.md` and the About screen list them.
+- origin-ui components are MIT (owner's own project); attribution kept.
+- Branding (name and icon) is the owner's; noted in `REUSE.toml` like `moliveda_web`'s reserved content.
+
+---
+
+## 12. Roadmap
+
+Each phase ends with a pull request into `develop` that passes CI. Estimates are intentionally omitted. Tick a box only when the work is merged and verified.
+
+### Phase 0: Repository bootstrap
+
+- [ ] Resolve O2 (owner creates the GitHub repository, `main`, `develop`).
+- [ ] `README.md` (charter sections), `LICENSE`, `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `AGENTS.md` (adapted from `moliveda_web`), `CLAUDE.md` symlink, `.claude/settings.json`, `.claude/hooks/block-lint-suppressions.sh`, `DESIGN.md`.
+- [ ] `.gitignore`, `.env.example`, `.editorconfig`, `.npmrc`, `.nvmrc`, `REUSE.toml`, `LICENSES/`, `.github/` metadata files, shared editor settings (`.vscode/`, `.zed/`, `.markdownlint.json`).
+
+Done when: the repository is public, protected, licensed, and `reuse lint` passes.
+
+### Phase 1: Scaffold and quality tooling
+
+- [ ] electron-vite project (main, preload, renderer), TypeScript strict, Tailwind 4, React Router; ADR 0009.
+- [ ] ESLint (zero warnings, type-checked, boundaries, no JSX literals), Prettier, Husky, lint-staged, gitleaks, `npm run verify`.
+- [ ] Vitest with the 100% gate; Playwright `_electron` launching a blank window.
+- [ ] Dockerfile and `docker-compose.yaml` (`dev`, `e2e` profile).
+- [ ] `ci.yml` with `quality`, `audit`, `e2e` (3 OS), `CI passed`.
+
+Done when: a blank secure window opens on all three OS in CI and `npm run verify` passes in Docker.
+
+### Phase 2: Platform core and technical spike
+
+- [ ] `app://` protocol, CSP, navigation and permission locks, single-instance lock, window state.
+- [ ] IPC contract, router (sender, Zod, roles, envelope), preload API, renderer client.
+- [ ] Winston logger, paths (`Documents/Spendfold[-env]`), error codes, i18next in main and renderer with the 4 locales and the missing-key check.
+- [ ] **Spike:** `better-sqlite3-multiple-ciphers` + Drizzle + runtime migrations on all 3 OS and both macOS architectures; confirm SQLCipher 4 format, encrypted backup copy, and `@node-rs/argon2` packaging; confirm origin-ui (Base UI), Recharts and `sonner` render under the strict CSP (`style-src 'self'`, no `eval`). Record results in ADRs 0001–0003 (and 0005 for the CSP).
+- [ ] Project skills in `.claude/skills/` (adapted from `moliveda_web`): `verify`, `add-locale-string`, `release`.
+
+### Phase 3: Packaging and delivery
+
+- [ ] `electron-builder.yml` (NSIS assisted with install-mode page, dmg and zip x64 and arm64, AppImage, deb), icons, Fuses, ASAR integrity, `asarUnpack` for native modules.
+- [ ] `build-artifacts.yml`, `release-rc.yml`, `release.yml`, packaged smoke test; resolve O3.
+- [ ] Updater (Windows and Linux auto, macOS and deb notify-only) and the unsigned-install runbook.
+
+Done when: a PR produces downloadable installers for the three OS and a test `release/0.1.0` produces a pre-release.
+
+### Phase 4: Design system and shell
+
+- [ ] Copy origin-ui components and tokens; adapt away from Next.js (theme provider synced with `nativeTheme`, no `next/*` imports); bundled fonts.
+- [ ] Layout: sidebar, header, breadcrumbs, command palette, toasts, unsaved-changes guard, error boundary, native menu.
+- [ ] Theme and language switching; visual snapshots.
+
+### Phase 5: Security, accounts and sessions
+
+- [ ] Keyring (Argon2id + AES-256-GCM), DEK lifecycle, recovery key.
+- [ ] Setup wizard, lock and sign-in, forced password change, login delay, auto-lock and power events.
+- [ ] Users and roles screens, audit events, role checks in the router.
+
+### Phase 6: Families and classes
+
+- [ ] Repositories, services, handlers, screens; uniqueness and in-use rules; CSV.
+
+### Phase 7: Expenses and attachments
+
+- [ ] Expenses with period selector, filters, pagination, summary, side-sheet form, money input per currency and locale.
+- [ ] Attachments (signature check, size limits, preview), "hide from print".
+
+### Phase 8: Dashboard, reports, print and PDF
+
+- [ ] Dashboard (F1), reports (F2), print window, PDF, CSV for reports.
+
+### Phase 9: Settings and backup
+
+- [ ] Settings (currency rule, report title, auto-lock, update check, data folder, change password).
+- [ ] Export and import with manifest, hashes, atomic replace and rollback.
+
+### Phase 10: Help, hardening and 1.0.0
+
+- [ ] Help center in 4 locales, error-code pages, About and notices; owner review of translations.
+- [ ] Accessibility pass (axe on every screen and theme), security review (Electron security checklist, Fuses, CSP), mutation testing, runbooks.
+- [ ] `release/1.0.0` → staging rc builds → owner acceptance on all three OS → `main` → `v1.0.0`.
+
+### Later versions
+
+- **1.1.0:** budgets per family with alerts (F7), Excel export (F8).
+- **Backlog:** recurring expenses; tags; multiple currencies with manually entered exchange rates; code signing if the project ever gets a budget; an Expo mobile app reusing `src/shared/` (would turn the repository into an npm workspaces monorepo).
+
+---
+
+## 13. Risks
+
+| Risk                                                                     | Mitigation                                                                                                 |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Unsigned builds trigger SmartScreen and Gatekeeper; no macOS auto-update | Documented install steps; notify-only updates on macOS; checksums published with each release              |
+| Native modules across 3 OS and 2 macOS architectures                     | Phase 2 spike before any feature work; packaged smoke test on every PR                                     |
+| SQLCipher backup or format behaves differently than expected             | Spike; fallback `VACUUM INTO`; round-trip integration test                                                 |
+| Users lose every password and the recovery key                           | Wizard forces recovery-key confirmation; help and Settings explain it; admins can issue a new recovery key |
+| `Documents` synced by OneDrive or iCloud corrupts the database           | `journal_mode = DELETE`, single-instance lock, warning in help; database closed on lock and quit           |
+| 100% coverage on Electron glue                                           | Thin bootstrap files excluded and covered by end-to-end tests; logic kept in Electron-free services        |
+| Translation quality in 4 locales                                         | Owner review tracked in `locales/REVIEW.md`; missing-key test                                              |
+| Name confusion with similarly named apps (Fold, Spendful)                | Distinct name chosen (O1); recheck app stores and GitHub before `1.0.0`                                    |
+| A UI dependency needs inline styles or `eval` under the strict CSP       | Phase 2 spike; Zod `jitless`; replace the dependency rather than loosen the CSP (ADR 0005)                 |
+| Electron security releases                                               | Pinned version, Dependabot, weekly check in `scheduled.yml`                                                |
+
+---
+
+## 14. Deviations from the charter
+
+| #   | Charter rule                                                                              | Deviation and reason                                                                                                                     |
+| --- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| V1  | Product types `web`, `api`, `cms`, `ssg`, `mobile`; path `company/product/type`           | New type `desktop`; repository named `spendfold_desktop` by the owner, following the `<product>_<type>` pattern of `moliveda_web`.       |
+| V2  | Prisma for Node.js databases                                                              | Drizzle (ADR 0001).                                                                                                                      |
+| V3  | REST API versioning, `/health` and `/ready`, metrics and traces, Kubernetes, cloud deploy | Not applicable: no server. The typed IPC contract is versioned with the app; diagnostics are local logs.                                 |
+| V4  | Logs as JSON to stdout                                                                    | JSON to rotating files (a desktop app has no log collector).                                                                             |
+| V5  | Docker Compose for local, cloud services for staging and production                       | Compose for checks and Linux end-to-end tests only; staging and production are installers on GitHub.                                     |
+| V6  | OAuth 2.0 / OpenID Connect                                                                | Offline local accounts with Argon2id key wrapping (no identity provider).                                                                |
+| V7  | Money as float (owner's first answer)                                                     | Integer minor units, approved by the owner (D12).                                                                                        |
+| V8  | `zod` file per form                                                                       | Schemas live in `src/shared/schemas/` (main also validates them); each renderer feature has a `zod.ts` that re-exports and extends them. |
+
+---
+
+## Appendix A: SaGip feature and defect map
+
+| SaGip (C#)                                                                 | Spendfold                                                            |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| First-run window with hardcoded serial                                     | Setup wizard, no serial, recovery key                                |
+| Plaintext `User.bin` login                                                 | Argon2id key wrapping, roles, auto-lock                              |
+| One `.db` per month, families and classes copied monthly                   | One encrypted database, period filters                               |
+| Hardcoded database password `14A73B`                                       | Key derived per user, never stored in clear                          |
+| SQL built from user input (injection)                                      | Drizzle parameterised queries, Zod-validated IPC                     |
+| Class and family referenced by name                                        | Foreign keys, `RESTRICT`, rename-safe                                |
+| IDs renumbered after delete                                                | Stable IDs                                                           |
+| Amounts as `REAL`                                                          | Integer minor units, app-wide currency                               |
+| Mixed date formats                                                         | ISO storage, OS regional display                                     |
+| Receipt file moved and renamed `.bmp`; path stored in "Numero Comprobante" | Receipt number field; attachments copied into the encrypted database |
+| Backup copied the database onto itself; restore moved the user's file      | Export and import bundle with hashes, atomic replace and rollback    |
+| Lists limited to the current month; fixed presets                          | Any period, free ranges, pagination, summary                         |
+| Wrong minimum-amount calculation                                           | SQL aggregates, tested                                               |
+| DGVPrinter and iTextSharp (AGPL conflict in a paid app)                    | HTML report, system print dialog, `printToPDF`                       |
+| Manual, error codes and license as PDFs                                    | Translated in-app help, error-code pages, About                      |
+| Several separate windows                                                   | One window, sidebar navigation, dialogs                              |
+| Windows only, Spanish only                                                 | Windows, macOS, Linux; en, es, fr, pt                                |
