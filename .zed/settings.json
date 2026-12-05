@@ -1,0 +1,18 @@
+// Zed project settings. Zed also reads .editorconfig, and formats with the
+// project's own Prettier (node_modules), so .prettierrc.json and its plugins
+// apply exactly as in `npm run format`.
+{
+  "format_on_save": "on",
+  "formatter": "auto",
+  "preferred_line_length": 80,
+  "show_wrap_guides": true,
+  "wrap_guides": [80],
+  "ensure_final_newline_on_save": true,
+  "remove_trailing_whitespace_on_save": true,
+  "languages": {
+    "Markdown": {
+      // Two trailing spaces are a Markdown line break (matches .editorconfig).
+      "remove_trailing_whitespace_on_save": false
+    }
+  }
+}
