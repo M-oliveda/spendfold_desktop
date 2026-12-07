@@ -6,7 +6,7 @@ Spendfold is an offline, single-machine desktop application for recording and an
 | ------------- | --------------------------------------------------------------------- |
 | Product name  | Spendfold                                                             |
 | App ID        | `dev.moliveda.spendfold`                                              |
-| Product type  | `desktop`                               |
+| Product type  | `desktop`                                                             |
 | Repository    | `spendfold_desktop` (public, GitHub owner `M-oliveda`, owner-created) |
 | First release | `1.0.0`                                                               |
 | License       | AGPL-3.0-only                                                         |
@@ -78,6 +78,7 @@ Reference project for tooling, process and conventions: [moliveda_web](https://g
 | D31 | Reuse as much of `moliveda_web`'s process as possible: `AGENTS.md` (copied and adapted) with its Mandatory Rules, `CLAUDE.md` symlink, Husky, Gitmoji, signed commits, gitleaks, CODEOWNERS, Dependabot, REUSE, CodeQL, Scorecard, Stryker, ADRs. |
 | D32 | Testing: 100% coverage gate on unit and integration tests, real SQLite in integration tests, Playwright end-to-end tests on Electron.                                                                                                             |
 | D33 | Checks run in Docker Compose. Packaging, launching the GUI, and end-to-end tests on Windows and macOS are host-only exceptions.                                                                                                                   |
+| D34 | **Development seed** (section 8.1): a CLI script (`npm run db:seed`), never in any installer, builds one deterministic `large` dataset through the setup and feature services. Seed passwords come only from `SPENDFOLD_SEED_PASSWORD`.           |
 
 ### 2.2 Recommended features accepted by the owner
 
@@ -94,11 +95,13 @@ Reference project for tooling, process and conventions: [moliveda_web](https://g
 
 ### 2.3 Open items
 
-| #   | Item                                                                                                                                                                                             | Needed before |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| O1  | ~~Name check~~ **Resolved:** "Expensia" and "Outlay" were already used by expense apps; the owner chose **Spendfold** (no exact match found on 2026-12-04; closest names are Fold and Spendful). | Done          |
-| O2  | GitHub repository created by the owner (`M-oliveda/spendfold_desktop`, public), with `main` and `develop`.                                                                                       | Phase 0       |
-| O3  | Verify that `electron-updater` accepts an `rc` pre-release channel. If it does not, staging uses `vX.Y.Z-beta.N` (same flow, different suffix).                                                  | Phase 3       |
+| #   | Item                                                                                                                                                                                                                        | Needed before |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| O1  | ~~Name check~~ **Resolved:** "Expensia" and "Outlay" were already used by expense apps; the owner chose **Spendfold** (no exact match found on 2026-12-04; closest names are Fold and Spendful).                            | Done          |
+| O2  | GitHub repository created by the owner (`M-oliveda/spendfold_desktop`, public), with `main` and `develop`.                                                                                                                  | Phase 0       |
+| O3  | Verify that `electron-updater` accepts an `rc` pre-release channel. If it does not, staging uses `vX.Y.Z-beta.N` (same flow, different suffix).                                                                             | Phase 3       |
+| O4  | How Node runs TypeScript scripts (`scripts/seed.ts`, `scripts/check-locales.ts`): Node's built-in type stripping (needs `.ts` import extensions and `erasableSyntaxOnly`, no `tsconfig` paths) or the `tsx` dev dependency. | Phase 2       |
+| O5  | Password policy (minimum length and any other rules) for the shared password schema used by the wizard, user management and the seed. Section 4.5 does not define it yet.                                                   | Phase 5       |
 
 ### 2.4 Assumptions (change them by telling the owner's agent)
 
@@ -152,7 +155,7 @@ flowchart LR
     K["keyring.json<br/>wrapped DEK"]
     L["logs/<br/>Winston JSON"]
     S["src/shared/<br/>IPC contract, Zod schemas,<br/>money, dates, error codes, roles"]
-    
+
     R -->|"window.spendfold.*"| P
     P -->|"ipcRenderer.invoke<br/>(allow-listed channels)"| M
     M --> DB
@@ -161,7 +164,7 @@ flowchart LR
     R -.-> S
     P -.-> S
     M -.-> S
-    
+
     style S fill:#e1f5ff,stroke:#0066cc
 ```
 
@@ -346,7 +349,7 @@ spendfold_desktop/
 ├── drizzle/                         # generated SQL migrations (committed)
 ├── e2e/                             # Playwright specs, fixtures (launch app with temp data dir)
 ├── locales/{en,es,fr,pt}/           # common, app, errors, help (+ help/*.md)
-├── scripts/                         # check-locales.ts, smoke-packaged.ts, release helpers
+├── scripts/                         # check-locales.ts, smoke-packaged.ts, seed.ts (D34), release helpers
 ├── src/
 │   ├── main/
 │   │   ├── index.ts                 # bootstrap only
@@ -361,6 +364,7 @@ spendfold_desktop/
 │   │   ├── print/                   # print window, PDF
 │   │   ├── updater/
 │   │   ├── i18n/
+│   │   ├── dev/seed/                # development seed dataset and builders (D34, section 8.1); not imported by the app
 │   │   └── lib/                     # logger, paths, errors, clock
 │   ├── preload/
 │   │   └── index.ts                 # contextBridge API built from the contract
@@ -442,6 +446,87 @@ Native-module note: tests run under Node, the app under Electron (different ABI)
 - **Host-only exceptions** (`AGENTS.md`): `npm run dev` (opens the Electron window), `npm run package*`, end-to-end tests on Windows and macOS, and Git hooks.
 - README gets the charter's **Docker Operations** section, adapted (no staging or production compose overrides; those environments are installers).
 
+### 8.1 Development seed (D34)
+
+A seed must create the data key, `keyring.json` and the encrypted database together (section 4.5), so it is a script, not a SQL or JSON dump. It fills a data folder with realistic data so every screen, role and edge case can be tried by hand during local development.
+
+**Scope.** One dataset, the `large` profile. It is a development tool only: end-to-end and visual tests do not use it (they go through the setup wizard or build their own data), it is not a backup format, and no installer contains it.
+
+#### Command and configuration
+
+- **npm script:** `npm run db:seed`, run in the `dev` container (Mandatory Rule 2), where `better-sqlite3-multiple-ciphers` is built for Node. The script runs Node with `--env-file-if-exists=.env` ([Node.js CLI](https://nodejs.org/docs/latest-v26.x/api/cli.html#--env-file-if-existsfile)) so the local `.env` is read when present. How Node runs the TypeScript entry point is open item O4.
+- **Host fallback (no Docker):** the host's `node_modules` is built for Electron, so the host runs the same entry point with `ELECTRON_RUN_AS_NODE=1` and the development Electron binary (its Fuses are not flipped; packaged builds turn `RunAsNode` off). The Phase 2 spike confirms it.
+- **Options**, parsed with `node:util` `parseArgs` (no dependency) and validated with Zod; an unknown option or invalid value stops the script:
+  - `--reset`: rebuild a folder that the seed created before (see guards).
+  - `--currency <ISO 4217>`: default `USD`; validated against `src/shared/currencies.ts`. `JPY` exercises zero-decimal currencies.
+  - `--anchor <YYYY-MM-DD>`: the "today" of the dataset; default the current date. No expense is dated after it.
+- **Environment:** `SPENDFOLD_DATA_DIR` (required, absolute path) and `SPENDFOLD_SEED_PASSWORD` (required; it must pass the shared password schema from `src/shared/schemas/`, see O5). `.env.example` lists both names without values.
+- **Output:** a summary on standard output: folder, anchor, currency, row counts per table, seeded usernames and duration. It **never** prints the password, the recovery key or the data key. A failure prints its `SPF-` error code and exits with a non-zero status.
+
+#### Safety guards
+
+- The target is only `SPENDFOLD_DATA_DIR`, resolved to its real path. The script refuses the production and environment folders (`Documents/Spendfold`, `Documents/Spendfold-*`) and the `userData` fallback folder (section 4.4), including any path inside them.
+- An empty or missing folder is seeded. A non-empty folder is refused, unless `--reset` is passed **and** the folder contains `seed-manifest.json`, so `--reset` can never wipe a folder the seed did not create. `--reset` deletes only the files the app and the seed create: `spendfold.db`, `keyring.json`, `preferences.json`, `seed-manifest.json` and `logs/`.
+- The seed is built in a temporary sibling folder and renamed into place only after it finishes, so a failed or interrupted run leaves no half-seeded folder.
+- The script opens the database with `busy_timeout = 0` and stops with a clear error when the database is locked: close the app before seeding.
+- The recommended folder is `.local-data/` in the repository (gitignored); the host then runs `SPENDFOLD_DATA_DIR="$PWD/.local-data" npm run dev`.
+
+#### What it writes
+
+The seeded folder must be indistinguishable from one created by the setup wizard, so the app opens it at `/lock` (not `/setup`):
+
+- The **setup service** (Phase 5), the same one the wizard calls, creates the data key, `keyring.json`, the database with every migration applied, the first admin, the recovery key and the settings row. The recovery key is generated but never printed or stored; an admin can issue a new one from `/users` to test the recovery flow.
+- `preferences.json` with the defaults (language `en`, theme `system`).
+- `seed-manifest.json`: `{ seedVersion, anchor, currency, createdAt, counts }`. It holds no secrets, and the app ignores it.
+- Logs go to the folder's `logs/` through the app's Winston logger, with the same never-log rules (section 4.11).
+
+#### Dataset (`large` profile)
+
+Sample data is fixed English text with some accented names. It is data, not UI, so it is not translated; the seed's console output is developer-only English, like `scripts/check-locales.ts`.
+
+| Area        | Content                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Users       | `admin` (ADMIN, created by the setup service), `editor` (EDITOR), `viewer` (VIEWER), `newhire` (EDITOR, `must_change_password`) and `former` (VIEWER, inactive, so no keyring entry). Every keyring entry uses `SPENDFOLD_SEED_PASSWORD`.                                                                                                                                                                                                                    |
+| Settings    | The `--currency`, report title "Spendfold sample data", auto-lock 15 minutes, update check on (local builds never check, section 4.12).                                                                                                                                                                                                                                                                                                                      |
+| Families    | About 8, including one unused (deletable), one with a maximum-length name (80 characters) and description (500 characters), and accented names such as "Educación".                                                                                                                                                                                                                                                                                          |
+| Classes     | About 30 across the families, including one unused (deletable) and one maximum-length name.                                                                                                                                                                                                                                                                                                                                                                  |
+| Expenses    | About 50,000 from the first day of the month 23 months before the anchor up to the anchor date (24 calendar months). Monthly fixed costs plus weighted random ones; amounts typical per class. Includes 1 minor unit and the maximum (10¹⁵), expenses on the anchor date and on the first and last day of months, notes empty, short and at the 1,000-character limit, and receipt numbers on about 60%. `created_by` is spread across `admin` and `editor`. |
+| Attachments | About 40 expenses with 1–5 attachments, one with exactly 5. PNG, JPEG, WebP and PDF files generated in code (no binary files committed), each with a valid file signature and under 10 MB, so they pass the same checks as user uploads.                                                                                                                                                                                                                     |
+| Audit log   | The service writes (users, families, classes, settings, expenses with attachments) produce normal audit events. The bulk expense rows produce none, which the seed documents.                                                                                                                                                                                                                                                                                |
+
+"Hide from print" (D30) is not seeded: it is a per-printout selection held in the renderer, not stored data.
+
+#### Writes, determinism and performance
+
+- Reference data and expenses with attachments go through the feature **services**, acting as the seeded `admin`, so uniqueness (D11), minor units (D12), transactions and audit events (F5) are respected. The bulk of the expenses goes through the expenses **repository** with one prepared statement inside one transaction.
+- A small in-house pseudo-random generator (`random.ts`, fixed seed, no dependency) and an injected clock based on the anchor. `Math.random` and the system clock are not used. The same options and anchor always produce identical domain rows: names, amounts, dates, notes and attachment bytes.
+- Cryptographic material (data key, salts, IVs, recovery key) always comes from `crypto.randomBytes` and is never deterministic.
+- Target: the seed finishes in under 2 minutes in the `dev` container. It is measured in Phase 7 and recorded here.
+
+#### Code layout and rules
+
+- `src/main/dev/seed/`: `options.ts` (argument and environment parsing), `guards.ts`, `random.ts`, `dataset/` (users, catalog, expenses, attachments) and `run-seed.ts`, which exports the factory `runSeed(options, deps)`. Its clock, logger and file-system paths are injected.
+- `scripts/seed.ts` holds no logic: it reads `process.argv` and `process.env`, calls `runSeed` and sets the exit code. It sits outside the coverage scope (`src/`).
+- Import boundaries: a new `seed` element may import `main` services, repositories, `db`, `crypto`, `lib` and `shared`; **nothing imports `seed`**. `eslint-plugin-boundaries` enforces both rules. Services never import Electron, so the seed runs in plain Node.
+- The build must not contain the seed: `src/main/dev/` is not reachable from `src/main/index.ts`, and a CI check fails if the electron-vite output or a packaged ASAR contains seed code.
+
+#### Tests
+
+Integration tests run against a real encrypted SQLite file in a temporary folder, with the test-only Argon2id parameters and a small internal `scale` (not a CLI option), under the 100% coverage gate:
+
+- every guard refusal;
+- `--reset` with and without a manifest;
+- cleanup of the temporary folder after a failure;
+- the same anchor gives the same domain-row hash;
+- counts and edge-case rows exist;
+- the folder unlocks with `SPENDFOLD_SEED_PASSWORD` through the auth service, `former` cannot sign in, and `newhire` is forced to change the password;
+- `--currency JPY` stores whole-unit amounts;
+- the output never contains the password or recovery key.
+
+#### Dependencies
+
+None, if O4 settles on Node's type stripping. Otherwise, one development dependency (`tsx`, MIT), justified in the Phase 2 plan.
+
 ---
 
 ## 9. Git, branching, versioning
@@ -486,12 +571,13 @@ Publishing uses the workflow's `GITHUB_TOKEN` (`contents: write` only in the rel
 
 ### 10.3 Environment variables
 
-| Name                 | Where                 | Purpose                                                    |
-| -------------------- | --------------------- | ---------------------------------------------------------- |
-| `APP_ENV`            | build time            | `local`, `preview`, `development`, `staging`, `production` |
-| `LOG_LEVEL`          | development and tests | Winston level override                                     |
-| `SPENDFOLD_DATA_DIR` | development and tests | data folder override                                       |
-| `GH_TOKEN`           | CI only               | electron-builder publishing (set from `GITHUB_TOKEN`)      |
+| Name                      | Where                 | Purpose                                                    |
+| ------------------------- | --------------------- | ---------------------------------------------------------- |
+| `APP_ENV`                 | build time            | `local`, `preview`, `development`, `staging`, `production` |
+| `LOG_LEVEL`               | development and tests | Winston level override                                     |
+| `SPENDFOLD_DATA_DIR`      | development and tests | data folder override                                       |
+| `SPENDFOLD_SEED_PASSWORD` | development only      | password for every seeded account (section 8.1)            |
+| `GH_TOKEN`                | CI only               | electron-builder publishing (set from `GITHUB_TOKEN`)      |
 
 `.env` is for local development only; `.env.example` lists names without values.
 
@@ -541,12 +627,14 @@ Done when: a blank secure window opens on all three OS in CI and `npm run verify
 - [ ] Winston logger, paths (`Documents/Spendfold[-env]`), error codes, i18next in main and renderer with the 4 locales and the missing-key check.
 - [ ] **Spike:** `better-sqlite3-multiple-ciphers` + Drizzle + runtime migrations on all 3 OS and both macOS architectures; confirm SQLCipher 4 format, encrypted backup copy, and `@node-rs/argon2` packaging; confirm origin-ui (Base UI), Recharts and `sonner` render under the strict CSP (`style-src 'self'`, no `eval`). Record results in ADRs 0001–0003 (and 0005 for the CSP).
 - [ ] Project skills in `.claude/skills/` (adapted from `moliveda_web`): `verify`, `add-locale-string`, `release`.
+- [ ] Seed skeleton (section 8.1): resolve O4; `scripts/seed.ts`, `npm run db:seed` with `--env-file-if-exists=.env`, option parsing, folder guards, temporary-folder build and rename, `seed-manifest.json`, `--reset`, `--anchor`, the pseudo-random generator, the `seed` boundary element. The spike confirms that a database written in the container opens on the host and that the `ELECTRON_RUN_AS_NODE` host fallback loads the native modules.
 
 ### Phase 3: Packaging and delivery
 
 - [ ] `electron-builder.yml` (NSIS assisted with install-mode page, dmg and zip x64 and arm64, AppImage, deb), icons, Fuses, ASAR integrity, `asarUnpack` for native modules.
 - [ ] `build-artifacts.yml`, `release-rc.yml`, `release.yml`, packaged smoke test; resolve O3.
 - [ ] Updater (Windows and Linux auto, macOS and deb notify-only) and the unsigned-install runbook.
+- [ ] CI check that the electron-vite output and packaged ASAR contain no seed code (section 8.1).
 
 Done when: a PR produces downloadable installers for the three OS and a test `release/0.1.0` produces a pre-release.
 
@@ -561,15 +649,18 @@ Done when: a PR produces downloadable installers for the three OS and a test `re
 - [ ] Keyring (Argon2id + AES-256-GCM), DEK lifecycle, recovery key.
 - [ ] Setup wizard, lock and sign-in, forced password change, login delay, auto-lock and power events.
 - [ ] Users and roles screens, audit events, role checks in the router.
+- [ ] Seed: resolve O5; run the setup service (data key, keyring, migrations, first admin, recovery key, settings) and seed the other users from `SPENDFOLD_SEED_PASSWORD`, including the inactive and must-change users (section 8.1).
 
 ### Phase 6: Families and classes
 
 - [ ] Repositories, services, handlers, screens; uniqueness and in-use rules; CSV.
+- [ ] Seed: families and classes, including unused and edge-case names (section 8.1).
 
 ### Phase 7: Expenses and attachments
 
 - [ ] Expenses with period selector, filters, pagination, summary, side-sheet form, money input per currency and locale.
 - [ ] Attachments (signature check, size limits, preview), "hide from print".
+- [ ] Seed: about 50,000 expenses over 24 months (services plus a repository bulk insert), generated attachments, `--currency`; measure the run time (section 8.1).
 
 ### Phase 8: Dashboard, reports, print and PDF
 
@@ -579,6 +670,7 @@ Done when: a PR produces downloadable installers for the three OS and a test `re
 
 - [ ] Settings (currency rule, report title, auto-lock, update check, data folder, change password).
 - [ ] Export and import with manifest, hashes, atomic replace and rollback.
+- [ ] Seed: settings (report title, auto-lock, update check); export the seeded folder and import it back as a backup round-trip check (section 8.1).
 
 ### Phase 10: Help, hardening and 1.0.0
 

@@ -19,6 +19,7 @@ dist/
 *.db-journal
 keyring.json
 *.spendfold
+.local-data/
 
 # Test and quality reports
 coverage/

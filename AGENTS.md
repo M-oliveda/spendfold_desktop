@@ -140,17 +140,18 @@ These implement `MASTERPLAN.md` section 4.1 and ADR 0005. Never weaken them; a c
 
 The npm scripts are created in Phase 1; check `package.json` before relying on one. Run them through Docker Compose as described in Mandatory Rules (shown here as the npm scripts):
 
-| Script                  | Purpose                                                    |
-| ----------------------- | ---------------------------------------------------------- |
-| `npm run verify`        | All gates below in the required order                      |
-| `npm run format:check`  | Prettier check (`npm run format` writes)                   |
-| `npm run lint`          | ESLint (zero warnings)                                     |
-| `npm run check:locales` | Fail when a key is missing in any locale                   |
-| `npm run typecheck`     | `tsc --noEmit` for the main, preload and renderer projects |
-| `npm run test`          | Unit and integration tests                                 |
-| `npm run test:coverage` | Same, with the 100% gate                                   |
-| `npm run build`         | electron-vite production build                             |
-| `npm run test:mutation` | StrykerJS on `src/shared/` and `src/main/features/` (slow) |
+| Script                  | Purpose                                                          |
+| ----------------------- | ---------------------------------------------------------------- |
+| `npm run verify`        | All gates below in the required order                            |
+| `npm run format:check`  | Prettier check (`npm run format` writes)                         |
+| `npm run lint`          | ESLint (zero warnings)                                           |
+| `npm run check:locales` | Fail when a key is missing in any locale                         |
+| `npm run typecheck`     | `tsc --noEmit` for the main, preload and renderer projects       |
+| `npm run test`          | Unit and integration tests                                       |
+| `npm run test:coverage` | Same, with the 100% gate                                         |
+| `npm run build`         | electron-vite production build                                   |
+| `npm run test:mutation` | StrykerJS on `src/shared/` and `src/main/features/` (slow)       |
+| `npm run db:seed`       | Seeded data folder in `SPENDFOLD_DATA_DIR` (`MASTERPLAN.md` 8.1) |
 
 End-to-end on Linux: `docker compose --profile e2e run --rm e2e`.
 

@@ -136,6 +136,17 @@ npm run dev                  # opens the app on the host, with data in Documents
 docker compose run --rm dev npm run verify   # every check, in a container
 ```
 
+### Sample data
+
+To try every screen with realistic data, build a seeded data folder (available once Phase 7 is complete; see `MASTERPLAN.md` section 8.1). Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first: every active seeded account (`admin`, `editor`, `viewer`, `newhire`) uses it.
+
+```bash
+docker compose run --rm -e SPENDFOLD_DATA_DIR=/app/.local-data dev npm run db:seed   # add --reset to rebuild
+SPENDFOLD_DATA_DIR="$PWD/.local-data" npm run dev
+```
+
+The seed is deterministic (same options and `--anchor` date, same data), refuses to touch `Documents/Spendfold*`, and is never part of an installer. `.local-data/` is gitignored.
+
 **Editors.** Prettier (`.prettierrc.json`) is the single source of formatting, and `npm run format:check` enforces it in the hooks and CI whatever editor you use. `.editorconfig` sets the basics (UTF-8, LF, 2 spaces, final newline) for any editor, and `.markdownlint.json` holds the Markdown rules.
 
 - **VS Code:** install the recommended extensions when prompted (`.vscode/extensions.json`). The shared settings in `.vscode/settings.json` format on save with Prettier.
@@ -146,22 +157,23 @@ docker compose run --rm dev npm run verify   # every check, in a container
 
 Available once Phase 1 is complete:
 
-| Command                 | What it does                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| `npm run dev`           | Start the app with hot reloading (host only)                                  |
-| `npm run build`         | Build main, preload and renderer with electron-vite                           |
-| `npm run package`       | Build an installer for the current OS with electron-builder (host only)       |
-| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)        |
-| `npm run lint`          | ESLint on the whole project (zero warnings)                                   |
-| `npm run format`        | Format all files with Prettier                                                |
-| `npm run format:check`  | Check formatting without writing                                              |
-| `npm run check:locales` | Fail when a translation key is missing in any locale                          |
-| `npm run typecheck`     | Type-check the main, preload and renderer projects                            |
-| `npm run test`          | Run unit and integration tests once                                           |
-| `npm run test:watch`    | Run tests in watch mode                                                       |
-| `npm run test:coverage` | Run tests and fail below 100% coverage                                        |
-| `npm run test:e2e`      | Run Playwright end-to-end tests against the built app                         |
-| `npm run test:mutation` | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow) |
+| Command                 | What it does                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `npm run dev`           | Start the app with hot reloading (host only)                                         |
+| `npm run build`         | Build main, preload and renderer with electron-vite                                  |
+| `npm run package`       | Build an installer for the current OS with electron-builder (host only)              |
+| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)               |
+| `npm run lint`          | ESLint on the whole project (zero warnings)                                          |
+| `npm run format`        | Format all files with Prettier                                                       |
+| `npm run format:check`  | Check formatting without writing                                                     |
+| `npm run check:locales` | Fail when a translation key is missing in any locale                                 |
+| `npm run typecheck`     | Type-check the main, preload and renderer projects                                   |
+| `npm run test`          | Run unit and integration tests once                                                  |
+| `npm run test:watch`    | Run tests in watch mode                                                              |
+| `npm run test:coverage` | Run tests and fail below 100% coverage                                               |
+| `npm run test:e2e`      | Run Playwright end-to-end tests against the built app                                |
+| `npm run test:mutation` | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow)        |
+| `npm run db:seed`       | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data)) |
 
 Before opening a pull request, run `docker compose run --rm dev npm run verify`.
 
@@ -238,12 +250,13 @@ These environments do **not** use Docker Compose. They are installers built by G
 
 The app needs **no secrets** at runtime. Copy `.env.example` to `.env` for local overrides; never commit `.env`.
 
-| Variable             | Used in               | Example / allowed values                                   | Description                                                                |
-| -------------------- | --------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `APP_ENV`            | build time            | `local`, `preview`, `development`, `staging`, `production` | Selects the app ID, product name, data folder and update channel           |
-| `LOG_LEVEL`          | development and tests | `info` (default), `debug`, `warn`, `error`                 | Winston log level override                                                 |
-| `SPENDFOLD_DATA_DIR` | development and tests | an absolute path to a temporary folder                     | Replaces the data folder; end-to-end tests use a fresh one per test        |
-| `GH_TOKEN`           | CI only               | set from the workflow's `GITHUB_TOKEN`                     | Lets electron-builder publish release files; never set it on your computer |
+| Variable                  | Used in               | Example / allowed values                                   | Description                                                                |
+| ------------------------- | --------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `APP_ENV`                 | build time            | `local`, `preview`, `development`, `staging`, `production` | Selects the app ID, product name, data folder and update channel           |
+| `LOG_LEVEL`               | development and tests | `info` (default), `debug`, `warn`, `error`                 | Winston log level override                                                 |
+| `SPENDFOLD_DATA_DIR`      | development and tests | an absolute path to a temporary folder                     | Replaces the data folder; end-to-end tests use a fresh one per test        |
+| `SPENDFOLD_SEED_PASSWORD` | development only      | a throwaway password of your choice                        | Password for every account `npm run db:seed` creates; required by the seed |
+| `GH_TOKEN`                | CI only               | set from the workflow's `GITHUB_TOKEN`                     | Lets electron-builder publish release files; never set it on your computer |
 
 ## Testing and quality
 
