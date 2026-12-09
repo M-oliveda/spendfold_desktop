@@ -1,0 +1,31 @@
+version = 1
+SPDX-PackageName = "spendfold_desktop"
+SPDX-PackageSupplier = "Mauricio Oliveda"
+SPDX-PackageDownloadLocation = "https://github.com/M-oliveda/spendfold_desktop"
+
+# Source code: everything not listed in a later annotation.
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Mauricio Oliveda"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Copied verbatim from origin-ui (design-spec.md, release 1.3.1).
+[[annotations]]
+path = "DESIGN.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Mauricio Oliveda"
+SPDX-License-Identifier = "MIT"
+
+# Branding (the Spendfold icon and brand images): the AGPL does not apply.
+# Forks must replace these files and use their own name. The license text
+# LICENSES/LicenseRef-AllRightsReserved.txt is added with the first icon file
+# (reuse lint rejects a license text that no file uses).
+[[annotations]]
+path = [
+  "build/icons/**",
+  "resources/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Mauricio Oliveda"
+SPDX-License-Identifier = "LicenseRef-AllRightsReserved"
