@@ -4,7 +4,7 @@
 
 Spendfold is a full redesign of _SaGip_, a Windows Forms application the author wrote in 2017, rebuilt on Electron and Node.js.
 
-> **Status:** Phase 0 (repository bootstrap). The plan, the license and the editor configuration are in place; the application code, the npm scripts, the Docker setup and the workflows described below are built from Phase 1 onwards, and no installer has been released yet. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
+> **Status:** Phase 0 (repository bootstrap). The plan, the design specification, the license and REUSE metadata, the security policy, the GitHub metadata and the editor configuration are in place; the application code, the npm scripts, the Docker setup and the workflows described below are built from Phase 1 onwards, and no installer has been released yet. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
 
 ## Table of contents
 
