@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # GitHub Actions only for now. The npm and docker ecosystems are added in
+  # Phase 1, together with package.json and the Dockerfile they update.
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - ci
+    commit-message:
+      prefix: ":arrow_up:"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
