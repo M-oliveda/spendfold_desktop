@@ -124,6 +124,30 @@ export function createFileTransport(dir: string): Transport {
   });
 }
 
+/** The longest wait for one transport to flush when the logger closes. */
+export const FLUSH_TIMEOUT_MS = 2000;
+
+/**
+ * Ends a transport's own output and waits until it is written. Winston's
+ * `end()` finishes the transport stream but not the file stream inside
+ * `winston-daily-rotate-file`, whose `close()` ends it and emits `finish`
+ * once the data is on disk. Transports without `close()` are already done.
+ * A timeout keeps a transport that never answers from blocking shutdown.
+ */
+export function flushTransport(transport: Transport): Promise<void> {
+  if (transport.close === undefined) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, FLUSH_TIMEOUT_MS);
+    transport.once("finish", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    transport.close?.();
+  });
+}
+
 /** What {@link createLogger} needs. */
 export interface ICreateLoggerOptions {
   readonly level: LoggerLevel;
@@ -136,7 +160,10 @@ export interface ICreateLoggerOptions {
 /** A logger and the way to flush it before the process exits. */
 export interface ILoggerHandle {
   readonly logger: ILogger;
-  /** Ends every transport and resolves once their files are flushed. */
+  /**
+   * Ends the logger, then every transport, and resolves once their files
+   * are flushed to disk. Call it once.
+   */
   readonly close: () => Promise<void>;
 }
 
@@ -161,12 +188,15 @@ export function createLogger(options: ICreateLoggerOptions): ILoggerHandle {
     ),
     transports: [...options.transports],
   });
-  const close = (): Promise<void> =>
-    new Promise((resolve) => {
+  const close = async (): Promise<void> => {
+    // Every entry reaches its transports, then each transport flushes.
+    await new Promise<void>((resolve) => {
       logger.on("finish", () => {
         resolve();
       });
       logger.end();
     });
+    await Promise.all(options.transports.map(flushTransport));
+  };
   return { logger, close };
 }

@@ -2,12 +2,14 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Transport from "winston-transport";
 
 import {
   createFileTransport,
   createLogger,
+  FLUSH_TIMEOUT_MS,
+  flushTransport,
   REDACTED,
   redact,
   resolveLogLevel,
@@ -175,5 +177,41 @@ describe("createFileTransport", () => {
     const entry = JSON.parse(content.trim()) as Record<string, unknown>;
     expect(entry).toMatchObject({ message: "started", password: REDACTED });
     expect(content).not.toContain("never");
+  });
+});
+
+describe("flushTransport", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("resolves at once for a transport without close()", async () => {
+    await expect(
+      flushTransport(new MemoryTransport())
+    ).resolves.toBeUndefined();
+  });
+
+  it("waits for the transport's finish after close()", async () => {
+    const transport = new MemoryTransport();
+    const close = vi.fn(() => {
+      setTimeout(() => transport.emit("finish"), 5);
+    });
+    transport.close = close;
+    await flushTransport(transport);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("gives up after the timeout when the transport never finishes", async () => {
+    vi.useFakeTimers();
+    const transport = new MemoryTransport();
+    transport.close = vi.fn();
+    const flushed = vi.fn();
+    const flushing = flushTransport(transport).then(flushed);
+
+    await vi.advanceTimersByTimeAsync(FLUSH_TIMEOUT_MS - 1);
+    expect(flushed).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await flushing;
+    expect(flushed).toHaveBeenCalledOnce();
   });
 });
