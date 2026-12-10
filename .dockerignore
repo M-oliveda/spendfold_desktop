@@ -1,0 +1,22 @@
+# Host dependencies are built for Electron on the host OS; the images install
+# their own (AGENTS.md "Host-only exceptions").
+node_modules
+out
+dist
+coverage
+playwright-report
+test-results
+blob-report
+reports
+.stryker-tmp
+.git
+
+# Secrets and local data never enter an image.
+.env
+.env.*
+!.env.example
+.local-data
+*.db
+*.db-journal
+keyring.json
+*.spendfold

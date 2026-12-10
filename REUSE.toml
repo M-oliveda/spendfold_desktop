@@ -17,6 +17,14 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Mauricio Oliveda"
 SPDX-License-Identifier = "MIT"
 
+# Docker's default seccomp profile (moby/profiles 9ee3204f) plus one rule
+# for Chromium's sandbox (ADR 0008). Used only by the e2e container.
+[[annotations]]
+path = "docker/seccomp-electron.json"
+precedence = "override"
+SPDX-FileCopyrightText = "Docker, Inc. and the Moby project contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
 # Branding (the Spendfold icon and brand images): the AGPL does not apply.
 # Forks must replace these files and use their own name. The license text
 # LICENSES/LicenseRef-AllRightsReserved.txt is added with the first icon file

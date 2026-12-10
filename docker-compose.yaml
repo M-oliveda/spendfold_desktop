@@ -1,0 +1,53 @@
+# Local checks only (MASTERPLAN section 8, ADR 0008). Preview, development,
+# staging and production are installers built by GitHub Actions, never Compose.
+#
+#   docker compose run --rm dev npm run verify      # every gate, one-off
+#   docker compose up -d dev                        # keep it running, then
+#   docker compose exec dev npm run test            #   run scripts with exec
+#   docker compose --profile e2e run --rm e2e       # Linux end-to-end tests
+#   docker compose down -v && docker compose build  # after a lockfile change
+name: spendfold_desktop
+
+services:
+  dev:
+    build:
+      context: .
+      target: dev
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: local
+      CI: ${CI:-}
+    volumes:
+      - .:/app
+      # Linux dependencies built for Node.js stay in a volume, so the host's
+      # node_modules (built for Electron on the host OS) never reaches the
+      # container, and the other way round.
+      - dev_node_modules:/app/node_modules
+    mem_limit: 4g
+
+  e2e:
+    profiles: [e2e]
+    build:
+      context: .
+      target: e2e
+    init: true
+    # Chromium uses shared memory; the container default is too small.
+    ipc: host
+    # Docker's default seccomp profile plus only the namespace calls that
+    # Chromium's renderer sandbox needs (ADR 0008). Never --no-sandbox.
+    security_opt:
+      - seccomp=docker/seccomp-electron.json
+    environment:
+      APP_ENV: local
+      CI: ${CI:-}
+    volumes:
+      - .:/app
+      - e2e_node_modules:/app/node_modules
+    mem_limit: 4g
+
+volumes:
+  dev_node_modules:
+  e2e_node_modules:
