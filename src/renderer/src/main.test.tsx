@@ -17,14 +17,14 @@ describe("main", () => {
     document.body.append(root);
 
     await act(async () => {
-      await import("./main");
+      await import("./main.tsx");
     });
 
     expect(await screen.findByRole("main")).toBeInTheDocument();
   });
 
   it("fails loudly when #root is missing", async () => {
-    await expect(import("./main")).rejects.toThrow(
+    await expect(import("./main.tsx")).rejects.toThrow(
       "The #root element is missing from index.html."
     );
   });

@@ -4,7 +4,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 
-import { createAppRouter } from "./app/router";
+import { createAppRouter } from "./app/router.tsx";
 
 import type { Root } from "react-dom/client";
 

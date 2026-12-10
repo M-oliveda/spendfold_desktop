@@ -2,8 +2,8 @@ import { join } from "node:path";
 
 import { BrowserWindow } from "electron";
 
-import { APP_ENTRY_URL } from "./app-protocol";
-import { createSecureWebPreferences } from "./web-preferences";
+import { APP_ENTRY_URL } from "./app-protocol.ts";
+import { createSecureWebPreferences } from "./web-preferences.ts";
 
 /** Minimum content-area size, frame excluded (MASTERPLAN 4.6). */
 export const MIN_WINDOW_WIDTH = 1024;

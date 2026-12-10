@@ -1,6 +1,6 @@
 import { readlink } from "node:fs/promises";
 
-import { expect, test } from "./fixtures/electron-app";
+import { expect, test } from "./fixtures/electron-app.ts";
 
 test.describe("blank secure window", () => {
   test("opens the renderer from app://spendfold/", async ({ appWindow }) => {

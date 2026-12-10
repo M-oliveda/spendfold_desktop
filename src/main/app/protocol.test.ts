@@ -4,8 +4,8 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CONTENT_SECURITY_POLICY } from "./app-protocol";
-import { handleAppProtocol, registerAppScheme } from "./protocol";
+import { CONTENT_SECURITY_POLICY } from "./app-protocol.ts";
+import { handleAppProtocol, registerAppScheme } from "./protocol.ts";
 
 const electron = vi.hoisted(() => ({
   protocol: {

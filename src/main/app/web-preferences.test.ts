@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createSecureWebPreferences } from "./web-preferences";
+import { createSecureWebPreferences } from "./web-preferences.ts";
 
 describe("createSecureWebPreferences", () => {
   it("isolates and sandboxes the renderer with no Node.js access", () => {

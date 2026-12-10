@@ -99,6 +99,13 @@ export default defineConfig([
       "import-x/default": "off",
       "import-x/no-named-as-default-member": "off",
       "import-x/no-cycle": "error",
+      // O4: Node's type stripping resolves no extensionless relative
+      // imports, so every relative import names its file (`./foo.ts`).
+      "import-x/extensions": [
+        "error",
+        "always",
+        { ignorePackages: true, checkTypeImports: true },
+      ],
       "import-x/no-default-export": "error",
       "import-x/order": [
         "error",
@@ -259,7 +266,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ["**/repository", "**/db", "**/db/**"],
+              group: ["**/repository.ts", "**/db/**"],
               message:
                 "Handlers call services, never repositories or the database.",
             },
@@ -282,7 +289,7 @@ export default defineConfig([
           ],
           patterns: [
             {
-              group: ["**/handlers", "**/db", "**/db/**"],
+              group: ["**/handlers.ts", "**/db/**"],
               message:
                 "Services use repositories, never handlers or the database.",
             },
@@ -299,7 +306,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ["**/handlers", "**/service"],
+              group: ["**/handlers.ts", "**/service.ts"],
               message: "Repositories use only the database layer.",
             },
           ],
