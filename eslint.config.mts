@@ -15,6 +15,7 @@ const NODE_FILES = [
   "src/main/**/*.ts",
   "src/preload/**/*.ts",
   "e2e/**/*.ts",
+  "scripts/**/*.ts",
   "*.config.{ts,mts}",
 ];
 const TEST_FILES = ["**/*.test.{ts,tsx}", "e2e/**", "src/renderer/src/test/**"];

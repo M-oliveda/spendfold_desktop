@@ -1,0 +1,8 @@
+{
+  "SPF-2001": "Algunos campos no son válidos. Revísalos e inténtalo de nuevo.",
+  "SPF-3001": "Tu sesión está bloqueada. Vuelve a iniciar sesión para continuar.",
+  "SPF-3002": "No tienes permiso para hacer esto.",
+  "SPF-3003": "Se bloqueó esta solicitud porque no vino de la ventana de Spendfold.",
+  "SPF-9001": "Ocurrió un error inesperado. Inténtalo de nuevo y, si sigue pasando, revisa los registros.",
+  "unknown": "Algo salió mal (código {{code}})."
+}

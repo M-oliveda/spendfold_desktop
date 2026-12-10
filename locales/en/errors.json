@@ -1,0 +1,8 @@
+{
+  "SPF-2001": "Some fields are not valid. Check them and try again.",
+  "SPF-3001": "Your session is locked. Sign in again to continue.",
+  "SPF-3002": "You don't have permission to do this.",
+  "SPF-3003": "This request was blocked because it did not come from the Spendfold window.",
+  "SPF-9001": "Something unexpected went wrong. Try again, and if it keeps happening, check the logs.",
+  "unknown": "Something went wrong (code {{code}})."
+}
