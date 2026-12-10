@@ -1,0 +1,191 @@
+import { randomBytes } from "node:crypto";
+import fs from "node:fs";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { createFileTransport, createLogger } from "../../lib/logger.ts";
+import { resolveDataPaths } from "../../lib/paths.ts";
+import { createPreferencesStore } from "../../lib/preferences.ts";
+import { clearSeedTarget, prepareSeedTarget, SEED_MANIFEST } from "./guards.ts";
+
+import type { IClock } from "../../lib/clock.ts";
+import type { ILogger } from "../../lib/logger.ts";
+import type { ISeedOptions } from "./options.ts";
+
+/** Bumped when the dataset changes, so old folders can be told apart. */
+export const SEED_VERSION = 1;
+
+/** What a dataset step may use while the folder is being built. */
+export interface ISeedContext {
+  readonly options: ISeedOptions;
+  /** The temporary folder being built; renamed into place at the end. */
+  readonly dir: string;
+  readonly clock: IClock;
+  readonly logger: ILogger;
+  /** Adds to the row counts written to the manifest and the summary. */
+  readonly count: (table: string, rows: number) => void;
+}
+
+/** One part of the dataset (users, catalog, expenses, attachments). */
+export type SeedStep = (context: ISeedContext) => Promise<void>;
+
+/**
+ * The ordered dataset steps. Empty until the setup and feature services
+ * exist (Phases 5 to 7, MASTERPLAN 8.1); each phase adds its step here.
+ */
+export const DATASET_STEPS: readonly SeedStep[] = [];
+
+/** What `runSeed` reports; it never holds the password or any key. */
+export interface ISeedSummary {
+  readonly dataDir: string;
+  readonly anchor: string;
+  readonly currency: string;
+  readonly counts: Readonly<Record<string, number>>;
+  readonly durationMs: number;
+}
+
+/** What {@link runSeed} needs; injected so tests control time and failures. */
+export interface ISeedDeps {
+  readonly clock: IClock;
+  readonly steps?: readonly SeedStep[];
+  /** `fs.rename`; replaced in tests to simulate Windows lock errors. */
+  readonly rename?: (from: string, to: string) => Promise<void>;
+  /** Waits between rename attempts; replaced in tests. */
+  readonly sleep?: (ms: number) => Promise<void>;
+}
+
+/** Errors a Windows antivirus or indexer can cause while a folder is busy. */
+const RETRYABLE_RENAME = new Set(["EPERM", "EBUSY", "EACCES"]);
+const RENAME_ATTEMPTS = 5;
+
+async function renameWithRetry(
+  from: string,
+  to: string,
+  doRename: (from: string, to: string) => Promise<void>,
+  sleep: (ms: number) => Promise<void>
+): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await doRename(from, to);
+      return;
+    } catch (error) {
+      const code: unknown = Reflect.get(Object(error), "code");
+      if (
+        attempt >= RENAME_ATTEMPTS ||
+        typeof code !== "string" ||
+        !RETRYABLE_RENAME.has(code)
+      ) {
+        throw error;
+      }
+      await sleep(100 * attempt);
+    }
+  }
+}
+
+/**
+ * Builds a development data folder (MASTERPLAN 8.1, D34). The folder is
+ * built in a temporary sibling and renamed into place only when every step
+ * has finished, so a failed or interrupted run never leaves a half-seeded
+ * folder; the temporary folder is removed on failure. The result opens in
+ * the app like a folder made by the setup wizard (once the setup step lands
+ * in Phase 5).
+ */
+export async function runSeed(
+  options: ISeedOptions,
+  deps: ISeedDeps
+): Promise<ISeedSummary> {
+  const started = deps.clock.now().getTime();
+  const target = await prepareSeedTarget(options.dataDir, options.reset);
+  const building = `${target.dir}.seed-${randomBytes(4).toString("hex")}`;
+  const paths = resolveDataPaths({
+    appEnv: "local",
+    dataDirOverride: building,
+    documentsDir: undefined,
+    userDataDir: building,
+  });
+  const counts: Record<string, number> = {};
+
+  await mkdir(paths.logsDir, { recursive: true });
+  const handle = createLogger({
+    level: "info",
+    appEnv: "local",
+    version: `seed-${String(SEED_VERSION)}`,
+    transports: [createFileTransport(paths.logsDir)],
+  });
+  const { logger } = handle;
+  // The log files must be flushed before the folder is renamed, and a second
+  // close would wait for an event that already fired.
+  let closed = false;
+  const close = async (): Promise<void> => {
+    if (!closed) {
+      closed = true;
+      await handle.close();
+    }
+  };
+
+  try {
+    const context: ISeedContext = {
+      options,
+      dir: building,
+      clock: deps.clock,
+      logger,
+      count: (table, rows) => {
+        counts[table] = (counts[table] ?? 0) + rows;
+      },
+    };
+    logger.info("seed started", {
+      anchor: options.anchor,
+      currency: options.currency,
+    });
+    for (const step of deps.steps ?? DATASET_STEPS) {
+      await step(context);
+    }
+
+    createPreferencesStore({
+      file: paths.preferencesFile,
+      fs,
+      logger,
+    }).update({ language: "en", theme: "system" });
+    await writeFile(
+      join(building, SEED_MANIFEST),
+      `${JSON.stringify(
+        {
+          seedVersion: SEED_VERSION,
+          anchor: options.anchor,
+          currency: options.currency,
+          createdAt: deps.clock.now().toISOString(),
+          counts,
+        },
+        null,
+        2
+      )}\n`,
+      "utf8"
+    );
+    logger.info("seed finished", { counts });
+    await close();
+
+    await clearSeedTarget(target);
+    await renameWithRetry(
+      building,
+      target.dir,
+      deps.rename ?? rename,
+      deps.sleep ??
+        ((ms) =>
+          new Promise((resolve) => {
+            setTimeout(resolve, ms);
+          }))
+    );
+  } catch (error) {
+    await close();
+    await rm(building, { recursive: true, force: true });
+    throw error;
+  }
+
+  return {
+    dataDir: target.dir,
+    anchor: options.anchor,
+    currency: options.currency,
+    counts,
+    durationMs: deps.clock.now().getTime() - started,
+  };
+}

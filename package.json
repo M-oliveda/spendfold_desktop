@@ -24,6 +24,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "db:seed": "node --env-file-if-exists=.env scripts/seed.ts",
     "verify": "npm run format:check && npm run lint && npm run check:locales && npm run typecheck && npm run test:coverage && npm run build",
     "prepare": "husky"
   },
