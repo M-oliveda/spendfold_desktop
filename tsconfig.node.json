@@ -13,6 +13,7 @@
     "types/**/*.d.ts",
     "scripts/**/*.ts",
     "electron.vite.config.ts",
+    "drizzle.config.ts",
     "eslint.config.mts",
     "vitest.config.ts"
   ]

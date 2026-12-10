@@ -1,4 +1,9 @@
 {
+  "SPF-1001": "The data file could not be opened. Check that the data folder exists and that Spendfold can write to it.",
+  "SPF-1002": "The data file could not be unlocked with this key.",
+  "SPF-1003": "The data file could not be updated to this version of Spendfold. Your data was not changed.",
+  "SPF-1004": "The encrypted copy of the data could not be written.",
+  "SPF-1005": "The data file is in use by another program, such as another Spendfold window. Close it and try again.",
   "SPF-2001": "Some fields are not valid. Check them and try again.",
   "SPF-3001": "Your session is locked. Sign in again to continue.",
   "SPF-3002": "You don't have permission to do this.",

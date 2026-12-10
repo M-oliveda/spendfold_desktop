@@ -28,7 +28,10 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@node-rs/argon2": "2.2.2",
     "@tanstack/react-query": "5.108.7",
+    "better-sqlite3": "npm:better-sqlite3-multiple-ciphers@13.2.0",
+    "drizzle-orm": "0.45.4",
     "i18next": "27.2.11",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -51,6 +54,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
+    "drizzle-kit": "0.31.11",
     "electron": "45.7.0",
     "electron-vite": "6.0.0",
     "eslint": "9.39.5",
@@ -79,5 +83,8 @@
       "prettier --write"
     ],
     "*.{json,md,yml,yaml,css,html}": "prettier --write"
+  },
+  "allowScripts": {
+    "better-sqlite3-multiple-ciphers": false
   }
 }
