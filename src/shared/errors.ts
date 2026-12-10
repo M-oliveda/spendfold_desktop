@@ -1,0 +1,27 @@
+/**
+ * Stable error codes (MASTERPLAN 4.9). Ranges: `SPF-1xxx` storage,
+ * `SPF-2xxx` validation, `SPF-3xxx` auth, `SPF-4xxx` files, `SPF-5xxx`
+ * backup, `SPF-9xxx` unexpected. A code never changes meaning once released;
+ * each one has a translated message in `locales/<lang>/errors.json` and a
+ * help entry.
+ */
+export const ERROR_CODES = {
+  VALIDATION_FAILED: "SPF-2001",
+  SESSION_LOCKED: "SPF-3001",
+  FORBIDDEN: "SPF-3002",
+  SENDER_REJECTED: "SPF-3003",
+  UNEXPECTED: "SPF-9001",
+} as const;
+
+/** The symbolic name of an error, such as `SESSION_LOCKED`. */
+export type ErrorName = keyof typeof ERROR_CODES;
+
+/** A stable error code, such as `SPF-3001`. */
+export type ErrorCode = (typeof ERROR_CODES)[ErrorName];
+
+const KNOWN_CODES: ReadonlySet<string> = new Set(Object.values(ERROR_CODES));
+
+/** Tells whether `value` is one of the stable error codes. */
+export function isErrorCode(value: unknown): value is ErrorCode {
+  return typeof value === "string" && KNOWN_CODES.has(value);
+}

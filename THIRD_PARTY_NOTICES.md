@@ -48,5 +48,6 @@ The npm packages that end up in the built application are listed here with their
 | [React Router](https://github.com/remix-run/react-router)                                | 8.5.4   | MIT     | Copyright (c) React Training LLC, Remix Software Inc., Shopify Inc. | Renderer bundle                   |
 | [@remix-run/route-pattern](https://github.com/remix-run/remix) (React Router dependency) | 0.22.1  | MIT     | Copyright (c) Shopify Inc.                                          | Renderer bundle                   |
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) (generated CSS)              | 4.3.5   | MIT     | Copyright (c) Tailwind Labs, Inc.                                   | Renderer stylesheet               |
+| [Zod](https://github.com/colinhacks/zod)                                                 | 4.6.7   | MIT     | Copyright (c) 2025 Colin McDonnell                                  | Main and renderer bundles         |
 
 Electron bundles Chromium and Node.js, whose own notices ship with every Electron build (`LICENSES.chromium.html`) and stay in the installers.

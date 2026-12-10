@@ -10,7 +10,7 @@ import {
   contentTypeFor,
   createAppResponse,
   resolveAppPath,
-} from "./app-protocol";
+} from "./app-protocol.ts";
 
 const ROOT = resolve("/srv/renderer");
 

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { protocol } from "electron";
 
-import { APP_SCHEME, createAppResponse } from "./app-protocol";
+import { APP_SCHEME, createAppResponse } from "./app-protocol.ts";
 
 /**
  * Registers `app://` as a standard, secure scheme. Electron requires this

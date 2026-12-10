@@ -2,8 +2,8 @@ import { join } from "node:path";
 
 import { app } from "electron";
 
-import { handleAppProtocol, registerAppScheme } from "./app/protocol";
-import { createMainWindow } from "./app/window";
+import { handleAppProtocol, registerAppScheme } from "./app/protocol.ts";
+import { createMainWindow } from "./app/window.ts";
 
 // Bootstrap only (MASTERPLAN section 5): logic lives in tested modules.
 registerAppScheme();

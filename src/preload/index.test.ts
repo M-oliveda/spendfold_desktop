@@ -8,7 +8,7 @@ vi.mock("electron", () => electron);
 
 describe("preload", () => {
   it("exposes only the frozen spendfold API", async () => {
-    const { SPENDFOLD_API } = await import("./index");
+    const { SPENDFOLD_API } = await import("./index.ts");
 
     expect(electron.contextBridge.exposeInMainWorld).toHaveBeenCalledOnce();
     expect(electron.contextBridge.exposeInMainWorld).toHaveBeenCalledWith(
