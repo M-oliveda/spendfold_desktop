@@ -19,6 +19,14 @@ const NODE_FILES = [
 ];
 const TEST_FILES = ["**/*.test.{ts,tsx}", "e2e/**", "src/renderer/src/test/**"];
 
+// Zod must run jitless under the CSP (MASTERPLAN 4.1), so `z` always comes
+// from src/shared/zod.ts. Repeated in every `no-restricted-imports` below,
+// because a later config's options replace an earlier one's.
+const ZOD_IMPORT_RESTRICTION = {
+  name: "zod",
+  message: "Import `z` from src/shared/zod.ts, which turns on jitless mode.",
+};
+
 // eslint-plugin-react types its flat configs as an optional record entry.
 const reactRecommended = react.configs.flat.recommended;
 const reactJsxRuntime = react.configs.flat["jsx-runtime"];
@@ -140,7 +148,12 @@ export default defineConfig([
       "prefer-const": "error",
       "no-var": "error",
       "object-shorthand": "error",
+      "no-restricted-imports": ["error", { paths: [ZOD_IMPORT_RESTRICTION] }],
     },
+  },
+  {
+    files: ["src/shared/zod.ts"],
+    rules: { "no-restricted-imports": "off" },
   },
 
   // Node.js globals for the main process, preload, end-to-end tests and
@@ -264,6 +277,7 @@ export default defineConfig([
       "no-restricted-imports": [
         "error",
         {
+          paths: [ZOD_IMPORT_RESTRICTION],
           patterns: [
             {
               group: ["**/repository.ts", "**/db/**"],
@@ -286,6 +300,7 @@ export default defineConfig([
               name: "electron",
               message: "Services never import Electron (AGENTS.md).",
             },
+            ZOD_IMPORT_RESTRICTION,
           ],
           patterns: [
             {
@@ -304,6 +319,7 @@ export default defineConfig([
       "no-restricted-imports": [
         "error",
         {
+          paths: [ZOD_IMPORT_RESTRICTION],
           patterns: [
             {
               group: ["**/handlers.ts", "**/service.ts"],
