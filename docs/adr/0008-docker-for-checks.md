@@ -20,7 +20,7 @@ Docker Compose runs the checks only:
 
 Host-only exceptions: `npm run dev` (opens the window), `npm run package*` (installers are native per OS), end-to-end tests on Windows and macOS, the Git hooks, `docker compose` itself and read-only `git` and `gh` commands. The host's `node_modules` is built for Electron and is never copied into a container.
 
-CI follows the same split: the `quality` job and the Linux end-to-end job use the same commands, while the Windows and macOS end-to-end jobs run on their own runners.
+CI follows the same split: the `quality` job and the Linux end-to-end job use the same commands, while the Windows and macOS end-to-end jobs run on their own runners. macOS runs on pushes only, not on pull requests, because GitHub's macOS runners can queue for many minutes (MASTERPLAN D35).
 
 ## Consequences
 

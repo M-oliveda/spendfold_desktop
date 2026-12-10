@@ -262,7 +262,7 @@ The app needs **no secrets** at runtime. Copy `.env.example` to `.env` for local
 
 - **Unit and integration:** Vitest with a **100%** coverage gate. Integration tests use a real encrypted SQLite file with migrations applied and real Argon2id. The only exceptions are file-level exclusions for Electron bootstrap code in `vitest.config.ts`, each justified in a comment.
 - **Components:** Testing Library on every screen, with IPC mocked at the `window.spendfold` boundary.
-- **End to end:** Playwright launches the app with a temporary data folder and covers setup, lock and unlock, roles, every feature, print to PDF, CSV, backup and import, language and theme, with axe accessibility checks on every screen. Linux runs in Docker; Windows and macOS run on CI runners.
+- **End to end:** Playwright launches the app with a temporary data folder and covers setup, lock and unlock, roles, every feature, print to PDF, CSV, backup and import, language and theme, with axe accessibility checks on every screen. Linux runs in Docker; Windows and macOS run on CI runners. Pull requests skip macOS because its runners can queue for many minutes; every push to `main`, `develop`, `release/**` and `hotfix/**` runs it.
 - **Packaged smoke test:** each installer is installed or unpacked, launched and closed on its OS in CI.
 - **Mutation testing:** Stryker on `src/shared/` and `src/main/features/`, weekly.
 - **Security scanning:** CodeQL and OpenSSF Scorecard; gitleaks, `npm audit`, dependency review and REUSE in CI.

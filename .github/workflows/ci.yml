@@ -119,9 +119,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - windows-2025
-          - macos-15
+        # macOS runners can queue for a long time (D35), so pull requests
+        # skip them; every push to main, develop, release/** and hotfix/**
+        # still runs macOS.
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["windows-2025"]') || fromJSON('["windows-2025", "macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
