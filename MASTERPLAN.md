@@ -606,20 +606,20 @@ Each phase ends with a pull request into `develop` that passes CI. Estimates are
 
 ### Phase 0: Repository bootstrap
 
-- [ ] Resolve O2 (owner creates the GitHub repository, `main`, `develop`).
-- [ ] `README.md` (charter sections), `LICENSE`, `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `AGENTS.md` (adapted from `moliveda_web`), `CLAUDE.md` symlink, `.claude/settings.json`, `.claude/hooks/block-lint-suppressions.sh`, `DESIGN.md`.
-- [ ] `.gitignore`, `.env.example`, `.editorconfig`, `.npmrc`, `.nvmrc`, `REUSE.toml`, `LICENSES/`, `.github/` metadata files, shared editor settings (`.vscode/`, `.zed/`, `.markdownlint.json`).
+- [x] Resolve O2 (owner creates the GitHub repository, `main`, `develop`).
+- [x] `README.md` (charter sections), `LICENSE`, `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `AGENTS.md` (adapted from `moliveda_web`), `CLAUDE.md` symlink, `.claude/settings.json`, `.claude/hooks/block-lint-suppressions.sh`, `DESIGN.md`.
+- [x] `.gitignore`, `.env.example`, `.editorconfig`, `.npmrc`, `.nvmrc`, `REUSE.toml`, `LICENSES/`, `.github/` metadata files, shared editor settings (`.vscode/`, `.zed/`, `.markdownlint.json`).
 
 Done when: the repository is public, protected, licensed, and `reuse lint` passes.
 
 ### Phase 1: Scaffold and quality tooling
 
-- [ ] electron-vite project (main, preload, renderer), TypeScript strict, Tailwind 4, React Router; ADR 0009.
-- [ ] Minimal `app://` protocol (moved from Phase 2 by the owner): `protocol.handle` serving only the renderer build folder, with the path-traversal guard and the section 4.1 CSP on every response. The development server URL is honoured only in an unpackaged app.
-- [ ] ESLint (zero warnings, type-checked, boundaries, no JSX literals), Prettier, Husky, lint-staged, gitleaks, `npm run verify`.
-- [ ] Vitest with the 100% gate; Playwright `_electron` launching a blank window.
-- [ ] Dockerfile and `docker-compose.yaml` (`dev`, `e2e` profile); ADR 0008.
-- [ ] `ci.yml` with `quality`, `audit`, `e2e` (3 OS), `CI passed`.
+- [x] electron-vite project (main, preload, renderer), TypeScript strict, Tailwind 4, React Router; ADR 0009.
+- [x] Minimal `app://` protocol (moved from Phase 2 by the owner): `protocol.handle` serving only the renderer build folder, with the path-traversal guard and the section 4.1 CSP on every response. The development server URL is honoured only in an unpackaged app.
+- [x] ESLint (zero warnings, type-checked, boundaries, no JSX literals), Prettier, Husky, lint-staged, gitleaks, `npm run verify`.
+- [x] Vitest with the 100% gate; Playwright `_electron` launching a blank window.
+- [x] Dockerfile and `docker-compose.yaml` (`dev`, `e2e` profile); ADR 0008.
+- [x] `ci.yml` with `quality`, `audit`, `e2e` (3 OS), `CI passed`.
 
 Done when: a blank secure window opens on all three OS in CI and `npm run verify` passes in Docker.
 
