@@ -1,18 +1,31 @@
 import fs from "node:fs";
 import { join } from "node:path";
 
-import { app, ipcMain } from "electron";
+import { app, ipcMain, screen, session, shell } from "electron";
 
 import { ipcContract } from "../shared/ipc/contract.ts";
 import { PLATFORMS } from "../shared/schemas/app.ts";
+import { logProcessFailures } from "./app/process-events.ts";
 import { handleAppProtocol, registerAppScheme } from "./app/protocol.ts";
-import { createMainWindow, loadMainWindow } from "./app/window.ts";
+import { denyAllPermissions, hardenWebContents } from "./app/security.ts";
+import { claimSingleInstance, focusWindow } from "./app/single-instance.ts";
+import { restoreWindowState, trackWindowState } from "./app/window-state.ts";
+import {
+  createMainWindow,
+  loadMainWindow,
+  MIN_WINDOW_HEIGHT,
+  MIN_WINDOW_WIDTH,
+} from "./app/window.ts";
 import { createAppHandlers } from "./features/app/handlers.ts";
 import { createAppService } from "./features/app/service.ts";
 import { createLogHandlers } from "./features/log/handlers.ts";
 import { createLogService } from "./features/log/service.ts";
 import { createIpcRouter } from "./ipc/router.ts";
-import { createSenderGuard, devOriginOf } from "./ipc/sender-guard.ts";
+import {
+  APP_ORIGIN,
+  createSenderGuard,
+  devOriginOf,
+} from "./ipc/sender-guard.ts";
 import { parseAppEnv } from "./lib/app-env.ts";
 import { SYSTEM_CLOCK } from "./lib/clock.ts";
 import {
@@ -37,6 +50,7 @@ const appEnv = parseAppEnv(__APP_ENV__);
 const devServerUrl = app.isPackaged
   ? undefined
   : process.env.ELECTRON_RENDERER_URL;
+const devOrigin = devOriginOf(devServerUrl);
 
 function documentsDir(): string | undefined {
   try {
@@ -55,6 +69,28 @@ function currentPlatform(): Platform {
   return platform;
 }
 
+const paths = resolveDataPaths({
+  appEnv,
+  dataDirOverride: process.env.SPENDFOLD_DATA_DIR,
+  documentsDir: documentsDir(),
+  userDataDir: app.getPath("userData"),
+});
+
+// With SPENDFOLD_DATA_DIR (development and tests), Electron's own profile
+// moves into that folder too, so the single-instance lock below means "one
+// instance per data folder", and a test never shares a lock or cache with a
+// running dev app.
+if (paths.source === "env") {
+  app.setPath("userData", join(paths.dataDir, "electron-profile"));
+}
+
+// The database must have one writer (MASTERPLAN 4.1). Electron keys this
+// lock on the userData folder set above.
+const mainWindow: { current?: BrowserWindow } = {};
+const isFirstInstance = claimSingleInstance(app, () => {
+  focusWindow(mainWindow.current);
+});
+
 app.on("window-all-closed", () => {
   app.quit();
 });
@@ -62,12 +98,6 @@ app.on("window-all-closed", () => {
 async function start(): Promise<void> {
   await app.whenReady();
 
-  const paths = resolveDataPaths({
-    appEnv,
-    dataDirOverride: process.env.SPENDFOLD_DATA_DIR,
-    documentsDir: documentsDir(),
-    userDataDir: app.getPath("userData"),
-  });
   fs.mkdirSync(paths.logsDir, { recursive: true });
   const { logger, close: closeLogger } = createLogger({
     level: resolveLogLevel(process.env.LOG_LEVEL, appEnv),
@@ -75,6 +105,7 @@ async function start(): Promise<void> {
     version: app.getVersion(),
     transports: [createFileTransport(paths.logsDir)],
   });
+  logProcessFailures(process, app, logger);
   // Paths are not logged: they contain the OS user name.
   logger.info("app starting", { dataDirSource: paths.source });
 
@@ -88,6 +119,21 @@ async function start(): Promise<void> {
     });
   });
 
+  // Section 4.1: deny every permission, lock navigation and popups in every
+  // WebContents, before anything loads.
+  denyAllPermissions(session.defaultSession, logger);
+  const trustedOrigins = new Set([APP_ORIGIN]);
+  if (devOrigin !== undefined) {
+    trustedOrigins.add(devOrigin);
+  }
+  app.on("web-contents-created", (_event, contents) => {
+    hardenWebContents(contents, {
+      trustedOrigins,
+      openExternal: (url) => shell.openExternal(url),
+      logger,
+    });
+  });
+
   const preferences = createPreferencesStore({
     file: paths.preferencesFile,
     fs,
@@ -95,8 +141,7 @@ async function start(): Promise<void> {
   });
 
   // The router is registered before the window exists (the page calls it as
-  // soon as it loads), so the guard reads the window through this ref.
-  const mainWindow: { current?: BrowserWindow } = {};
+  // soon as it loads), so the guard reads the window through its ref.
   createIpcRouter({
     ipcMain,
     contract: ipcContract,
@@ -115,7 +160,7 @@ async function start(): Promise<void> {
     },
     isTrustedSender: createSenderGuard({
       getMainFrame: () => mainWindow.current?.webContents.mainFrame,
-      devOrigin: devOriginOf(devServerUrl),
+      devOrigin,
     }),
     session: LOCKED_SESSION,
     logger,
@@ -124,13 +169,29 @@ async function start(): Promise<void> {
   });
 
   handleAppProtocol(join(import.meta.dirname, "../renderer"));
-  mainWindow.current = createMainWindow();
-  await loadMainWindow(mainWindow.current, devServerUrl);
+  const window = createMainWindow(
+    restoreWindowState(
+      preferences.get().window,
+      screen.getAllDisplays().map((display) => display.workArea),
+      { width: MIN_WINDOW_WIDTH, height: MIN_WINDOW_HEIGHT }
+    )
+  );
+  mainWindow.current = window;
+  trackWindowState(window, (state) => {
+    try {
+      preferences.update({ window: state });
+    } catch (error) {
+      logger.warn("could not save the window state", { error });
+    }
+  });
+  await loadMainWindow(window, devServerUrl);
 }
 
 // No top-level await: the module must finish loading before `ready` fires
 // (Playwright's Electron loader, for one, holds `ready` until it does).
-start().catch((error: unknown) => {
-  console.error(error);
-  app.exit(1);
-});
+if (isFirstInstance) {
+  start().catch((error: unknown) => {
+    console.error(error);
+    app.exit(1);
+  });
+}

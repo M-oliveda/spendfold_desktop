@@ -5,6 +5,8 @@ import { BrowserWindow } from "electron";
 import { APP_ENTRY_URL } from "./app-protocol.ts";
 import { createSecureWebPreferences } from "./web-preferences.ts";
 
+import type { IRestoredState } from "./window-state.ts";
+
 /** Minimum content-area size, frame excluded (MASTERPLAN 4.6). */
 export const MIN_WINDOW_WIDTH = 1024;
 export const MIN_WINDOW_HEIGHT = 700;
@@ -14,7 +16,7 @@ export const MIN_WINDOW_HEIGHT = 700;
  * created before anything loads, so the IPC sender guard can already compare
  * frames against it.
  */
-export function createMainWindow(): BrowserWindow {
+export function createMainWindow(restored: IRestoredState): BrowserWindow {
   const window = new BrowserWindow({
     width: MIN_WINDOW_WIDTH,
     height: MIN_WINDOW_HEIGHT,
@@ -37,7 +39,13 @@ export function createMainWindow(): BrowserWindow {
   // `useContentSize` leaves out Windows' invisible resize borders, so the
   // first content area can be 16 px short; size it once the frame is known.
   window.setContentSize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT);
+  if (restored.bounds !== undefined) {
+    window.setBounds(restored.bounds);
+  }
   window.once("ready-to-show", () => {
+    if (restored.maximized) {
+      window.maximize();
+    }
     window.show();
   });
   return window;
