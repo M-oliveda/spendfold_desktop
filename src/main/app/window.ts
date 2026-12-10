@@ -36,6 +36,9 @@ export async function createMainWindow(
     MIN_WINDOW_WIDTH + outerWidth - contentWidth,
     MIN_WINDOW_HEIGHT + outerHeight - contentHeight
   );
+  // `useContentSize` leaves out Windows' invisible resize borders, so the
+  // first content area can be 16 px short; size it once the frame is known.
+  window.setContentSize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT);
   window.once("ready-to-show", () => {
     window.show();
   });
