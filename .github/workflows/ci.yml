@@ -91,7 +91,8 @@ jobs:
             0BSD, BlueOak-1.0.0, Python-2.0, PSF-2.0, CC-BY-4.0, CC0-1.0
 
   # Linux runs in the same container as local runs (Xvfb, Electron system
-  # libraries); Windows and macOS run on their runners (D33).
+  # libraries); Windows and macOS run on their runners (D33). macOS is
+  # advisory and does not gate `CI passed` (D35).
   e2e-linux:
     name: e2e (linux)
     runs-on: ubuntu-24.04
@@ -114,16 +115,9 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  e2e-native:
-    name: e2e (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        # macOS runners can queue for a long time (D35), so pull requests
-        # skip them; every push to main, develop, release/** and hotfix/**
-        # still runs macOS.
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["windows-2025"]') || fromJSON('["windows-2025", "macos-15"]') }}
-    runs-on: ${{ matrix.os }}
+  e2e-windows:
+    name: e2e (windows-2025)
+    runs-on: windows-2025
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -142,7 +136,43 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: playwright-report-${{ matrix.os }}
+          name: playwright-report-${{ runner.os }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Advisory only (D35): GitHub's arm64 macOS pool often has no runner free,
+  # and a job no runner picks up is cancelled after about 15 minutes. This job
+  # is not in `CI passed`'s needs and `continue-on-error` keeps a failure from
+  # failing the run, so it never blocks a merge. macOS is gated by a local run
+  # on the owner's Mac. Pushes only, so pull requests do not compete for the
+  # same runners.
+  e2e-macos:
+    name: e2e (macos-15, advisory)
+    if: github.event_name == 'push'
+    runs-on: macos-15
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Electron downloads its binary on first use; fetch it before the tests
+      # so the download does not count against a test timeout.
+      - run: node node_modules/electron/install.js
+      - run: npm run build
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playwright-report-${{ runner.os }}
           path: |
             playwright-report/
             test-results/
@@ -156,7 +186,7 @@ jobs:
       - quality
       - audit
       - e2e-linux
-      - e2e-native
+      - e2e-windows
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
