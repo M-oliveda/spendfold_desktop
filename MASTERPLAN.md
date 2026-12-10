@@ -115,16 +115,16 @@ Reference project for tooling, process and conventions: [moliveda_web](https://g
 
 ## 3. Tech stack
 
-Versions observed on 2026-12-04. Phase 1 pins the latest stable versions exactly (no `^`), and Dependabot proposes upgrades.
+Versions observed on 2026-12-04 and re-checked on 2026-12-10, when Phase 1 pinned them exactly (no `^`) in `package.json`. Dependabot proposes upgrades.
 
 | Area          | Choice                                                                                                                                 | Version seen                                   |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Runtime       | Electron                                                                                                                               | 45.6.1                                         |
+| Runtime       | Electron                                                                                                                               | 45.7.0                                         |
 | Tooling Node  | Node.js (same major as `moliveda_web`), npm                                                                                            | 26.x                                           |
-| Build         | electron-vite + Vite                                                                                                                   | 6.0.0 / 8.4.1                                  |
+| Build         | electron-vite + Vite                                                                                                                   | 6.0.0 / 8.4.2                                  |
 | Packaging     | electron-builder                                                                                                                       | 26.18.0                                        |
 | Updates       | electron-updater                                                                                                                       | 6.8.11                                         |
-| Language      | TypeScript `strict` (see note)                                                                                                         | 6.0.x or 7.x                                   |
+| Language      | TypeScript `strict` (see note)                                                                                                         | 6.0.3                                          |
 | UI            | React, React Router, Tailwind CSS 4, origin-ui (`@base-ui/react`), lucide-react                                                        | 19.3.1 / 8.5.3 / 4.3.5 / 1.9.0                 |
 | Data fetching | TanStack Query (IPC transport)                                                                                                         | 5.108.4                                        |
 | Tables        | TanStack Table                                                                                                                         | 9.3.1                                          |
@@ -138,9 +138,10 @@ Versions observed on 2026-12-04. Phase 1 pins the latest stable versions exactly
 | Zip (backup)  | `fflate` (pure JavaScript)                                                                                                             | latest                                         |
 | Excel (1.1.0) | `exceljs`                                                                                                                              | 4.4.0                                          |
 | Tests         | Vitest, Testing Library, jsdom, Playwright (`_electron`), `@axe-core/playwright`, Stryker                                              | Vitest 5.1.2, Playwright 1.65.2, others latest |
+| Lint          | ESLint (see note)                                                                                                                      | 9.39.5                                         |
 | Quality       | ESLint (flat config, `typescript-eslint`, `eslint-plugin-boundaries`, Airbnb-equivalent rules), Prettier, Husky, lint-staged, gitleaks | –                                              |
 
-**TypeScript note:** npm already lists TypeScript 7 (the native compiler). Phase 1 uses 7.x only if `typescript-eslint` and electron-vite support it; otherwise it pins 6.0.x like `moliveda_web`. The choice is recorded in an ADR.
+**TypeScript and ESLint note:** npm already lists TypeScript 7 (the native compiler) and ESLint 10. On 2026-12-10 `typescript-eslint` accepts only `typescript <6.1.0`, and `eslint-plugin-react` and `eslint-plugin-jsx-a11y` accept only ESLint up to 9, so Phase 1 pins TypeScript 6.0.3 and ESLint 9.39.5, like `moliveda_web` (ADR 0009). Both are revisited when those peer ranges widen.
 
 ---
 
@@ -613,16 +614,17 @@ Done when: the repository is public, protected, licensed, and `reuse lint` passe
 ### Phase 1: Scaffold and quality tooling
 
 - [ ] electron-vite project (main, preload, renderer), TypeScript strict, Tailwind 4, React Router; ADR 0009.
+- [ ] Minimal `app://` protocol (moved from Phase 2 by the owner): `protocol.handle` serving only the renderer build folder, with the path-traversal guard and the section 4.1 CSP on every response. The development server URL is honoured only in an unpackaged app.
 - [ ] ESLint (zero warnings, type-checked, boundaries, no JSX literals), Prettier, Husky, lint-staged, gitleaks, `npm run verify`.
 - [ ] Vitest with the 100% gate; Playwright `_electron` launching a blank window.
-- [ ] Dockerfile and `docker-compose.yaml` (`dev`, `e2e` profile).
+- [ ] Dockerfile and `docker-compose.yaml` (`dev`, `e2e` profile); ADR 0008.
 - [ ] `ci.yml` with `quality`, `audit`, `e2e` (3 OS), `CI passed`.
 
 Done when: a blank secure window opens on all three OS in CI and `npm run verify` passes in Docker.
 
 ### Phase 2: Platform core and technical spike
 
-- [ ] `app://` protocol, CSP, navigation and permission locks, single-instance lock, window state.
+- [ ] Navigation and permission locks, single-instance lock, window state (the `app://` protocol and the CSP are done in Phase 1). Decide whether the development server gets its own CSP.
 - [ ] IPC contract, router (sender, Zod, roles, envelope), preload API, renderer client.
 - [ ] Winston logger, paths (`Documents/Spendfold[-env]`), error codes, i18next in main and renderer with the 4 locales and the missing-key check.
 - [ ] **Spike:** `better-sqlite3-multiple-ciphers` + Drizzle + runtime migrations on all 3 OS and both macOS architectures; confirm SQLCipher 4 format, encrypted backup copy, and `@node-rs/argon2` packaging; confirm origin-ui (Base UI), Recharts and `sonner` render under the strict CSP (`style-src 'self'`, no `eval`). Record results in ADRs 0001–0003 (and 0005 for the CSP).
@@ -635,6 +637,7 @@ Done when: a blank secure window opens on all three OS in CI and `npm run verify
 - [ ] `build-artifacts.yml`, `release-rc.yml`, `release.yml`, packaged smoke test; resolve O3.
 - [ ] Updater (Windows and Linux auto, macOS and deb notify-only) and the unsigned-install runbook.
 - [ ] CI check that the electron-vite output and packaged ASAR contain no seed code (section 8.1).
+- [ ] Resolve how the packaged smoke test and any packaged end-to-end test reach the app once the `EnableNodeCliInspectArguments` Fuse is off: Playwright's `_electron.launch` needs `--inspect` (section 13). Never weaken the Fuse to make tests pass.
 
 Done when: a PR produces downloadable installers for the three OS and a test `release/0.1.0` produces a pre-release.
 
@@ -687,18 +690,19 @@ Done when: a PR produces downloadable installers for the three OS and a test `re
 
 ## 13. Risks
 
-| Risk                                                                     | Mitigation                                                                                                 |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Unsigned builds trigger SmartScreen and Gatekeeper; no macOS auto-update | Documented install steps; notify-only updates on macOS; checksums published with each release              |
-| Native modules across 3 OS and 2 macOS architectures                     | Phase 2 spike before any feature work; packaged smoke test on every PR                                     |
-| SQLCipher backup or format behaves differently than expected             | Spike; fallback `VACUUM INTO`; round-trip integration test                                                 |
-| Users lose every password and the recovery key                           | Wizard forces recovery-key confirmation; help and Settings explain it; admins can issue a new recovery key |
-| `Documents` synced by OneDrive or iCloud corrupts the database           | `journal_mode = DELETE`, single-instance lock, warning in help; database closed on lock and quit           |
-| 100% coverage on Electron glue                                           | Thin bootstrap files excluded and covered by end-to-end tests; logic kept in Electron-free services        |
-| Translation quality in 4 locales                                         | Owner review tracked in `locales/REVIEW.md`; missing-key test                                              |
-| Name confusion with similarly named apps (Fold, Spendful)                | Distinct name chosen (O1); recheck app stores and GitHub before `1.0.0`                                    |
-| A UI dependency needs inline styles or `eval` under the strict CSP       | Phase 2 spike; Zod `jitless`; replace the dependency rather than loosen the CSP (ADR 0005)                 |
-| Electron security releases                                               | Pinned version, Dependabot, weekly check in `scheduled.yml`                                                |
+| Risk                                                                                                       | Mitigation                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unsigned builds trigger SmartScreen and Gatekeeper; no macOS auto-update                                   | Documented install steps; notify-only updates on macOS; checksums published with each release                                                 |
+| Native modules across 3 OS and 2 macOS architectures                                                       | Phase 2 spike before any feature work; packaged smoke test on every PR                                                                        |
+| SQLCipher backup or format behaves differently than expected                                               | Spike; fallback `VACUUM INTO`; round-trip integration test                                                                                    |
+| Users lose every password and the recovery key                                                             | Wizard forces recovery-key confirmation; help and Settings explain it; admins can issue a new recovery key                                    |
+| `Documents` synced by OneDrive or iCloud corrupts the database                                             | `journal_mode = DELETE`, single-instance lock, warning in help; database closed on lock and quit                                              |
+| 100% coverage on Electron glue                                                                             | Thin bootstrap files excluded and covered by end-to-end tests; logic kept in Electron-free services                                           |
+| Translation quality in 4 locales                                                                           | Owner review tracked in `locales/REVIEW.md`; missing-key test                                                                                 |
+| Name confusion with similarly named apps (Fold, Spendful)                                                  | Distinct name chosen (O1); recheck app stores and GitHub before `1.0.0`                                                                       |
+| A UI dependency needs inline styles or `eval` under the strict CSP                                         | Phase 2 spike; Zod `jitless`; replace the dependency rather than loosen the CSP (ADR 0005)                                                    |
+| Electron security releases                                                                                 | Pinned version, Dependabot, weekly check in `scheduled.yml`                                                                                   |
+| Fuses stop Playwright from driving a packaged app (`EnableNodeCliInspectArguments` off blocks `--inspect`) | Phase 1 end-to-end tests run on the unfused electron-vite build; Phase 3 decides how packaged tests reach the app, without weakening the Fuse |
 
 ---
 

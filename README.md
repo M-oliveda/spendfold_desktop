@@ -155,25 +155,25 @@ The seed is deterministic (same options and `--anchor` date, same data), refuses
 
 ## Scripts
 
-Available once Phase 1 is complete:
+Scripts marked with a phase arrive with that phase of `MASTERPLAN.md` section 12:
 
-| Command                 | What it does                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| `npm run dev`           | Start the app with hot reloading (host only)                                         |
-| `npm run build`         | Build main, preload and renderer with electron-vite                                  |
-| `npm run package`       | Build an installer for the current OS with electron-builder (host only)              |
-| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)               |
-| `npm run lint`          | ESLint on the whole project (zero warnings)                                          |
-| `npm run format`        | Format all files with Prettier                                                       |
-| `npm run format:check`  | Check formatting without writing                                                     |
-| `npm run check:locales` | Fail when a translation key is missing in any locale                                 |
-| `npm run typecheck`     | Type-check the main, preload and renderer projects                                   |
-| `npm run test`          | Run unit and integration tests once                                                  |
-| `npm run test:watch`    | Run tests in watch mode                                                              |
-| `npm run test:coverage` | Run tests and fail below 100% coverage                                               |
-| `npm run test:e2e`      | Run Playwright end-to-end tests against the built app                                |
-| `npm run test:mutation` | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow)        |
-| `npm run db:seed`       | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data)) |
+| Command                 | What it does                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run dev`           | Start the app with hot reloading (host only)                                                |
+| `npm run build`         | Build main, preload and renderer with electron-vite                                         |
+| `npm run package`       | Build an installer for the current OS with electron-builder (host only; Phase 3)            |
+| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)                      |
+| `npm run lint`          | ESLint on the whole project (zero warnings)                                                 |
+| `npm run format`        | Format all files with Prettier                                                              |
+| `npm run format:check`  | Check formatting without writing                                                            |
+| `npm run check:locales` | Fail when a translation key is missing in any locale (Phase 2)                              |
+| `npm run typecheck`     | Type-check the main and preload, renderer and end-to-end projects                           |
+| `npm run test`          | Run unit and integration tests once                                                         |
+| `npm run test:watch`    | Run tests in watch mode                                                                     |
+| `npm run test:coverage` | Run tests and fail below 100% coverage                                                      |
+| `npm run test:e2e`      | Run Playwright end-to-end tests against the built app (`npm run build` first)               |
+| `npm run test:mutation` | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow; later)        |
+| `npm run db:seed`       | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data); later) |
 
 Before opening a pull request, run `docker compose run --rm dev npm run verify`.
 
@@ -216,12 +216,12 @@ docker compose down -v && docker compose build dev
 
 The single multi-stage `Dockerfile` has these targets:
 
-| Target | Purpose                                                                |
-| ------ | ---------------------------------------------------------------------- |
-| `base` | Node.js 26 slim and the build tools native modules need                |
-| `deps` | `npm ci` from the lockfile                                             |
-| `dev`  | Lint, typecheck, unit, integration and coverage                        |
-| `e2e`  | `dev` plus Xvfb and the Electron system libraries for Linux end-to-end |
+| Target | Purpose                                                                 |
+| ------ | ----------------------------------------------------------------------- |
+| `base` | Node.js 26 slim and the build tools native modules need                 |
+| `deps` | `npm ci` from the lockfile                                              |
+| `dev`  | Lint, typecheck, unit, integration and coverage                         |
+| `e2e`  | `deps` plus Xvfb, the Electron system libraries and the Electron binary |
 
 There is no runtime image.
 
