@@ -20,8 +20,6 @@ export async function createMainWindow(
   const window = new BrowserWindow({
     width: MIN_WINDOW_WIDTH,
     height: MIN_WINDOW_HEIGHT,
-    minWidth: MIN_WINDOW_WIDTH,
-    minHeight: MIN_WINDOW_HEIGHT,
     // The sizes above are the web page's, so the frame (Windows' resize
     // borders, the title bar) never eats into the layout's 1024 × 700.
     useContentSize: true,
@@ -30,6 +28,14 @@ export async function createMainWindow(
       join(import.meta.dirname, "../preload/index.cjs")
     ),
   });
+  // `minWidth` and `minHeight` limit the outer window on Windows even with
+  // `useContentSize`, so the minimum adds the measured frame instead.
+  const [outerWidth = 0, outerHeight = 0] = window.getSize();
+  const [contentWidth = 0, contentHeight = 0] = window.getContentSize();
+  window.setMinimumSize(
+    MIN_WINDOW_WIDTH + outerWidth - contentWidth,
+    MIN_WINDOW_HEIGHT + outerHeight - contentHeight
+  );
   window.once("ready-to-show", () => {
     window.show();
   });
