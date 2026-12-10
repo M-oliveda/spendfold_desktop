@@ -5,7 +5,7 @@ import { BrowserWindow } from "electron";
 import { APP_ENTRY_URL } from "./app-protocol";
 import { createSecureWebPreferences } from "./web-preferences";
 
-/** Minimum window size (MASTERPLAN 4.6). */
+/** Minimum content-area size, frame excluded (MASTERPLAN 4.6). */
 export const MIN_WINDOW_WIDTH = 1024;
 export const MIN_WINDOW_HEIGHT = 700;
 
@@ -22,6 +22,9 @@ export async function createMainWindow(
     height: MIN_WINDOW_HEIGHT,
     minWidth: MIN_WINDOW_WIDTH,
     minHeight: MIN_WINDOW_HEIGHT,
+    // The sizes above are the web page's, so the frame (Windows' resize
+    // borders, the title bar) never eats into the layout's 1024 × 700.
+    useContentSize: true,
     show: false,
     webPreferences: createSecureWebPreferences(
       join(import.meta.dirname, "../preload/index.cjs")

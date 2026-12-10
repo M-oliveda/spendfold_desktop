@@ -9,22 +9,34 @@ test.describe("blank secure window", () => {
     await expect(appWindow.getByRole("main")).toBeAttached();
   });
 
-  test("opens at the minimum window size or larger", async ({
+  // MASTERPLAN 4.6: the minimum is the content area, frame excluded.
+  test("opens with a content area of the minimum size or larger", async ({
     electronApp,
     appWindow,
   }) => {
     await appWindow.waitForLoadState("load");
-    const bounds = await electronApp.evaluate(({ BrowserWindow }) => {
+    const size = await electronApp.evaluate(({ BrowserWindow }) => {
       const [main] = BrowserWindow.getAllWindows();
-      return {
-        size: main?.getContentSize() ?? [0, 0],
-        minimum: main?.getMinimumSize() ?? [0, 0],
-      };
+      return main?.getContentSize() ?? [0, 0];
     });
 
-    expect(bounds.minimum).toStrictEqual([1024, 700]);
-    expect(bounds.size[0]).toBeGreaterThanOrEqual(1024);
-    expect(bounds.size[1]).toBeGreaterThanOrEqual(1);
+    expect(size[0]).toBeGreaterThanOrEqual(1024);
+    expect(size[1]).toBeGreaterThanOrEqual(700);
+  });
+
+  test("keeps the content area at the minimum size when shrunk", async ({
+    electronApp,
+    appWindow,
+  }) => {
+    await appWindow.waitForLoadState("load");
+    const size = await electronApp.evaluate(({ BrowserWindow }) => {
+      const [main] = BrowserWindow.getAllWindows();
+      main?.setContentSize(800, 600);
+      return main?.getContentSize() ?? [0, 0];
+    });
+
+    expect(size[0]).toBeGreaterThanOrEqual(1024);
+    expect(size[1]).toBeGreaterThanOrEqual(700);
   });
 
   test("runs the renderer in an OS-level sandbox", async ({
