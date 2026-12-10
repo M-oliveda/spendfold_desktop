@@ -1,0 +1,47 @@
+import { join } from "node:path";
+
+import { BrowserWindow } from "electron";
+
+import { APP_ENTRY_URL } from "./app-protocol";
+import { createSecureWebPreferences } from "./web-preferences";
+
+/** Minimum content-area size, frame excluded (MASTERPLAN 4.6). */
+export const MIN_WINDOW_WIDTH = 1024;
+export const MIN_WINDOW_HEIGHT = 700;
+
+/**
+ * Creates the single application window. In development the renderer comes
+ * from the electron-vite dev server; a packaged or built app always loads
+ * `app://spendfold/`.
+ */
+export async function createMainWindow(
+  devServerUrl: string | undefined
+): Promise<BrowserWindow> {
+  const window = new BrowserWindow({
+    width: MIN_WINDOW_WIDTH,
+    height: MIN_WINDOW_HEIGHT,
+    // The sizes above are the web page's, so the frame (Windows' resize
+    // borders, the title bar) never eats into the layout's 1024 × 700.
+    useContentSize: true,
+    show: false,
+    webPreferences: createSecureWebPreferences(
+      join(import.meta.dirname, "../preload/index.cjs")
+    ),
+  });
+  // `minWidth` and `minHeight` limit the outer window on Windows even with
+  // `useContentSize`, so the minimum adds the measured frame instead.
+  const [outerWidth = 0, outerHeight = 0] = window.getSize();
+  const [contentWidth = 0, contentHeight = 0] = window.getContentSize();
+  window.setMinimumSize(
+    MIN_WINDOW_WIDTH + outerWidth - contentWidth,
+    MIN_WINDOW_HEIGHT + outerHeight - contentHeight
+  );
+  // `useContentSize` leaves out Windows' invisible resize borders, so the
+  // first content area can be 16 px short; size it once the frame is known.
+  window.setContentSize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT);
+  window.once("ready-to-show", () => {
+    window.show();
+  });
+  await window.loadURL(devServerUrl ?? APP_ENTRY_URL);
+  return window;
+}

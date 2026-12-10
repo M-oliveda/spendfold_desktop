@@ -11,7 +11,7 @@
 <!-- Each check, where it ran (container or host, and which OS) and its result. Tick only what was actually run. -->
 
 - [ ] `npm run verify` passes in the container, with 100% coverage; new behavior has tests
-- [ ] End-to-end tests pass on Linux (`docker compose --profile e2e run --rm e2e`), and on Windows and macOS when platform code changed (when screens, IPC channels, locales or `e2e/` changed)
+- [ ] End-to-end tests pass on Linux (`docker compose --profile e2e run --rm e2e`), and on Windows and macOS when platform code changed (when screens, IPC channels, locales or `e2e/` changed). CI skips macOS on pull requests, so run `npm run test:e2e` on a Mac
 - [ ] `npm run package` and the packaged smoke test pass on the host (when packaging, native modules, Fuses or the updater changed)
 - [ ] UI checked keyboard-only, with reduced motion, in both themes, in all four locales, and at 1024 × 700, 1440 and 1920 px wide
 - [ ] `reuse lint` passes (when files were added, moved or relicensed)

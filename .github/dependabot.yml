@@ -1,7 +1,5 @@
 version: 2
 updates:
-  # GitHub Actions only for now. The npm and docker ecosystems are added in
-  # Phase 1, together with package.json and the Dockerfile they update.
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
@@ -16,3 +14,40 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  # Exact pins (D23): Dependabot proposes each upgrade as a pull request.
+  # Electron majors arrive about every eight weeks and carry security fixes,
+  # so they stay in their own group for a focused review.
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    versioning-strategy: increase
+    labels:
+      - dependencies
+    commit-message:
+      prefix: ":arrow_up:"
+    groups:
+      electron:
+        patterns:
+          - "electron"
+          - "electron-*"
+      development:
+        dependency-type: development
+        exclude-patterns:
+          - "electron"
+          - "electron-*"
+      runtime:
+        dependency-type: production
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - ci
+    commit-message:
+      prefix: ":arrow_up:"

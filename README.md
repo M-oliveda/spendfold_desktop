@@ -155,25 +155,25 @@ The seed is deterministic (same options and `--anchor` date, same data), refuses
 
 ## Scripts
 
-Available once Phase 1 is complete:
+Scripts marked with a phase arrive with that phase of `MASTERPLAN.md` section 12:
 
-| Command                 | What it does                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| `npm run dev`           | Start the app with hot reloading (host only)                                         |
-| `npm run build`         | Build main, preload and renderer with electron-vite                                  |
-| `npm run package`       | Build an installer for the current OS with electron-builder (host only)              |
-| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)               |
-| `npm run lint`          | ESLint on the whole project (zero warnings)                                          |
-| `npm run format`        | Format all files with Prettier                                                       |
-| `npm run format:check`  | Check formatting without writing                                                     |
-| `npm run check:locales` | Fail when a translation key is missing in any locale                                 |
-| `npm run typecheck`     | Type-check the main, preload and renderer projects                                   |
-| `npm run test`          | Run unit and integration tests once                                                  |
-| `npm run test:watch`    | Run tests in watch mode                                                              |
-| `npm run test:coverage` | Run tests and fail below 100% coverage                                               |
-| `npm run test:e2e`      | Run Playwright end-to-end tests against the built app                                |
-| `npm run test:mutation` | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow)        |
-| `npm run db:seed`       | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data)) |
+| Command                 | What it does                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run dev`           | Start the app with hot reloading (host only)                                                |
+| `npm run build`         | Build main, preload and renderer with electron-vite                                         |
+| `npm run package`       | Build an installer for the current OS with electron-builder (host only; Phase 3)            |
+| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)                      |
+| `npm run lint`          | ESLint on the whole project (zero warnings)                                                 |
+| `npm run format`        | Format all files with Prettier                                                              |
+| `npm run format:check`  | Check formatting without writing                                                            |
+| `npm run check:locales` | Fail when a translation key is missing in any locale (Phase 2)                              |
+| `npm run typecheck`     | Type-check the main and preload, renderer and end-to-end projects                           |
+| `npm run test`          | Run unit and integration tests once                                                         |
+| `npm run test:watch`    | Run tests in watch mode                                                                     |
+| `npm run test:coverage` | Run tests and fail below 100% coverage                                                      |
+| `npm run test:e2e`      | Run Playwright end-to-end tests against the built app (`npm run build` first)               |
+| `npm run test:mutation` | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow; later)        |
+| `npm run db:seed`       | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data); later) |
 
 Before opening a pull request, run `docker compose run --rm dev npm run verify`.
 
@@ -216,12 +216,12 @@ docker compose down -v && docker compose build dev
 
 The single multi-stage `Dockerfile` has these targets:
 
-| Target | Purpose                                                                |
-| ------ | ---------------------------------------------------------------------- |
-| `base` | Node.js 26 slim and the build tools native modules need                |
-| `deps` | `npm ci` from the lockfile                                             |
-| `dev`  | Lint, typecheck, unit, integration and coverage                        |
-| `e2e`  | `dev` plus Xvfb and the Electron system libraries for Linux end-to-end |
+| Target | Purpose                                                                 |
+| ------ | ----------------------------------------------------------------------- |
+| `base` | Node.js 26 slim and the build tools native modules need                 |
+| `deps` | `npm ci` from the lockfile                                              |
+| `dev`  | Lint, typecheck, unit, integration and coverage                         |
+| `e2e`  | `deps` plus Xvfb, the Electron system libraries and the Electron binary |
 
 There is no runtime image.
 
@@ -262,7 +262,7 @@ The app needs **no secrets** at runtime. Copy `.env.example` to `.env` for local
 
 - **Unit and integration:** Vitest with a **100%** coverage gate. Integration tests use a real encrypted SQLite file with migrations applied and real Argon2id. The only exceptions are file-level exclusions for Electron bootstrap code in `vitest.config.ts`, each justified in a comment.
 - **Components:** Testing Library on every screen, with IPC mocked at the `window.spendfold` boundary.
-- **End to end:** Playwright launches the app with a temporary data folder and covers setup, lock and unlock, roles, every feature, print to PDF, CSV, backup and import, language and theme, with axe accessibility checks on every screen. Linux runs in Docker; Windows and macOS run on CI runners.
+- **End to end:** Playwright launches the app with a temporary data folder and covers setup, lock and unlock, roles, every feature, print to PDF, CSV, backup and import, language and theme, with axe accessibility checks on every screen. Linux runs in Docker; Windows and macOS run on CI runners. Pull requests skip macOS because its runners can queue for many minutes; every push to `main`, `develop`, `release/**` and `hotfix/**` runs it.
 - **Packaged smoke test:** each installer is installed or unpacked, launched and closed on its OS in CI.
 - **Mutation testing:** Stryker on `src/shared/` and `src/main/features/`, weekly.
 - **Security scanning:** CodeQL and OpenSSF Scorecard; gitleaks, `npm audit`, dependency review and REUSE in CI.

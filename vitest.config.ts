@@ -1,0 +1,62 @@
+import react from "@vitejs/plugin-react";
+import { configDefaults, defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    restoreMocks: true,
+    // Two environments (MASTERPLAN section 7): main, preload and shared run in
+    // plain Node; the renderer runs in jsdom with Testing Library.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: [
+            "src/main/**/*.test.ts",
+            "src/preload/**/*.test.ts",
+            "src/shared/**/*.test.ts",
+          ],
+        },
+      },
+      {
+        extends: true,
+        plugins: [react()],
+        test: {
+          name: "renderer",
+          environment: "jsdom",
+          include: ["src/renderer/**/*.test.{ts,tsx}"],
+          setupFiles: ["./src/renderer/src/test/setup.ts"],
+          // Vite's CSS pipeline is not needed to test components.
+          css: false,
+        },
+      },
+    ],
+    exclude: [...configDefaults.exclude, "e2e/**", "out/**"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      // File-level exclusions only (MASTERPLAN section 7). Every entry says
+      // why; never add one to reach 100%, and never use inline ignores.
+      exclude: [
+        // Tests and test-only helpers.
+        "src/**/*.test.{ts,tsx}",
+        "src/renderer/src/test/**",
+        // Type-only modules: nothing runs.
+        "src/**/*.d.ts",
+        // Electron bootstrap glue that needs a real Electron runtime (app
+        // lifecycle, BrowserWindow). The logic it calls is unit tested; the
+        // end-to-end tests in e2e/ launch the app and exercise these files.
+        "src/main/index.ts",
+        "src/main/app/window.ts",
+      ],
+      reporter: ["text", "html", "lcov", "json-summary"],
+      thresholds: {
+        statements: 100,
+        branches: 100,
+        functions: 100,
+        lines: 100,
+      },
+    },
+  },
+});
