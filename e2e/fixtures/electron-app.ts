@@ -6,7 +6,9 @@ import { _electron as electron, test as base } from "@playwright/test";
 
 import type { ElectronApplication, Page } from "@playwright/test";
 
-const MAIN_ENTRY = join(import.meta.dirname, "../../out/main/index.js");
+// The project folder, not out/main/index.js: Electron then reads
+// package.json, so the app's name and version are its own, not Electron's.
+const APP_DIR = join(import.meta.dirname, "../..");
 
 interface IElectronFixtures {
   readonly dataDir: string;
@@ -35,7 +37,7 @@ export const test = base.extend<IElectronFixtures>({
     // Playwright adds --no-sandbox to Electron unless chromiumSandbox is true,
     // which would test an unsandboxed renderer. Never remove this option.
     const app = await electron.launch({
-      args: [MAIN_ENTRY],
+      args: [APP_DIR],
       env,
       chromiumSandbox: true,
     });

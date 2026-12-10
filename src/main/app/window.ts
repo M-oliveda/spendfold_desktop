@@ -10,13 +10,11 @@ export const MIN_WINDOW_WIDTH = 1024;
 export const MIN_WINDOW_HEIGHT = 700;
 
 /**
- * Creates the single application window. In development the renderer comes
- * from the electron-vite dev server; a packaged or built app always loads
- * `app://spendfold/`.
+ * Creates the single application window, hidden until its first paint. It is
+ * created before anything loads, so the IPC sender guard can already compare
+ * frames against it.
  */
-export async function createMainWindow(
-  devServerUrl: string | undefined
-): Promise<BrowserWindow> {
+export function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
     width: MIN_WINDOW_WIDTH,
     height: MIN_WINDOW_HEIGHT,
@@ -42,6 +40,16 @@ export async function createMainWindow(
   window.once("ready-to-show", () => {
     window.show();
   });
-  await window.loadURL(devServerUrl ?? APP_ENTRY_URL);
   return window;
+}
+
+/**
+ * Loads the renderer. In development it comes from the electron-vite dev
+ * server; a packaged or built app always loads `app://spendfold/`.
+ */
+export async function loadMainWindow(
+  window: BrowserWindow,
+  devServerUrl: string | undefined
+): Promise<void> {
+  await window.loadURL(devServerUrl ?? APP_ENTRY_URL);
 }
