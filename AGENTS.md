@@ -157,6 +157,21 @@ End-to-end on Linux: `docker compose --profile e2e run --rm e2e`.
 
 Before telling a human that work is ready, run `npm run verify` and report each result.
 
+### Check CI locally before pushing
+
+Before proposing a push that should fix or affect CI, reproduce what you can locally instead of pushing and waiting for GitHub.
+
+1. **Always:** `npm run verify` through the `dev` service and the Linux end-to-end tests (`docker compose --profile e2e run --rm e2e`). These are the checks that stand in for the `quality` and `e2e-linux` jobs.
+2. **Only when a file in `.github/workflows/` changes, and only for Linux jobs:** if [`act`](https://nektosact.com) is installed (`command -v act`), run the changed job to confirm its steps are wired correctly (checkout, `setup-node`, `npm ci`, caching, step order). If it is not installed, say so; do not install it without being asked. Example: `act pull_request -j quality -P ubuntu-24.04=catthehacker/ubuntu:act-24.04 --artifact-server-path <temp dir>`.
+3. **Report what local checks cannot confirm.** Only the GitHub run proves the Windows jobs, anything that depends on the runner's hardware or display, `audit` (dependency review needs a GitHub token), and the workflow settings `act` ignores: `permissions`, `timeout-minutes`, `continue-on-error` and `concurrency` ([act: unsupported features](https://nektosact.com/not_supported.html)). Never claim these verified before CI runs them.
+
+Rules for `act`:
+
+- A job passing or failing under `act` is evidence about the workflow's wiring, not about the code. The gates' verdict comes from Docker Compose and GitHub. `act` runs jobs in Docker containers whose images differ from GitHub's virtual machines ([act: runners](https://nektosact.com/usage/runners.html)): the `catthehacker` images run as **root**, so tests that expect a permission error (for example `chmod 000` then `EACCES` in `src/main/dev/seed/seed.test.ts`) fail under `act` only. Never weaken a test to pass under `act`.
+- Never run macOS or Windows jobs with `-P <runner>=-self-hosted`: it runs the workflow's steps directly on the host, outside any container. Windows jobs cannot run from macOS or Linux at all.
+- Do not run `e2e-linux` under `act` (its inner `docker compose` cannot bind-mount the workspace) and never use `act --bind` (the job changes file ownership in the workspace).
+- `actions/upload-artifact` fails under `act`; ignore that step. Keep the artifact folder in a temporary directory, never in the repository.
+
 ### Host-only exceptions
 
 These run on the host, not in the `dev` container (D33):
@@ -164,6 +179,7 @@ These run on the host, not in the `dev` container (D33):
 - **`npm run dev`**, because it opens the Electron window.
 - **`npm run package*`** (electron-builder), because installers are built natively per OS.
 - **End-to-end tests on Windows and macOS.**
+- **`act`**, because it starts its own Docker containers (see "Check CI locally before pushing").
 - **Husky hooks** (`pre-commit`, `commit-msg`, `pre-push`). Git runs them on the host, so the host needs Node.js (version in `.nvmrc`), `node_modules` from `npm ci` and `gitleaks` (`brew install gitleaks`). Never bypass them. Reviewed gitleaks false positives go in `.gitleaksignore`.
 - **`docker compose` itself and image builds.**
 - **Read-only `git` and `gh` commands.**
