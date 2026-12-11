@@ -1,0 +1,23 @@
+# 0006. Declare every IPC channel in one typed contract with result envelopes
+
+- Status: proposed
+- Date: 2026-12-10
+- Source: `MASTERPLAN.md` section 4.2; Phase 2
+
+## Context
+
+The renderer is sandboxed and reaches the main process only through IPC. Hand-written channels drift: a channel can exist in main without a preload method, take unchecked input, or leak a field the renderer should never see. Electron also drops custom `Error` properties across IPC, so thrown errors lose their codes.
+
+## Decision
+
+- `src/shared/ipc/contract.ts` declares every channel with a Zod input schema, a Zod output schema and an access level: `PUBLIC` for channels that work while the session is locked (app info, logging, sign-in), or the least role required (owner decision, Phase 2). `src/shared/ipc/channels.ts` holds the names only, so the preload bundle has no Zod; a test checks both lists match.
+- The router (`src/main/ipc/router.ts`) registers exactly the contract channels and runs each call in the order of section 4.2: sender check → input validation → session and role → handler with a correlation id → output validation (development and tests) → result envelope `{ ok: true, data } | { ok: false, error: { code, params?, issues? } }`. Anything unexpected becomes `SPF-9001` without its message. Each call logs one line: channel, correlation id, outcome and duration.
+- The preload (`src/preload/api.ts`) builds `window.spendfold.<namespace>.<method>()` from the names, plus `on.<event>()` subscriptions; there is no generic `invoke`. The renderer's type for it, `SpendfoldApi`, is derived from the contract (`src/shared/ipc/api.ts`), and `unwrap()` turns an envelope into data or an `IpcError` for TanStack Query.
+- One-way events (main → renderer) are declared the same way and validated before they are sent (`src/main/ipc/events.ts`).
+
+## Consequences
+
+- Adding a channel means adding its schemas and name; TypeScript then requires a handler (`ChannelHandlers`) and the renderer gets a typed method.
+- Roles come only from the session reader in main. Until accounts exist (Phase 5) the session is always locked, so only `PUBLIC` channels answer.
+- The first channels are `app:getInfo` and `log:write` (rate-limited, flat context, redacted by the logger).
+- Tested in `src/main/ipc/*.test.ts`, `src/preload/*.test.ts`, `src/shared/ipc/ipc.test.ts` and `e2e/ipc.spec.ts`.

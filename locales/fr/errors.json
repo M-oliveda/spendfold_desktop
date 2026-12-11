@@ -1,0 +1,13 @@
+{
+  "SPF-1001": "Le fichier de données n’a pas pu être ouvert. Vérifiez que le dossier de données existe et que Spendfold peut y écrire.",
+  "SPF-1002": "Le fichier de données n’a pas pu être déverrouillé avec cette clé.",
+  "SPF-1003": "Le fichier de données n’a pas pu être mis à jour pour cette version de Spendfold. Vos données n’ont pas changé.",
+  "SPF-1004": "La copie chiffrée des données n’a pas pu être écrite.",
+  "SPF-1005": "Un autre programme utilise le fichier de données, par exemple une autre fenêtre de Spendfold. Fermez-le et réessayez.",
+  "SPF-2001": "Certains champs ne sont pas valides. Vérifiez-les et réessayez.",
+  "SPF-3001": "Votre session est verrouillée. Reconnectez-vous pour continuer.",
+  "SPF-3002": "Vous n’avez pas l’autorisation de faire cela.",
+  "SPF-3003": "Cette demande a été bloquée, car elle ne venait pas de la fenêtre de Spendfold.",
+  "SPF-9001": "Une erreur inattendue s’est produite. Réessayez et, si le problème continue, consultez les journaux.",
+  "unknown": "Un problème est survenu (code {{code}})."
+}

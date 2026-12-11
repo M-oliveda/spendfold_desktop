@@ -4,6 +4,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     restoreMocks: true,
+    unstubGlobals: true,
     // Two environments (MASTERPLAN section 7): main, preload and shared run in
     // plain Node; the renderer runs in jsdom with Testing Library.
     projects: [

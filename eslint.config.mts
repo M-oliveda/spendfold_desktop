@@ -15,6 +15,7 @@ const NODE_FILES = [
   "src/main/**/*.ts",
   "src/preload/**/*.ts",
   "e2e/**/*.ts",
+  "scripts/**/*.ts",
   "*.config.{ts,mts}",
 ];
 const TEST_FILES = ["**/*.test.{ts,tsx}", "e2e/**", "src/renderer/src/test/**"];
@@ -211,6 +212,8 @@ export default defineConfig([
       },
       "boundaries/legacy-templates": false,
       "boundaries/elements": [
+        // Listed before `main`: the first matching element wins.
+        { type: "seed", pattern: "src/main/dev", partialMatch: false },
         { type: "shared", pattern: "src/shared", partialMatch: false },
         { type: "preload", pattern: "src/preload", partialMatch: false },
         { type: "renderer", pattern: "src/renderer", partialMatch: false },
@@ -258,9 +261,24 @@ export default defineConfig([
             {
               from: { element: { type: "main" } },
               disallow: {
+                to: { element: { types: ["renderer", "preload", "seed"] } },
+              },
+              message:
+                "The main process imports only src/main and src/shared, never the development seed.",
+            },
+            // MASTERPLAN 8.1: the seed may use main and shared, and nothing
+            // imports the seed, so it never reaches a build.
+            {
+              from: { element: { types: ["shared", "preload", "renderer"] } },
+              disallow: { to: { element: { type: "seed" } } },
+              message: "Nothing imports the development seed (src/main/dev).",
+            },
+            {
+              from: { element: { type: "seed" } },
+              disallow: {
                 to: { element: { types: ["renderer", "preload"] } },
               },
-              message: "The main process imports only src/main and src/shared.",
+              message: "The seed imports only src/main and src/shared.",
             },
           ],
         },

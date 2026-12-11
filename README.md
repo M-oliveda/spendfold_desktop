@@ -130,7 +130,7 @@ Full steps: `docs/runbooks/install-unsigned-builds.md`.
 git clone https://github.com/M-oliveda/spendfold_desktop.git
 cd spendfold_desktop
 nvm use
-npm ci                       # installs the Husky hooks and rebuilds native modules for Electron
+npm ci                       # installs the Husky hooks; native modules are prebuilt (Node-API)
 cp .env.example .env         # optional: local overrides such as LOG_LEVEL
 npm run dev                  # opens the app on the host, with data in Documents/Spendfold-local
 docker compose run --rm dev npm run verify   # every check, in a container
@@ -138,14 +138,16 @@ docker compose run --rm dev npm run verify   # every check, in a container
 
 ### Sample data
 
-To try every screen with realistic data, build a seeded data folder (available once Phase 7 is complete; see `MASTERPLAN.md` section 8.1). Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first: every active seeded account (`admin`, `editor`, `viewer`, `newhire`) uses it.
+To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). The command and its safety guards work today; the data itself arrives with Phases 5 to 7, so for now the folder holds only the preferences, the manifest and the logs. Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first: every active seeded account (`admin`, `editor`, `viewer`, `newhire`) will use it.
 
 ```bash
 docker compose run --rm -e SPENDFOLD_DATA_DIR=/app/.local-data dev npm run db:seed   # add --reset to rebuild
 SPENDFOLD_DATA_DIR="$PWD/.local-data" npm run dev
 ```
 
-The seed is deterministic (same options and `--anchor` date, same data), refuses to touch `Documents/Spendfold*`, and is never part of an installer. `.local-data/` is gitignored.
+Options: `--reset` (rebuild a folder the seed created), `--currency <ISO 4217>` (default `USD`) and `--anchor <YYYY-MM-DD>` (the dataset's "today", default today). Without Docker, run the same script with Electron's Node.js: `SPENDFOLD_DATA_DIR="$PWD/.local-data" ELECTRON_RUN_AS_NODE=1 npx electron --env-file-if-exists=.env scripts/seed.ts`.
+
+The seed is deterministic (same options and `--anchor` date, same data), refuses `Documents/Spendfold*` and the app's own data folders, builds in a temporary folder that it renames into place, and is never part of an installer. `.local-data/` is gitignored.
 
 **Editors.** Prettier (`.prettierrc.json`) is the single source of formatting, and `npm run format:check` enforces it in the hooks and CI whatever editor you use. `.editorconfig` sets the basics (UTF-8, LF, 2 spaces, final newline) for any editor, and `.markdownlint.json` holds the Markdown rules.
 
@@ -157,23 +159,23 @@ The seed is deterministic (same options and `--anchor` date, same data), refuses
 
 Scripts marked with a phase arrive with that phase of `MASTERPLAN.md` section 12:
 
-| Command                 | What it does                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| `npm run dev`           | Start the app with hot reloading (host only)                                                |
-| `npm run build`         | Build main, preload and renderer with electron-vite                                         |
-| `npm run package`       | Build an installer for the current OS with electron-builder (host only; Phase 3)            |
-| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)                      |
-| `npm run lint`          | ESLint on the whole project (zero warnings)                                                 |
-| `npm run format`        | Format all files with Prettier                                                              |
-| `npm run format:check`  | Check formatting without writing                                                            |
-| `npm run check:locales` | Fail when a translation key is missing in any locale (Phase 2)                              |
-| `npm run typecheck`     | Type-check the main and preload, renderer and end-to-end projects                           |
-| `npm run test`          | Run unit and integration tests once                                                         |
-| `npm run test:watch`    | Run tests in watch mode                                                                     |
-| `npm run test:coverage` | Run tests and fail below 100% coverage                                                      |
-| `npm run test:e2e`      | Run Playwright end-to-end tests against the built app (`npm run build` first)               |
-| `npm run test:mutation` | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow; later)        |
-| `npm run db:seed`       | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data); later) |
+| Command                 | What it does                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `npm run dev`           | Start the app with hot reloading (host only)                                         |
+| `npm run build`         | Build main, preload and renderer with electron-vite                                  |
+| `npm run package`       | Build an installer for the current OS with electron-builder (host only; Phase 3)     |
+| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)               |
+| `npm run lint`          | ESLint on the whole project (zero warnings)                                          |
+| `npm run format`        | Format all files with Prettier                                                       |
+| `npm run format:check`  | Check formatting without writing                                                     |
+| `npm run check:locales` | Fail when a translation key is missing, empty or extra in any locale                 |
+| `npm run typecheck`     | Type-check the main and preload, renderer and end-to-end projects                    |
+| `npm run test`          | Run unit and integration tests once                                                  |
+| `npm run test:watch`    | Run tests in watch mode                                                              |
+| `npm run test:coverage` | Run tests and fail below 100% coverage                                               |
+| `npm run test:e2e`      | Run Playwright end-to-end tests against the built app (`npm run build` first)        |
+| `npm run test:mutation` | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow; later) |
+| `npm run db:seed`       | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data)) |
 
 Before opening a pull request, run `docker compose run --rm dev npm run verify`.
 
@@ -187,7 +189,7 @@ Spendfold is a desktop app, not a server, so Docker is used for **checks and Lin
 
 ### 1. Local checks
 
-The `dev` service mounts the repository and keeps its own `node_modules` in a named volume, with native modules built for Node.js (the host's copy is built for Electron, so the two are never shared).
+The `dev` service mounts the repository and keeps its own Linux `node_modules` in a named volume; the host keeps its own, and the two are never shared. The native modules ship prebuilt Node-API binaries, which load under both Node.js and Electron.
 
 ```bash
 docker compose up -d dev                 # start the service in the background
@@ -208,7 +210,10 @@ docker compose exec dev npm run test:coverage
 # Linux end-to-end tests (Xvfb, Electron system libraries)
 docker compose --profile e2e run --rm e2e
 
-# Rebuild the node_modules volume after a dependency or native ABI change
+# Refresh the node_modules volumes after a lockfile change
+docker compose run --rm dev npm ci
+docker compose --profile e2e run --rm e2e npm ci
+# or rebuild them from scratch
 docker compose down -v && docker compose build dev
 ```
 
@@ -250,13 +255,13 @@ These environments do **not** use Docker Compose. They are installers built by G
 
 The app needs **no secrets** at runtime. Copy `.env.example` to `.env` for local overrides; never commit `.env`.
 
-| Variable                  | Used in               | Example / allowed values                                   | Description                                                                |
-| ------------------------- | --------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `APP_ENV`                 | build time            | `local`, `preview`, `development`, `staging`, `production` | Selects the app ID, product name, data folder and update channel           |
-| `LOG_LEVEL`               | development and tests | `info` (default), `debug`, `warn`, `error`                 | Winston log level override                                                 |
-| `SPENDFOLD_DATA_DIR`      | development and tests | an absolute path to a temporary folder                     | Replaces the data folder; end-to-end tests use a fresh one per test        |
-| `SPENDFOLD_SEED_PASSWORD` | development only      | a throwaway password of your choice                        | Password for every account `npm run db:seed` creates; required by the seed |
-| `GH_TOKEN`                | CI only               | set from the workflow's `GITHUB_TOKEN`                     | Lets electron-builder publish release files; never set it on your computer |
+| Variable                  | Used in               | Example / allowed values                                             | Description                                                                                                                         |
+| ------------------------- | --------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                 | build time            | `local`, `preview`, `development`, `staging`, `production`           | Selects the app ID, product name, data folder and update channel                                                                    |
+| `LOG_LEVEL`               | development and tests | `debug` (local default), `info` (default otherwise), `warn`, `error` | Winston log level override                                                                                                          |
+| `SPENDFOLD_DATA_DIR`      | development and tests | an absolute path to a temporary folder                               | Replaces the data folder (and holds Electron's profile, so one instance runs per folder); end-to-end tests use a fresh one per test |
+| `SPENDFOLD_SEED_PASSWORD` | development only      | a throwaway password of your choice                                  | Password for every account `npm run db:seed` creates; required by the seed                                                          |
+| `GH_TOKEN`                | CI only               | set from the workflow's `GITHUB_TOKEN`                               | Lets electron-builder publish release files; never set it on your computer                                                          |
 
 ## Testing and quality
 

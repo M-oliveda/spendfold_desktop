@@ -179,6 +179,68 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # Phase 2 spike (MASTERPLAN 12, ADR 0001 to 0003), kept until Phase 3's
+  # packaged smoke test replaces it: the native modules (SQLCipher, Argon2)
+  # load in Electron's own Node.js and the encrypted database works on every
+  # OS and architecture. Linux runs in the e2e container (D33); Windows on its
+  # runner; macOS is advisory (D35).
+  native-spike-linux:
+    name: native spike (linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The container runs as `node` (UID 1000); see e2e-linux.
+      - run: sudo chown -R 1000:1000 "$GITHUB_WORKSPACE"
+      - run: >
+          docker compose --profile e2e run --rm -e ELECTRON_RUN_AS_NODE=1
+          e2e npx electron scripts/spike/native-check.ts
+
+  native-spike-windows:
+    name: native spike (windows-2025)
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npx electron scripts/spike/native-check.ts
+        env:
+          ELECTRON_RUN_AS_NODE: "1"
+
+  # Advisory, pushes only, like e2e-macos (D35): Apple Silicon and Intel.
+  native-spike-macos:
+    name: native spike (${{ matrix.os }}, advisory)
+    if: github.event_name == 'push'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npx electron scripts/spike/native-check.ts
+        env:
+          ELECTRON_RUN_AS_NODE: "1"
+
   ci-passed:
     name: CI passed
     if: always()
@@ -187,6 +249,8 @@ jobs:
       - audit
       - e2e-linux
       - e2e-windows
+      - native-spike-linux
+      - native-spike-windows
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

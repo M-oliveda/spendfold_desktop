@@ -96,13 +96,13 @@ Reference project for tooling, process and conventions: [moliveda_web](https://g
 
 ### 2.3 Open items
 
-| #   | Item                                                                                                                                                                                                                        | Needed before |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| O1  | ~~Name check~~ **Resolved:** "Expensia" and "Outlay" were already used by expense apps; the owner chose **Spendfold** (no exact match found on 2026-12-04; closest names are Fold and Spendful).                            | Done          |
-| O2  | GitHub repository created by the owner (`M-oliveda/spendfold_desktop`, public), with `main` and `develop`.                                                                                                                  | Phase 0       |
-| O3  | Verify that `electron-updater` accepts an `rc` pre-release channel. If it does not, staging uses `vX.Y.Z-beta.N` (same flow, different suffix).                                                                             | Phase 3       |
-| O4  | How Node runs TypeScript scripts (`scripts/seed.ts`, `scripts/check-locales.ts`): Node's built-in type stripping (needs `.ts` import extensions and `erasableSyntaxOnly`, no `tsconfig` paths) or the `tsx` dev dependency. | Phase 2       |
-| O5  | Password policy (minimum length and any other rules) for the shared password schema used by the wizard, user management and the seed. Section 4.5 does not define it yet.                                                   | Phase 5       |
+| #   | Item                                                                                                                                                                                                                                                                                                                                                    | Needed before |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| O1  | ~~Name check~~ **Resolved:** "Expensia" and "Outlay" were already used by expense apps; the owner chose **Spendfold** (no exact match found on 2026-12-04; closest names are Fold and Spendful).                                                                                                                                                        | Done          |
+| O2  | GitHub repository created by the owner (`M-oliveda/spendfold_desktop`, public), with `main` and `develop`.                                                                                                                                                                                                                                              | Phase 0       |
+| O3  | Verify that `electron-updater` accepts an `rc` pre-release channel. If it does not, staging uses `vX.Y.Z-beta.N` (same flow, different suffix).                                                                                                                                                                                                         | Phase 3       |
+| O4  | ~~How Node runs TypeScript scripts~~ **Resolved (Phase 2):** Node's built-in type stripping, no `tsx`. Relative imports name their `.ts` file (enforced by `import-x/extensions`), with `allowImportingTsExtensions` and `erasableSyntaxOnly`. Electron 45's own Node.js (24.23.0) strips types too, so the `ELECTRON_RUN_AS_NODE` host fallback works. | Done          |
+| O5  | Password policy (minimum length and any other rules) for the shared password schema used by the wizard, user management and the seed. Section 4.5 does not define it yet.                                                                                                                                                                               | Phase 5       |
 
 ### 2.4 Assumptions (change them by telling the owner's agent)
 
@@ -133,7 +133,7 @@ Versions observed on 2026-12-04 and re-checked on 2026-12-10, when Phase 1 pinne
 | Forms         | React Hook Form + `@hookform/resolvers` + Zod                                                                                          | 7.92.0 / 4.6.7                                 |
 | i18n          | i18next + react-i18next (main and renderer)                                                                                            | 27.2.11 / 18.0.3                               |
 | Charts        | Recharts (through origin-ui `chart`)                                                                                                   | 3.11.3                                         |
-| Database      | `better-sqlite3-multiple-ciphers` + Drizzle ORM + drizzle-kit                                                                          | 13.2.0 / 0.45.4 / 0.31.11                      |
+| Database      | `better-sqlite3-multiple-ciphers` (installed as the npm alias `better-sqlite3`, ADR 0001) + Drizzle ORM + drizzle-kit                  | 13.2.0 / 0.45.4 / 0.31.11                      |
 | Password KDF  | `@node-rs/argon2` (Argon2id, prebuilt binaries)                                                                                        | 2.2.2                                          |
 | Logging       | Winston + `winston-daily-rotate-file`                                                                                                  | 3.19.0 / 5.0.0                                 |
 | Zip (backup)  | `fflate` (pure JavaScript)                                                                                                             | latest                                         |
@@ -174,7 +174,7 @@ flowchart LR
 
 - Every `BrowserWindow`: `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, `webSecurity: true`, `spellcheck` per locale, no `@electron/remote`.
 - The renderer loads from a custom privileged scheme **`app://spendfold/`** (registered with `protocol.handle`) instead of `file://`. Paths resolve only inside the packaged renderer folder (path traversal rejected).
-- **Content-Security-Policy** set on every response of `app://`: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. Fonts are bundled (`@fontsource`), no remote resources. Dev mode adds only what the Vite dev server needs. Because `script-src` forbids `eval`, Zod runs with `z.config({ jitless: true })` (as in `moliveda_web`), and no dependency may inject `<style>` elements at runtime (checked in the Phase 2 spike).
+- **Content-Security-Policy** set on every response of `app://`: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. Fonts are bundled (`@fontsource`), no remote resources. **Dev mode** (`npm run dev`, owner decision in Phase 2) sends the same policy from the Vite dev server plus a nonce, new per dev server start, on `script-src` and `style-src` (Vite's `html.cspNonce` puts it on every script and style it injects) and `connect-src 'self'` for hot reload; never `'unsafe-inline'` or `'unsafe-eval'` (ADR 0005). Because `script-src` forbids `eval`, Zod runs with `z.config({ jitless: true })` (as in `moliveda_web`), and no dependency may inject `<style>` elements at runtime: the Phase 2 spike found Recharts clean, Base UI clean with `CSPProvider disableStyleElements`, and `sonner` always injecting a blocked `<style>` (choice for Phase 4, ADR 0005).
 - Navigation locked: `will-navigate` and `will-redirect` denied outside `app://spendfold/`; `setWindowOpenHandler` denies every popup and opens only allow-listed `https://` links (the GitHub repository and releases) with `shell.openExternal`.
 - `session.setPermissionRequestHandler` and `setPermissionCheckHandler` deny everything (no camera, microphone, notifications from web content, geolocation).
 - **Electron Fuses** (`@electron/fuses` at packaging): `RunAsNode` off, `EnableNodeOptionsEnvironmentVariable` off, `EnableNodeCliInspectArguments` off, `EnableCookieEncryption` on, `EnableEmbeddedAsarIntegrityValidation` on, `OnlyLoadAppFromAsar` on.
@@ -191,12 +191,12 @@ export const ipcContract = {
   "expenses:list": {
     input: expenseListQuerySchema,
     output: pagedSchema(expenseRowSchema),
-    role: "VIEWER",
+    access: "VIEWER",
   },
   "expenses:create": {
     input: expenseCreateSchema,
     output: expenseSchema,
-    role: "EDITOR",
+    access: "EDITOR",
   },
 } as const satisfies IpcContract;
 ```
@@ -206,7 +206,7 @@ Router rules (in this order) for every `ipcMain.handle`:
 1. **Sender check:** reject unless `event.senderFrame` belongs to the main window and its URL is `app://spendfold/…`.
 2. **Channel allow-list:** only channels in the contract are registered; anything else is never handled.
 3. **Input validation** with the channel's Zod schema (`safeParse`); failure returns `VALIDATION_FAILED` with field issues.
-4. **Session and role check:** locked session → `SESSION_LOCKED`; insufficient role → `FORBIDDEN`. Roles never come from the renderer.
+4. **Session and role check:** each channel has an access level: `PUBLIC` (works while locked: app info, logging, sign-in; owner decision in Phase 2) or the least role it needs. Locked session → `SESSION_LOCKED`; insufficient role → `FORBIDDEN`. Roles never come from the renderer.
 5. **Service call** with a per-call correlation id for logs.
 6. **Output validation** in development and tests (catches leaks such as returning a password field).
 7. **Result envelope:** `{ ok: true, data } | { ok: false, error: { code, params } }`. Electron loses custom `Error` properties across IPC, so errors travel as data and the renderer maps `code` to a translated message.
@@ -241,7 +241,8 @@ Documents/Spendfold/              (production)
 ├── spendfold.db                  encrypted SQLite (SQLCipher 4 format)
 ├── keyring.json                 wrapped data keys, no secrets in clear (4.5)
 ├── preferences.json             language, theme, window bounds (non-sensitive, readable before unlock)
-└── logs/spendfold-YYYY-MM-DD.log JSON lines, rotated
+├── logs/spendfold-YYYY-MM-DD.log JSON lines, rotated
+└── electron-profile/            Electron's own profile, only when SPENDFOLD_DATA_DIR is set (one instance per data folder)
 ```
 
 - Each non-production environment has its own data folder (`Documents/Spendfold-local`, `-preview`, `-dev`, `-rc`), app ID (`dev.moliveda.spendfold.local`, `.preview`, `.dev`, `.rc`) and product name (`Spendfold Local`, `Spendfold Preview`, `Spendfold Dev`, `Spendfold RC`), as listed in section 10.1, so a tester can install them beside production without touching real data.
@@ -306,7 +307,7 @@ Layout: origin-ui sidebar (collapsible), header with breadcrumbs and the command
 
 ### 4.10 Backup (manual export and import)
 
-- **Export** (admin): writes `Spendfold-backup-YYYY-MM-DD.spendfold`, a zip (`fflate`) with the encrypted database copy (SQLite online backup API; the Phase 2 spike confirms the copy stays encrypted, otherwise `VACUUM INTO` on the keyed connection), `keyring.json` and `manifest.json` (app version, schema version, created at, SHA-256 of each entry).
+- **Export** (admin): writes `Spendfold-backup-YYYY-MM-DD.spendfold`, a zip (`fflate`) with the encrypted database copy (`VACUUM INTO` on the keyed connection: the Phase 2 spike found that SQLite's online backup API refuses an encrypted source, ADR 0003), `keyring.json` and `manifest.json` (app version, schema version, created at, SHA-256 of each entry).
 - **Import** (admin): validate the manifest and hashes → refuse a newer schema than the app → ask for a password valid **in the backup** (proves it can be opened) → write to a temp file, then atomically replace; keep the previous files as `*.previous` until the imported database opens and migrates, else roll back → lock and ask to sign in again.
 
 ### 4.11 Logging and diagnostics
@@ -437,7 +438,7 @@ Pyramid from the charter. **100% statements, branches, functions and lines** (Vi
 | Packaged smoke | Install or unpack the built artifact on each OS, launch, reach the setup screen, quit cleanly                                                                                                                                                                                            | `scripts/smoke-packaged.ts` in CI                                                                                                       |
 | Mutation       | `src/shared/` and `src/main/features/`                                                                                                                                                                                                                                                   | Stryker (weekly, `scheduled.yml`)                                                                                                       |
 
-Native-module note: tests run under Node, the app under Electron (different ABI). The Docker `dev` service keeps its own `node_modules` volume built for Node; the host's `node_modules` is rebuilt for Electron by `electron-builder install-app-deps` in `postinstall`.
+Native-module note: tests run under Node, the app under Electron. The native modules chosen so far (`better-sqlite3-multiple-ciphers`, `@node-rs/argon2`) ship prebuilt Node-API binaries, which are ABI-stable, so one binary loads in both and no rebuild is needed (Phase 2 spike, ADR 0001). The Docker `dev` service still keeps its own Linux `node_modules` volume, and the host's is never copied into a container. A future module without Node-API prebuilds would need a per-runtime rebuild (`electron-builder install-app-deps`).
 
 ---
 
@@ -456,8 +457,8 @@ A seed must create the data key, `keyring.json` and the encrypted database toget
 
 #### Command and configuration
 
-- **npm script:** `npm run db:seed`, run in the `dev` container (Mandatory Rule 2), where `better-sqlite3-multiple-ciphers` is built for Node. The script runs Node with `--env-file-if-exists=.env` ([Node.js CLI](https://nodejs.org/docs/latest-v26.x/api/cli.html#--env-file-if-existsfile)) so the local `.env` is read when present. How Node runs the TypeScript entry point is open item O4.
-- **Host fallback (no Docker):** the host's `node_modules` is built for Electron, so the host runs the same entry point with `ELECTRON_RUN_AS_NODE=1` and the development Electron binary (its Fuses are not flipped; packaged builds turn `RunAsNode` off). The Phase 2 spike confirms it.
+- **npm script:** `npm run db:seed`, run in the `dev` container (Mandatory Rule 2). The script runs Node with `--env-file-if-exists=.env` ([Node.js CLI](https://nodejs.org/docs/latest-v26.x/api/cli.html#--env-file-if-existsfile)) so the local `.env` is read when present, and Node's type stripping runs the TypeScript entry point (O4).
+- **Host fallback (no Docker):** the host runs the same entry point with `ELECTRON_RUN_AS_NODE=1` and the development Electron binary (its Fuses are not flipped; packaged builds turn `RunAsNode` off): `ELECTRON_RUN_AS_NODE=1 npx electron --env-file-if-exists=.env scripts/seed.ts`. Confirmed in Phase 2 on macOS arm64 (Electron 45.7.0, Node.js 24.23.0), including a database written in the container and opened on the host.
 - **Options**, parsed with `node:util` `parseArgs` (no dependency) and validated with Zod; an unknown option or invalid value stops the script:
   - `--reset`: rebuild a folder that the seed created before (see guards).
   - `--currency <ISO 4217>`: default `USD`; validated against `src/shared/currencies.ts`. `JPY` exercises zero-decimal currencies.
@@ -468,7 +469,7 @@ A seed must create the data key, `keyring.json` and the encrypted database toget
 #### Safety guards
 
 - The target is only `SPENDFOLD_DATA_DIR`, resolved to its real path. The script refuses the production and environment folders (`Documents/Spendfold`, `Documents/Spendfold-*`) and the `userData` fallback folder (section 4.4), including any path inside them.
-- An empty or missing folder is seeded. A non-empty folder is refused, unless `--reset` is passed **and** the folder contains `seed-manifest.json`, so `--reset` can never wipe a folder the seed did not create. `--reset` deletes only the files the app and the seed create: `spendfold.db`, `keyring.json`, `preferences.json`, `seed-manifest.json` and `logs/`.
+- An empty or missing folder is seeded. A non-empty folder is refused, unless `--reset` is passed **and** the folder contains `seed-manifest.json`, so `--reset` can never wipe a folder the seed did not create. `--reset` deletes only the files the app and the seed create: `spendfold.db`, `keyring.json`, `preferences.json`, `seed-manifest.json`, `logs/` and `electron-profile/` (section 4.4), and refuses a folder holding anything else. It deletes them only after the new folder is fully built.
 - The seed is built in a temporary sibling folder and renamed into place only after it finishes, so a failed or interrupted run leaves no half-seeded folder.
 - The script opens the database with `busy_timeout = 0` and stops with a clear error when the database is locked: close the app before seeding.
 - The recommended folder is `.local-data/` in the repository (gitignored); the host then runs `SPENDFOLD_DATA_DIR="$PWD/.local-data" npm run dev`.
@@ -527,7 +528,7 @@ Integration tests run against a real encrypted SQLite file in a temporary folder
 
 #### Dependencies
 
-None, if O4 settles on Node's type stripping. Otherwise, one development dependency (`tsx`, MIT), justified in the Phase 2 plan.
+None: O4 settled on Node's type stripping.
 
 ---
 
@@ -691,19 +692,19 @@ Done when: a PR produces downloadable installers for the three OS and a test `re
 
 ## 13. Risks
 
-| Risk                                                                                                       | Mitigation                                                                                                                                    |
-| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unsigned builds trigger SmartScreen and Gatekeeper; no macOS auto-update                                   | Documented install steps; notify-only updates on macOS; checksums published with each release                                                 |
-| Native modules across 3 OS and 2 macOS architectures                                                       | Phase 2 spike before any feature work; packaged smoke test on every PR                                                                        |
-| SQLCipher backup or format behaves differently than expected                                               | Spike; fallback `VACUUM INTO`; round-trip integration test                                                                                    |
-| Users lose every password and the recovery key                                                             | Wizard forces recovery-key confirmation; help and Settings explain it; admins can issue a new recovery key                                    |
-| `Documents` synced by OneDrive or iCloud corrupts the database                                             | `journal_mode = DELETE`, single-instance lock, warning in help; database closed on lock and quit                                              |
-| 100% coverage on Electron glue                                                                             | Thin bootstrap files excluded and covered by end-to-end tests; logic kept in Electron-free services                                           |
-| Translation quality in 4 locales                                                                           | Owner review tracked in `locales/REVIEW.md`; missing-key test                                                                                 |
-| Name confusion with similarly named apps (Fold, Spendful)                                                  | Distinct name chosen (O1); recheck app stores and GitHub before `1.0.0`                                                                       |
-| A UI dependency needs inline styles or `eval` under the strict CSP                                         | Phase 2 spike; Zod `jitless`; replace the dependency rather than loosen the CSP (ADR 0005)                                                    |
-| Electron security releases                                                                                 | Pinned version, Dependabot, weekly check in `scheduled.yml`                                                                                   |
-| Fuses stop Playwright from driving a packaged app (`EnableNodeCliInspectArguments` off blocks `--inspect`) | Phase 1 end-to-end tests run on the unfused electron-vite build; Phase 3 decides how packaged tests reach the app, without weakening the Fuse |
+| Risk                                                                                                       | Mitigation                                                                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unsigned builds trigger SmartScreen and Gatekeeper; no macOS auto-update                                   | Documented install steps; notify-only updates on macOS; checksums published with each release                                                                                                                                 |
+| Native modules across 3 OS and 2 macOS architectures                                                       | Phase 2 spike: Node-API prebuilds load under Node and Electron; `native-spike-*` CI jobs on Linux, Windows and macOS (arm64, x64) until the packaged smoke test runs on every PR (Phase 3)                                    |
+| SQLCipher backup or format behaves differently than expected                                               | Phase 2 spike: the online backup API refuses an encrypted source, so the copy uses `VACUUM INTO` (ADR 0003); round-trip integration test in Phase 9. Owner to confirm the file opens with the `sqlcipher` CLI (ADR 0002)      |
+| Users lose every password and the recovery key                                                             | Wizard forces recovery-key confirmation; help and Settings explain it; admins can issue a new recovery key                                                                                                                    |
+| `Documents` synced by OneDrive or iCloud corrupts the database                                             | `journal_mode = DELETE`, single-instance lock, warning in help; database closed on lock and quit                                                                                                                              |
+| 100% coverage on Electron glue                                                                             | Thin bootstrap files excluded and covered by end-to-end tests; logic kept in Electron-free services                                                                                                                           |
+| Translation quality in 4 locales                                                                           | Owner review tracked in `locales/REVIEW.md`; missing-key test                                                                                                                                                                 |
+| Name confusion with similarly named apps (Fold, Spendful)                                                  | Distinct name chosen (O1); recheck app stores and GitHub before `1.0.0`                                                                                                                                                       |
+| A UI dependency needs inline styles or `eval` under the strict CSP                                         | Phase 2 spike done: Recharts clean, Base UI clean with `CSPProvider disableStyleElements`, `sonner` injects a blocked `<style>` (Phase 4 choice); Zod `jitless`; replace the dependency rather than loosen the CSP (ADR 0005) |
+| Electron security releases                                                                                 | Pinned version, Dependabot, weekly check in `scheduled.yml`                                                                                                                                                                   |
+| Fuses stop Playwright from driving a packaged app (`EnableNodeCliInspectArguments` off blocks `--inspect`) | Phase 1 end-to-end tests run on the unfused electron-vite build; Phase 3 decides how packaged tests reach the app, without weakening the Fuse                                                                                 |
 
 ---
 

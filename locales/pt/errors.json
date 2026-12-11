@@ -1,0 +1,13 @@
+{
+  "SPF-1001": "Não foi possível abrir o arquivo de dados. Verifique se a pasta de dados existe e se o Spendfold pode gravar nela.",
+  "SPF-1002": "Não foi possível desbloquear o arquivo de dados com esta chave.",
+  "SPF-1003": "Não foi possível atualizar o arquivo de dados para esta versão do Spendfold. Seus dados não foram alterados.",
+  "SPF-1004": "Não foi possível gravar a cópia criptografada dos dados.",
+  "SPF-1005": "Outro programa está usando o arquivo de dados, como outra janela do Spendfold. Feche-o e tente novamente.",
+  "SPF-2001": "Alguns campos não são válidos. Verifique-os e tente novamente.",
+  "SPF-3001": "Sua sessão está bloqueada. Entre novamente para continuar.",
+  "SPF-3002": "Você não tem permissão para fazer isso.",
+  "SPF-3003": "Esta solicitação foi bloqueada porque não veio da janela do Spendfold.",
+  "SPF-9001": "Ocorreu um erro inesperado. Tente novamente e, se continuar acontecendo, verifique os registros.",
+  "unknown": "Algo deu errado (código {{code}})."
+}

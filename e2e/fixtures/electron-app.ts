@@ -6,7 +6,37 @@ import { _electron as electron, test as base } from "@playwright/test";
 
 import type { ElectronApplication, Page } from "@playwright/test";
 
-const MAIN_ENTRY = join(import.meta.dirname, "../../out/main/index.js");
+/**
+ * The project folder, not out/main/index.js: Electron then reads
+ * package.json, so the app's name and version are its own, not Electron's.
+ */
+export const APP_DIR = join(import.meta.dirname, "../..");
+
+/**
+ * The environment for one app instance: the runner's, without the dev server
+ * URL (tests use the build), and with its own data folder.
+ */
+export function appEnv(dataDir: string): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value !== undefined && key !== "ELECTRON_RENDERER_URL") {
+      env[key] = value;
+    }
+  }
+  env.SPENDFOLD_DATA_DIR = dataDir;
+  return env;
+}
+
+/** Launches the built app on `dataDir`. Close it when done. */
+export function launchApp(dataDir: string): Promise<ElectronApplication> {
+  // Playwright adds --no-sandbox to Electron unless chromiumSandbox is true,
+  // which would test an unsandboxed renderer. Never remove this option.
+  return electron.launch({
+    args: [APP_DIR],
+    env: appEnv(dataDir),
+    chromiumSandbox: true,
+  });
+}
 
 interface IElectronFixtures {
   readonly dataDir: string;
@@ -25,20 +55,7 @@ export const test = base.extend<IElectronFixtures>({
     await rm(dir, { recursive: true, force: true });
   },
   electronApp: async ({ dataDir }, use) => {
-    const env: Record<string, string> = {};
-    for (const [key, value] of Object.entries(process.env)) {
-      if (value !== undefined && key !== "ELECTRON_RENDERER_URL") {
-        env[key] = value;
-      }
-    }
-    env.SPENDFOLD_DATA_DIR = dataDir;
-    // Playwright adds --no-sandbox to Electron unless chromiumSandbox is true,
-    // which would test an unsandboxed renderer. Never remove this option.
-    const app = await electron.launch({
-      args: [MAIN_ENTRY],
-      env,
-      chromiumSandbox: true,
-    });
+    const app = await launchApp(dataDir);
     await use(app);
     await app.close();
   },

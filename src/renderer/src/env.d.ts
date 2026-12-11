@@ -1,7 +1,10 @@
 /// <reference types="vite/client" />
 
-// The preload's API (src/preload/index.ts). Phase 2 replaces this empty type
-// with the one derived from the IPC contract in src/shared/.
-interface Window {
-  readonly spendfold: Readonly<Record<string, never>>;
+import type { SpendfoldApi } from "../../shared/ipc/api.ts";
+
+declare global {
+  // The preload's API (src/preload/api.ts), typed from the IPC contract.
+  interface Window {
+    readonly spendfold: SpendfoldApi;
+  }
 }
