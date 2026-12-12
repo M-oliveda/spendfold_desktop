@@ -159,7 +159,7 @@ Before telling a human that work is ready, run `npm run verify` and report each 
 
 ### Check CI locally before pushing
 
-Before proposing a push that should fix or affect CI, reproduce what you can locally instead of pushing and waiting for GitHub.
+Before proposing a push that should fix or affect CI, reproduce what you can locally instead of pushing and waiting for GitHub. Because each phase is pushed once, at its end (see "Git conventions"), these local checks are the only CI feedback during a phase.
 
 1. **Always:** `npm run verify` through the `dev` service and the Linux end-to-end tests (`docker compose --profile e2e run --rm e2e`). These are the checks that stand in for the `quality` and `e2e-linux` jobs.
 2. **Only when a file in `.github/workflows/` changes, and only for Linux jobs:** if [`act`](https://nektosact.com) is installed (`command -v act`), run the changed job to confirm its steps are wired correctly (checkout, `setup-node`, `npm ci`, caching, step order). If it is not installed, say so; do not install it without being asked. Example: `act pull_request -j quality -P ubuntu-24.04=catthehacker/ubuntu:act-24.04 --artifact-server-path <temp dir>`.
@@ -189,6 +189,9 @@ The container and the host keep separate `node_modules` (Linux in the `dev` volu
 ### Git conventions (remember: human approval is required for commit, push and PR)
 
 - GitFlow: `main` (production), `develop`, `feature/*`, `release/x.y.z`, `hotfix/*`. Never work directly on `main` or `develop`.
+- **One branch per development phase (owner rule).** All of a phase's work goes on that phase's single `feature/*` branch. Do not create side branches for parts of a phase.
+- **One push per phase.** Commit each logical change locally (with approval, as always), but do not push until the phase's work is complete. Then push once and open one pull request into `develop`. Checks that only GitHub can run (Windows and macOS jobs, release workflows) therefore run first at that push. Fix their failures with further commits on the same branch and pull request; never open a second branch or pull request for the same phase. Each push still needs the owner's approval (Mandatory Rule 1).
+- Release branches (`release/x.y.z`) and hotfixes follow section 10.4 of `MASTERPLAN.md`, not the per-phase rule.
 - **Commit messages use Gitmoji, enforced by `.husky/commit-msg`:** `:<shortcode>: <Capitalised message>`, no trailing period, first line at most 72 characters, optional body explaining why. Examples: `:sparkles: Add expense side sheet`, `:bug: Fix minor-unit rounding for JPY`, `:lock: Wrap data key with Argon2id`, `:white_check_mark: Add backup round-trip test`, `:construction_worker: Add release workflow`, `:memo: Update MASTERPLAN`. Reference: [gitmoji.dev](https://gitmoji.dev).
 - **Signed commits only.** The rulesets on `main` and `develop` reject unsigned commits. Commits use the owner's signing setup; never pass `--no-gpg-sign` or `-c commit.gpgsign=false`. If signing fails, stop and tell the owner instead of committing unsigned.
 - Hooks: `pre-commit` fails early when `commit.gpgsign` is not `true`, blocks `.env*` (except `.env.example`), keys, credential files and database files, runs gitleaks, `lint-staged` and `typecheck`; `commit-msg` checks the Gitmoji format; `pre-push` runs the tests related to the changes.
