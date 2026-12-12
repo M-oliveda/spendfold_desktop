@@ -1,8 +1,12 @@
 import fs from "node:fs";
 import { join } from "node:path";
 
-import { app, ipcMain, screen, session, shell } from "electron";
+import { app, dialog, ipcMain, screen, session, shell } from "electron";
+// CommonJS package: its `autoUpdater` getter creates the platform updater
+// on first read, which startUpdater does only when the policy allows.
+import electronUpdater from "electron-updater";
 
+import { resolveLanguage } from "../shared/i18n/config.ts";
 import { ipcContract } from "../shared/ipc/contract.ts";
 import { PLATFORMS } from "../shared/schemas/app.ts";
 import { logProcessFailures, quitOnSignals } from "./app/process-events.ts";
@@ -20,6 +24,7 @@ import { createAppHandlers } from "./features/app/handlers.ts";
 import { createAppService } from "./features/app/service.ts";
 import { createLogHandlers } from "./features/log/handlers.ts";
 import { createLogService } from "./features/log/service.ts";
+import { createMainI18n } from "./i18n/index.ts";
 import { createIpcRouter } from "./ipc/router.ts";
 import {
   APP_ORIGIN,
@@ -37,6 +42,8 @@ import { checkNativeModules } from "./lib/native-check.ts";
 import { resolveDataPaths } from "./lib/paths.ts";
 import { createPreferencesStore } from "./lib/preferences.ts";
 import { LOCKED_SESSION } from "./session/session-reader.ts";
+import { updatePolicy } from "./updater/policy.ts";
+import { startUpdater } from "./updater/updater.ts";
 
 import type { Platform } from "./features/app/service.ts";
 import type { BrowserWindow } from "electron";
@@ -200,6 +207,38 @@ async function start(): Promise<void> {
   });
   await loadMainWindow(window, devServerUrl);
   logger.info("window loaded");
+
+  // The only network call the app makes (D25, MASTERPLAN 4.12), once per
+  // start, in the background. The policy and prompts live in updater/.
+  const i18n = createMainI18n(
+    preferences.get().language ??
+      resolveLanguage(app.getPreferredSystemLanguages())
+  );
+  void startUpdater({
+    policy: updatePolicy({
+      appEnv,
+      platform: currentPlatform(),
+      isPackaged: app.isPackaged,
+      isAppImage: process.env.APPIMAGE !== undefined,
+      updateCheck: preferences.get().updateCheck,
+    }),
+    getUpdater: () => electronUpdater.autoUpdater,
+    ask: async (prompt) => {
+      const { response } = await dialog.showMessageBox(window, {
+        type: "info",
+        message: prompt.message,
+        detail: prompt.detail,
+        buttons: [...prompt.buttons],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true,
+      });
+      return response;
+    },
+    openExternal: (url) => shell.openExternal(url),
+    t: (key, values) => i18n.t(key, { ns: "app", ...values }),
+    logger,
+  });
 }
 
 // No top-level await: the module must finish loading before `ready` fires

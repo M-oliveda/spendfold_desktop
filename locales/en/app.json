@@ -1,3 +1,17 @@
 {
-  "author": "Developed by Mauricio Oliveda"
+  "author": "Developed by Mauricio Oliveda",
+  "updater": {
+    "available": {
+      "message": "Spendfold {{version}} is available",
+      "detail": "This copy of Spendfold cannot update itself. Open the release page to download and install the new version.",
+      "open": "Open release page"
+    },
+    "later": "Later",
+    "downloaded": {
+      "message": "Spendfold {{version}} is ready to install",
+      "detail": "Restart now to install it, or it will be installed when you quit Spendfold.",
+      "restart": "Restart now",
+      "onQuit": "Install when I quit"
+    }
+  }
 }
