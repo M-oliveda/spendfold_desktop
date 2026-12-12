@@ -355,3 +355,20 @@ jobs:
               exit 1
             fi
           done
+
+  # Delivery runs only after `CI passed` (MASTERPLAN 10.2) and reuses the
+  # installers the package jobs uploaded in this run.
+  deliver-build-artifacts:
+    name: deliver (${{ needs.profile.outputs.app_env }})
+    needs: [profile, ci-passed]
+    if: >
+      needs.ci-passed.result == 'success' &&
+      (needs.profile.outputs.app_env == 'preview' ||
+      needs.profile.outputs.app_env == 'development')
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/build-artifacts.yml
+    with:
+      app_env: ${{ needs.profile.outputs.app_env }}
+      version: ${{ needs.profile.outputs.version }}

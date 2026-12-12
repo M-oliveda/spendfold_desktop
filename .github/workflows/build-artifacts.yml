@@ -1,0 +1,84 @@
+# Delivers preview and development builds (MASTERPLAN 10.1, 10.2, D26).
+# Called by ci.yml after `CI passed`. Nothing is rebuilt: the installers are
+# the artifacts ci.yml's `package` jobs uploaded and smoke-tested in the same
+# run (`installers-<target>`, kept 14 days for previews and 30 for
+# development builds). This workflow only points people at them: a job
+# summary on every run, and one comment on the pull request for previews.
+name: Build artifacts
+
+on:
+  workflow_call:
+    inputs:
+      app_env:
+        description: preview or development (scripts/lib/ci-profile.ts)
+        required: true
+        type: string
+      version:
+        description: The stamped version, for example 0.1.0-pr.7.42
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  summary:
+    name: summary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Link the installers
+        env:
+          APP_ENV: ${{ inputs.app_env }}
+          VERSION: ${{ inputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "## Spendfold $VERSION ($APP_ENV)"
+            echo
+            echo "Installers: the \`installers-*\` artifacts of [this run]($RUN_URL#artifacts)."
+            echo "macOS builds are advisory and appear only when the macOS runners finish."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Previews only, and only for pull requests from this repository: a fork's
+  # token cannot write, and outside contributions are not accepted anyway.
+  comment:
+    name: comment on the pull request
+    if: >
+      inputs.app_env == 'preview' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      # One comment per pull request, found by its marker and updated on each
+      # run, so the thread does not fill up with links.
+      - name: Post or update the download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VERSION: ${{ inputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUNBOOK_URL: ${{ github.server_url }}/${{ github.repository }}/blob/develop/docs/runbooks/install-unsigned-builds.md
+        run: |
+          marker="<!-- spendfold-preview-build -->"
+          body="$marker
+          **Preview build \`$VERSION\`**
+
+          Download the installers from the \`installers-*\` artifacts of [this run]($RUN_URL#artifacts) (kept 14 days):
+          Windows \`installers-win\`, Linux \`installers-linux\`, macOS \`installers-mac-arm64\` and \`installers-mac-x64\` (advisory, when the macOS runners finish).
+
+          The builds are unsigned: see [installing unsigned builds]($RUNBOOK_URL). A preview installs beside the other environments and keeps its data in \`Documents/Spendfold-preview\`."
+          comment_id="$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)"
+          if [[ -n "$comment_id" ]]; then
+            gh api --method PATCH \
+              "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" \
+              -f body="$body" > /dev/null
+          else
+            gh api --method POST \
+              "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+              -f body="$body" > /dev/null
+          fi
