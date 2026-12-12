@@ -4,7 +4,7 @@ node_modules/
 # Build output (electron-vite, electron-builder) and caches
 out/
 dist/
-release/
+/release/
 *.tsbuildinfo
 
 # Secrets: only the names-only template is committed
