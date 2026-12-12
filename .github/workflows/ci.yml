@@ -21,8 +21,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Superseded runs are cancelled everywhere except on main.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # Superseded runs are cancelled everywhere except on main and release/**,
+  # whose runs publish releases and must never stop half way.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/release/') }}
 
 env:
   HUSKY: "0"
@@ -371,4 +372,35 @@ jobs:
     uses: ./.github/workflows/build-artifacts.yml
     with:
       app_env: ${{ needs.profile.outputs.app_env }}
+      version: ${{ needs.profile.outputs.version }}
+
+  # Staging and production publish all three OS, so they also wait for the
+  # advisory macOS jobs and run only when those succeeded. release-assets.ts
+  # checks again that every target's installers are there.
+  release-rc:
+    name: release (rc)
+    needs: [profile, ci-passed, package-macos]
+    if: >
+      always() &&
+      needs.ci-passed.result == 'success' &&
+      needs.package-macos.result == 'success' &&
+      needs.profile.outputs.app_env == 'staging'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-rc.yml
+    with:
+      version: ${{ needs.profile.outputs.version }}
+
+  release:
+    name: release
+    needs: [profile, ci-passed, package-macos]
+    if: >
+      always() &&
+      needs.ci-passed.result == 'success' &&
+      needs.package-macos.result == 'success' &&
+      needs.profile.outputs.app_env == 'production'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
       version: ${{ needs.profile.outputs.version }}

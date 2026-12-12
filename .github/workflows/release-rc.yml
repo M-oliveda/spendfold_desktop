@@ -1,0 +1,67 @@
+# Publishes a staging build as the GitHub pre-release vX.Y.Z-rc.<n>
+# (MASTERPLAN 10.1, 10.2, D26). Called by ci.yml for pushes to release/**,
+# after `CI passed` and both macOS packaging jobs. Nothing is rebuilt: it
+# publishes the installers ci.yml packaged and smoke-tested in this run.
+# Testers on the rc channel get it as an update (O3: electron-updater's
+# GitHub provider treats `rc` as a custom channel and reads rc*.yml).
+name: Release candidate
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The stamped version (scripts/lib/build-profile.ts)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: publish v${{ inputs.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The only write token in CI (MASTERPLAN 10.2): it creates the tag and
+    # the release.
+    permissions:
+      contents: write
+    # One publication at a time across branches, and never cancelled half
+    # way: a release is created as a draft and published only when every
+    # asset is uploaded.
+    concurrency:
+      group: publish-release
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Fail if the tag exists
+        run: |
+          if [[ -n "$(git ls-remote --tags origin "refs/tags/v$VERSION")" ]]; then
+            echo "::error::Tag v$VERSION already exists."
+            exit 1
+          fi
+      # Every installers-<target> artifact of this run, one folder each.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installers-*
+          path: downloads
+      - run: node scripts/release-assets.ts downloads release-assets "$VERSION" rc
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Spendfold $VERSION" --generate-notes \
+            --draft --prerelease
+          gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --draft=false --prerelease --latest=false
