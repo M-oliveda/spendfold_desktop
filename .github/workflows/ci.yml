@@ -1,6 +1,7 @@
 # Quality gates for every push and pull request (MASTERPLAN 10.2). `CI passed`
-# is the only required status check. Packaging and the release workflows are
-# added in Phase 3 and run only after it.
+# is the only required status check. The `package` jobs build each run's
+# installers once; the delivery workflows (Phase 3) publish them only after
+# `CI passed`.
 name: CI
 
 on:
@@ -179,29 +180,73 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Phase 2 spike (MASTERPLAN 12, ADR 0001 to 0003), kept until Phase 3's
-  # packaged smoke test replaces it: the native modules (SQLCipher, Argon2)
-  # load in Electron's own Node.js and the encrypted database works on every
-  # OS and architecture. Linux runs in the e2e container (D33); Windows on its
-  # runner; macOS is advisory (D35).
-  native-spike-linux:
-    name: native spike (linux)
+  # Decides once per run which environment the installers are built for and
+  # with which version (MASTERPLAN 10.1, scripts/lib/ci-profile.ts): pull
+  # requests build previews, develop development builds, release/** staging
+  # and main production; anything else a local build that is never
+  # delivered. Every packaging job uses these outputs.
+  profile:
+    name: build profile
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      app_env: ${{ steps.profile.outputs.app_env }}
+      version: ${{ steps.profile.outputs.version }}
+      run_number: ${{ steps.profile.outputs.run_number }}
+      pr_number: ${{ steps.profile.outputs.pr_number }}
+      rc_number: ${{ steps.profile.outputs.rc_number }}
+      retention_days: ${{ steps.profile.outputs.retention_days }}
+      unpacked: ${{ steps.profile.outputs.unpacked }}
+      asar: ${{ steps.profile.outputs.asar }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The container runs as `node` (UID 1000); see e2e-linux.
-      - run: sudo chown -R 1000:1000 "$GITHUB_WORKSPACE"
-      - run: >
-          docker compose --profile e2e run --rm -e ELECTRON_RUN_AS_NODE=1
-          e2e npx electron scripts/spike/native-check.ts
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # The script needs no dependencies (Node's type stripping). Staging
+      # numbers its release candidate after the tags already published.
+      - id: profile
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == refs/heads/release/* ]]; then
+            RC_TAGS="$(git ls-remote --tags origin 'v*-rc.*')"
+            export RC_TAGS
+          fi
+          node scripts/ci-profile.ts
 
-  native-spike-windows:
-    name: native spike (windows-2025)
-    runs-on: windows-2025
-    timeout-minutes: 15
+  # Builds the installers once per run, checks them and keeps them as
+  # artifacts; the release workflows publish exactly these files (MASTERPLAN
+  # 10.2). Each OS packages natively (D33, ADR 0008), with --publish never.
+  # The packaged smoke test launches the fused app without Playwright
+  # (scripts/smoke-packaged.ts). Linux and Windows gate `CI passed`.
+  package:
+    name: package (${{ matrix.target }})
+    needs: profile
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            os: ubuntu-24.04
+            builder-args: --linux
+          - target: win
+            os: windows-2025
+            builder-args: --win
+    defaults:
+      run:
+        shell: bash
+    env:
+      APP_ENV: ${{ needs.profile.outputs.app_env }}
+      BUILD_RUN_NUMBER: ${{ needs.profile.outputs.run_number }}
+      BUILD_PR_NUMBER: ${{ needs.profile.outputs.pr_number }}
+      BUILD_RC_NUMBER: ${{ needs.profile.outputs.rc_number }}
+      UNPACKED_APP: ${{ fromJSON(needs.profile.outputs.unpacked)[matrix.target] }}
+      UNPACKED_ASAR: ${{ fromJSON(needs.profile.outputs.asar)[matrix.target] }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -211,22 +256,58 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: node node_modules/electron/install.js
-      - run: npx electron scripts/spike/native-check.ts
-        env:
-          ELECTRON_RUN_AS_NODE: "1"
+      - run: npm run package -- ${{ matrix.builder-args }}
+      - run: npm run check:no-seed -- "$UNPACKED_ASAR"
+      # Linux: in the e2e container (Xvfb, the seccomp profile that keeps
+      # Chromium's sandbox on), like the end-to-end tests (ADR 0008).
+      - name: Packaged smoke test (linux)
+        if: matrix.target == 'linux'
+        run: >
+          docker compose --profile e2e run --rm e2e
+          xvfb-run --auto-servernum npm run smoke:packaged -- "$UNPACKED_APP"
+      - name: Packaged smoke test (windows)
+        if: matrix.target == 'win'
+        run: npm run smoke:packaged -- "$UNPACKED_APP"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers-${{ matrix.target }}
+          path: |
+            release/*.exe
+            release/*.AppImage
+            release/*.deb
+            release/*.blockmap
+            release/*.yml
+            !release/builder-debug.yml
+          retention-days: ${{ fromJSON(needs.profile.outputs.retention_days) }}
+          if-no-files-found: error
 
-  # Advisory, pushes only, like e2e-macos (D35): Apple Silicon and Intel.
-  native-spike-macos:
-    name: native spike (${{ matrix.os }}, advisory)
-    if: github.event_name == 'push'
+  # macOS, Apple Silicon and Intel, each on its own runner: @node-rs/argon2
+  # installs only the runner's binary. Advisory like e2e-macos (D35): not in
+  # `CI passed`, so a missing macOS runner never blocks a merge. The release
+  # workflows require it (they publish all three OS).
+  package-macos:
+    name: package (${{ matrix.target }}, advisory)
+    needs: profile
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        include:
+          - target: mac-arm64
+            os: macos-15
+            builder-args: --mac --arm64
+          - target: mac-x64
+            os: macos-15-intel
+            builder-args: --mac --x64
+    env:
+      APP_ENV: ${{ needs.profile.outputs.app_env }}
+      BUILD_RUN_NUMBER: ${{ needs.profile.outputs.run_number }}
+      BUILD_PR_NUMBER: ${{ needs.profile.outputs.pr_number }}
+      BUILD_RC_NUMBER: ${{ needs.profile.outputs.rc_number }}
+      UNPACKED_APP: ${{ fromJSON(needs.profile.outputs.unpacked)[matrix.target] }}
+      UNPACKED_ASAR: ${{ fromJSON(needs.profile.outputs.asar)[matrix.target] }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -236,10 +317,20 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: node node_modules/electron/install.js
-      - run: npx electron scripts/spike/native-check.ts
-        env:
-          ELECTRON_RUN_AS_NODE: "1"
+      - run: npm run package -- ${{ matrix.builder-args }}
+      - run: npm run check:no-seed -- "$UNPACKED_ASAR"
+      - run: npm run smoke:packaged -- "$UNPACKED_APP"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers-${{ matrix.target }}
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.blockmap
+            release/*.yml
+            !release/builder-debug.yml
+          retention-days: ${{ fromJSON(needs.profile.outputs.retention_days) }}
+          if-no-files-found: error
 
   ci-passed:
     name: CI passed
@@ -249,8 +340,8 @@ jobs:
       - audit
       - e2e-linux
       - e2e-windows
-      - native-spike-linux
-      - native-spike-windows
+      - profile
+      - package
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
