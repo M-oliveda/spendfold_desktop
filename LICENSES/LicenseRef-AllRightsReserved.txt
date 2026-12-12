@@ -1,0 +1,9 @@
+Copyright (c) 2026 Mauricio Oliveda. All rights reserved.
+
+The files covered by this notice (the Spendfold name, icon and brand images)
+are not licensed under the GNU Affero General Public License or any other
+license. No permission is granted to copy, modify or distribute them, except
+as part of unmodified Spendfold releases published by the author.
+
+Forks and derivative works must replace these files and use their own name
+and icon.

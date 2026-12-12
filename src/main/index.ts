@@ -33,6 +33,7 @@ import {
   createLogger,
   resolveLogLevel,
 } from "./lib/logger.ts";
+import { checkNativeModules } from "./lib/native-check.ts";
 import { resolveDataPaths } from "./lib/paths.ts";
 import { createPreferencesStore } from "./lib/preferences.ts";
 import { LOCKED_SESSION } from "./session/session-reader.ts";
@@ -108,6 +109,10 @@ async function start(): Promise<void> {
   logProcessFailures(process, app, logger);
   // Paths are not logged: they contain the OS user name.
   logger.info("app starting", { dataDirSource: paths.source });
+  // Throws when a native module does not load: the app cannot work without
+  // them, and start() then exits with an error. The packaged smoke test
+  // looks for this line (MASTERPLAN 7).
+  logger.info("native modules loaded", { ...checkNativeModules() });
 
   // Flush the log files before the process exits. A second `app.quit()`
   // after `preventDefault()` here is ignored (observed on Electron 45), so
