@@ -4,7 +4,7 @@
 
 Spendfold is a full redesign of _SaGip_, a Windows Forms application the author wrote in 2017, rebuilt on Electron and Node.js.
 
-> **Status:** Phase 0 (repository bootstrap). The plan, the design specification, the license and REUSE metadata, the security policy, the GitHub metadata and the editor configuration are in place; the application code, the npm scripts, the Docker setup and the workflows described below are built from Phase 1 onwards, and no installer has been released yet. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
+> **Status:** Phase 3 (packaging and delivery). The app is a secure, empty window: the IPC contract, logging, preferences, the encrypted database layer and the development seed are in place, and CI now packages, smoke-tests and delivers installers for every environment, with update checks on staging and production builds. There are no features or accounts yet (Phases 4 to 10), and no release has been published. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
 
 ## Table of contents
 
@@ -88,7 +88,7 @@ Every IPC call goes through the same checks: sender, allow-listed channel, Zod i
 
 ## Download and install
 
-Installers will be published on the repository's [Releases](https://github.com/M-oliveda/spendfold_desktop/releases) page from `1.0.0`:
+Releases (from `1.0.0`) and release candidates are published on the repository's [Releases](https://github.com/M-oliveda/spendfold_desktop/releases) page; preview and development builds are attached to their CI runs:
 
 | OS      | Files                                                    | Updates                                    |
 | ------- | -------------------------------------------------------- | ------------------------------------------ |
@@ -103,7 +103,7 @@ Each release lists SHA-256 checksums for its files.
 - **Windows (SmartScreen):** select **More info**, then **Run anyway**.
 - **macOS (Gatekeeper):** open the app once, then go to **System Settings → Privacy & Security** and select **Open Anyway**. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Spendfold.app`.
 
-Full steps: `docs/runbooks/install-unsigned-builds.md`.
+Full steps, including Linux and checking the checksums: [`docs/runbooks/install-unsigned-builds.md`](./docs/runbooks/install-unsigned-builds.md).
 
 ## Your data and security
 
@@ -159,23 +159,26 @@ The seed is deterministic (same options and `--anchor` date, same data), refuses
 
 Scripts marked with a phase arrive with that phase of `MASTERPLAN.md` section 12:
 
-| Command                 | What it does                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| `npm run dev`           | Start the app with hot reloading (host only)                                         |
-| `npm run build`         | Build main, preload and renderer with electron-vite                                  |
-| `npm run package`       | Build an installer for the current OS with electron-builder (host only; Phase 3)     |
-| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)               |
-| `npm run lint`          | ESLint on the whole project (zero warnings)                                          |
-| `npm run format`        | Format all files with Prettier                                                       |
-| `npm run format:check`  | Check formatting without writing                                                     |
-| `npm run check:locales` | Fail when a translation key is missing, empty or extra in any locale                 |
-| `npm run typecheck`     | Type-check the main and preload, renderer and end-to-end projects                    |
-| `npm run test`          | Run unit and integration tests once                                                  |
-| `npm run test:watch`    | Run tests in watch mode                                                              |
-| `npm run test:coverage` | Run tests and fail below 100% coverage                                               |
-| `npm run test:e2e`      | Run Playwright end-to-end tests against the built app (`npm run build` first)        |
-| `npm run test:mutation` | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow; later) |
-| `npm run db:seed`       | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data)) |
+| Command                           | What it does                                                                                                                                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                     | Start the app with hot reloading (host only)                                                                                                                                                      |
+| `npm run build`                   | Build main, preload and renderer with electron-vite                                                                                                                                               |
+| `npm run package`                 | Build the installers for the current OS with electron-builder (host only; `APP_ENV` picks the environment, default `local`; extra arguments go to electron-builder, for example `-- --mac --x64`) |
+| `npm run package:dir`             | Same, unpacked only (`release/<os>-unpacked`), for a quick local check                                                                                                                            |
+| `npm run smoke:packaged -- <app>` | Packaged smoke test: check the Fuses, launch the unpacked app on a temporary data folder, wait for it to start and quit cleanly (for example `-- "release/mac-arm64/Spendfold Local.app"`)        |
+| `npm run check:no-seed`           | Fail when the build (`out/`), or a packaged `app.asar` given after `--`, contains development seed code                                                                                           |
+| `npm run verify`                  | Run every gate below in order, ending with the build and `check:no-seed` (what CI and the definition of done use)                                                                                 |
+| `npm run lint`                    | ESLint on the whole project (zero warnings)                                                                                                                                                       |
+| `npm run format`                  | Format all files with Prettier                                                                                                                                                                    |
+| `npm run format:check`            | Check formatting without writing                                                                                                                                                                  |
+| `npm run check:locales`           | Fail when a translation key is missing, empty or extra in any locale                                                                                                                              |
+| `npm run typecheck`               | Type-check the main and preload, renderer and end-to-end projects                                                                                                                                 |
+| `npm run test`                    | Run unit and integration tests once                                                                                                                                                               |
+| `npm run test:watch`              | Run tests in watch mode                                                                                                                                                                           |
+| `npm run test:coverage`           | Run tests and fail below 100% coverage                                                                                                                                                            |
+| `npm run test:e2e`                | Run Playwright end-to-end tests against the built app (`npm run build` first)                                                                                                                     |
+| `npm run test:mutation`           | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow; later)                                                                                                              |
+| `npm run db:seed`                 | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data))                                                                                                              |
 
 Before opening a pull request, run `docker compose run --rm dev npm run verify`.
 
@@ -245,9 +248,9 @@ These environments do **not** use Docker Compose. They are installers built by G
 | Production  | `main`            | `X.Y.Z`              | `Spendfold` / `Documents/Spendfold`                 | GitHub **release** `vX.Y.Z`                      | stable channel |
 
 - Each environment has its own app ID and data folder, so test builds install beside production without touching real data.
-- Installers are built only after the single required check, `CI passed`, succeeds. Every build produces the Windows, macOS and Linux files listed in [Download and install](#download-and-install), the update metadata and SHA-256 checksums.
-- **Releasing:** create `release/x.y.z` from `develop`, bump the version (`npm version x.y.z --no-git-tag-version`), test the rc builds, then merge into `main`. `release.yml` publishes `vX.Y.Z`; tags are created only by the release workflows. Merge back into `develop` afterwards.
-- **Rollback:** mark the bad release as a pre-release so updaters stop offering it, then publish a fixed `X.Y.Z+1`. Database migrations are forward-only and never rolled back in place. See `docs/runbooks/rollback.md`.
+- Every CI run builds its environment's installers **once** (the `package` jobs): Windows and Linux on every run, macOS (Apple Silicon and Intel) as an advisory job. Each is checked for seed code and smoke-tested, then kept as an artifact. They are delivered only after the single required check, `CI passed`, succeeds; the release workflows publish exactly those files, with the update metadata and a `SHA256SUMS.txt`, and require the macOS builds (ADR 0007).
+- **Releasing:** create `release/x.y.z` from `develop`, bump the version (`npm version x.y.z --no-git-tag-version`), test the rc builds, then merge into `main`. `release.yml` publishes `vX.Y.Z`; tags are created only by the release workflows. Merge back into `develop` afterwards. Steps: [`docs/runbooks/release.md`](./docs/runbooks/release.md).
+- **Rollback:** mark the bad release as a pre-release so updaters stop offering it, then publish a fixed `X.Y.Z+1`. Database migrations are forward-only and never rolled back in place. See [`docs/runbooks/rollback.md`](./docs/runbooks/rollback.md).
 
 `MASTERPLAN.md` section 10 describes the workflows (`ci.yml`, `build-artifacts.yml`, `release-rc.yml`, `release.yml`, `codeql.yml`, `scorecard.yml`, `scheduled.yml`).
 
@@ -255,20 +258,21 @@ These environments do **not** use Docker Compose. They are installers built by G
 
 The app needs **no secrets** at runtime. Copy `.env.example` to `.env` for local overrides; never commit `.env`.
 
-| Variable                  | Used in               | Example / allowed values                                             | Description                                                                                                                         |
-| ------------------------- | --------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_ENV`                 | build time            | `local`, `preview`, `development`, `staging`, `production`           | Selects the app ID, product name, data folder and update channel                                                                    |
-| `LOG_LEVEL`               | development and tests | `debug` (local default), `info` (default otherwise), `warn`, `error` | Winston log level override                                                                                                          |
-| `SPENDFOLD_DATA_DIR`      | development and tests | an absolute path to a temporary folder                               | Replaces the data folder (and holds Electron's profile, so one instance runs per folder); end-to-end tests use a fresh one per test |
-| `SPENDFOLD_SEED_PASSWORD` | development only      | a throwaway password of your choice                                  | Password for every account `npm run db:seed` creates; required by the seed                                                          |
-| `GH_TOKEN`                | CI only               | set from the workflow's `GITHUB_TOKEN`                               | Lets electron-builder publish release files; never set it on your computer                                                          |
+| Variable                                                 | Used in                     | Example / allowed values                                             | Description                                                                                                                         |
+| -------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                                                | build time                  | `local`, `preview`, `development`, `staging`, `production`           | Selects the app ID, product name, data folder and update channel                                                                    |
+| `LOG_LEVEL`                                              | development and tests       | `debug` (local default), `info` (default otherwise), `warn`, `error` | Winston log level override                                                                                                          |
+| `SPENDFOLD_DATA_DIR`                                     | development and tests       | an absolute path to a temporary folder                               | Replaces the data folder (and holds Electron's profile, so one instance runs per folder); end-to-end tests use a fresh one per test |
+| `SPENDFOLD_SEED_PASSWORD`                                | development only            | a throwaway password of your choice                                  | Password for every account `npm run db:seed` creates; required by the seed                                                          |
+| `GH_TOKEN`                                               | CI only                     | set from the workflow's `GITHUB_TOKEN`                               | Lets the release jobs create GitHub releases with `gh` (electron-builder never publishes); never set it on your computer            |
+| `BUILD_RUN_NUMBER`, `BUILD_PR_NUMBER`, `BUILD_RC_NUMBER` | CI only (`npm run package`) | set by `ci.yml`'s `profile` job                                      | The numbers in a preview (`-pr.<n>.<run>`), development (`-dev.<run>`) or staging (`-rc.<n>`) version                               |
 
 ## Testing and quality
 
 - **Unit and integration:** Vitest with a **100%** coverage gate. Integration tests use a real encrypted SQLite file with migrations applied and real Argon2id. The only exceptions are file-level exclusions for Electron bootstrap code in `vitest.config.ts`, each justified in a comment.
 - **Components:** Testing Library on every screen, with IPC mocked at the `window.spendfold` boundary.
 - **End to end:** Playwright launches the app with a temporary data folder and covers setup, lock and unlock, roles, every feature, print to PDF, CSV, backup and import, language and theme, with axe accessibility checks on every screen. Linux runs in Docker and Windows on a CI runner; both must pass before a merge. **macOS is tested locally** on the maintainer's Mac (`npm run test:e2e`) before every merge and release. CI also runs macOS on pushes to `main`, `develop`, `release/**` and `hotfix/**`, but only as an advisory check: GitHub's macOS runners are often unavailable, so that job never blocks a merge.
-- **Packaged smoke test:** each installer is installed or unpacked, launched and closed on its OS in CI.
+- **Packaged smoke test:** on every CI run, each OS's packaged app has its Electron Fuses read back and compared with `electron-builder.yml`, is launched on a temporary data folder until its log shows the native modules and the window loaded, and must quit cleanly (`npm run smoke:packaged`; Linux in the Docker `e2e` container). It runs without Playwright, because the Fuses block the debugger Playwright needs.
 - **Mutation testing:** Stryker on `src/shared/` and `src/main/features/`, weekly.
 - **Security scanning:** CodeQL and OpenSSF Scorecard; gitleaks, `npm audit`, dependency review and REUSE in CI.
 - **Accessibility target:** WCAG 2.2 AA.
