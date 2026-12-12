@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT_SECURITY_POLICY } from "./app-protocol.ts";
 import { createDevContentSecurityPolicy } from "./dev-csp.ts";
-import { logProcessFailures } from "./process-events.ts";
+import {
+  logProcessFailures,
+  QUIT_SIGNALS,
+  quitOnSignals,
+} from "./process-events.ts";
 import { claimSingleInstance, focusWindow } from "./single-instance.ts";
 import {
   restoreWindowState,
@@ -11,7 +15,11 @@ import {
 } from "./window-state.ts";
 
 import type { ILogger } from "../lib/logger.ts";
-import type { IAppProcessEvents, IProcessEvents } from "./process-events.ts";
+import type {
+  IAppProcessEvents,
+  IProcessEvents,
+  QuitSignal,
+} from "./process-events.ts";
 import type { IFocusableWindow } from "./single-instance.ts";
 import type { IRect, ITrackedWindow } from "./window-state.ts";
 
@@ -309,6 +317,26 @@ describe("logProcessFailures", () => {
       type: "GPU",
       reason: "oom",
       exitCode: 9,
+    });
+  });
+});
+
+describe("quitOnSignals", () => {
+  it("quits once through the app on each quit signal", () => {
+    const listeners = new Map<string, () => void>();
+    const once = vi.fn((signal: QuitSignal, listener: () => void) => {
+      listeners.set(signal, listener);
+    });
+    const quit = vi.fn();
+    const logger = fakeLogger();
+    quitOnSignals({ once }, quit, logger);
+
+    expect([...listeners.keys()]).toEqual([...QUIT_SIGNALS]);
+    listeners.get("SIGTERM")?.();
+
+    expect(quit).toHaveBeenCalledOnce();
+    expect(logger.info).toHaveBeenCalledWith("quit signal received", {
+      signal: "SIGTERM",
     });
   });
 });

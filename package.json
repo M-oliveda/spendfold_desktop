@@ -17,6 +17,8 @@
     "build": "electron-vite build",
     "package": "node scripts/package.ts",
     "package:dir": "node scripts/package.ts --dir",
+    "smoke:packaged": "node scripts/smoke-packaged.ts",
+    "check:no-seed": "node scripts/check-no-seed.ts",
     "lint": "eslint --max-warnings=0",
     "check:locales": "node scripts/check-locales.ts",
     "format": "prettier --write .",
@@ -27,7 +29,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "db:seed": "node --env-file-if-exists=.env scripts/seed.ts",
-    "verify": "npm run format:check && npm run lint && npm run check:locales && npm run typecheck && npm run test:coverage && npm run build",
+    "verify": "npm run format:check && npm run lint && npm run check:locales && npm run typecheck && npm run test:coverage && npm run build && npm run check:no-seed",
     "prepare": "husky"
   },
   "dependencies": {

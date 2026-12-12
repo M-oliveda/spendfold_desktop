@@ -5,7 +5,7 @@ import { app, ipcMain, screen, session, shell } from "electron";
 
 import { ipcContract } from "../shared/ipc/contract.ts";
 import { PLATFORMS } from "../shared/schemas/app.ts";
-import { logProcessFailures } from "./app/process-events.ts";
+import { logProcessFailures, quitOnSignals } from "./app/process-events.ts";
 import { handleAppProtocol, registerAppScheme } from "./app/protocol.ts";
 import { denyAllPermissions, hardenWebContents } from "./app/security.ts";
 import { claimSingleInstance, focusWindow } from "./app/single-instance.ts";
@@ -107,6 +107,13 @@ async function start(): Promise<void> {
     transports: [createFileTransport(paths.logsDir)],
   });
   logProcessFailures(process, app, logger);
+  quitOnSignals(
+    process,
+    () => {
+      app.quit();
+    },
+    logger
+  );
   // Paths are not logged: they contain the OS user name.
   logger.info("app starting", { dataDirSource: paths.source });
   // Throws when a native module does not load: the app cannot work without
@@ -119,6 +126,8 @@ async function start(): Promise<void> {
   // the process ends with `app.exit()`: quitting has already run its events.
   app.once("will-quit", (event) => {
     event.preventDefault();
+    // The packaged smoke test checks for this line (MASTERPLAN 7).
+    logger.info("app stopped");
     void closeLogger().finally(() => {
       app.exit();
     });
@@ -190,6 +199,7 @@ async function start(): Promise<void> {
     }
   });
   await loadMainWindow(window, devServerUrl);
+  logger.info("window loaded");
 }
 
 // No top-level await: the module must finish loading before `ready` fires
