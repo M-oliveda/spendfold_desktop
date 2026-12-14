@@ -1,6 +1,8 @@
 import react from "@vitejs/plugin-react";
 import { configDefaults, defineConfig } from "vitest/config";
 
+import { RENDERER_ALIASES } from "./aliases.config.ts";
+
 export default defineConfig({
   test: {
     restoreMocks: true,
@@ -25,6 +27,7 @@ export default defineConfig({
       {
         extends: true,
         plugins: [react()],
+        resolve: { alias: RENDERER_ALIASES },
         test: {
           name: "renderer",
           environment: "jsdom",

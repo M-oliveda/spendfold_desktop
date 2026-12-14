@@ -13,5 +13,80 @@
       "restart": "Reiniciar ahora",
       "onQuit": "Instalar al cerrar"
     }
+  },
+  "menu": {
+    "file": "Archivo",
+    "edit": "Edición",
+    "view": "Ver",
+    "go": "Ir",
+    "window": "Ventana",
+    "help": "Ayuda",
+    "about": "Acerca de Spendfold",
+    "services": "Servicios",
+    "hide": "Ocultar Spendfold",
+    "hideOthers": "Ocultar otros",
+    "showAll": "Mostrar todo",
+    "quit": "Salir de Spendfold",
+    "closeWindow": "Cerrar ventana",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "cut": "Cortar",
+    "copy": "Copiar",
+    "paste": "Pegar",
+    "selectAll": "Seleccionar todo",
+    "commandPalette": "Paleta de comandos…",
+    "toggleSidebar": "Mostrar u ocultar barra lateral",
+    "resetZoom": "Tamaño real",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fullScreen": "Pantalla completa",
+    "reload": "Recargar",
+    "toggleDevTools": "Herramientas de desarrollo",
+    "openLogs": "Abrir carpeta de registros",
+    "github": "Spendfold en GitHub"
+  },
+  "unsaved": {
+    "message": "Tienes cambios sin guardar",
+    "detail": "Si sales ahora, perderás tus cambios.",
+    "leave": "Salir sin guardar",
+    "stay": "Quedarme"
+  },
+  "shell": {
+    "skipToContent": "Ir al contenido",
+    "navigation": "Navegación principal",
+    "breadcrumb": "Ruta de navegación",
+    "search": "Buscar comandos…",
+    "preferences": "Tema e idioma",
+    "dismiss": "Descartar",
+    "goToDashboard": "Ir al panel",
+    "preferenceNotSaved": "No se pudo guardar la preferencia",
+    "notifications": "Notificaciones"
+  },
+  "palette": {
+    "title": "Paleta de comandos",
+    "placeholder": "Escribe un comando o busca…",
+    "empty": "No se encontraron resultados.",
+    "hint": "Usa las flechas para elegir un comando y Enter para ejecutarlo.",
+    "theme": "Tema: {{theme}}",
+    "groups": {
+      "go": "Ir a",
+      "view": "Ver"
+    }
+  },
+  "dashboard": {
+    "placeholder": "Aquí aparecerá el resumen de tus gastos."
+  },
+  "about": {
+    "version": "Versión {{version}}",
+    "license": "Spendfold es software libre, publicado bajo la Licencia Pública General Affero de GNU, versión 3.",
+    "source": "Código fuente en GitHub"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "Esta pantalla no existe."
+  },
+  "crash": {
+    "title": "Algo salió mal",
+    "reload": "Recargar"
   }
 }

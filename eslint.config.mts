@@ -9,6 +9,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+import { RENDERER_ALIASES } from "./aliases.config.ts";
+
 const TS_FILES = ["**/*.{ts,tsx,mts,cts}"];
 const RENDERER_FILES = ["src/renderer/**/*.{ts,tsx}"];
 const NODE_FILES = [
@@ -98,8 +100,14 @@ export default defineConfig([
         createNodeResolver({
           extensions: [".ts", ".tsx", ".mts", ".js", ".mjs", ".cjs", ".json"],
           conditionNames: ["types", "import", "require", "node", "default"],
+          // The renderer's `@/` and `@shared/` (aliases.config.ts).
+          alias: Object.fromEntries(
+            Object.entries(RENDERER_ALIASES).map(([key, dir]) => [key, [dir]])
+          ),
         }),
       ],
+      // Aliased imports sort with the project's own, before relative ones.
+      "import-x/internal-regex": "^@(shared)?/",
     },
     rules: {
       // The TypeScript compiler already checks these, with full type info.
@@ -206,7 +214,10 @@ export default defineConfig([
     settings: {
       // boundaries resolves imports with eslint-import-resolver-node (its own
       // dependency); without the TypeScript extensions, imports of .ts files
-      // would stay unclassified and pass unchecked.
+      // would stay unclassified and pass unchecked. This resolver does not
+      // know the renderer's `@/` and `@shared/` aliases; they point only to
+      // the renderer and shared, the renderer's allowed targets, and every
+      // import into main or preload is relative (aliases.config.ts).
       "import/resolver": {
         node: { extensions: [".ts", ".tsx", ".mts", ".js", ".mjs", ".json"] },
       },

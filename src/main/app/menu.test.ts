@@ -1,0 +1,171 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { buildMenuTemplate, MENU_IDS } from "./menu.ts";
+import { EXTERNAL_URL_PREFIX } from "./security.ts";
+
+import type { IMenuOptions } from "./menu.ts";
+import type { MenuItemConstructorOptions } from "electron";
+
+function options(overrides: Partial<IMenuOptions> = {}): IMenuOptions {
+  return {
+    platform: "linux",
+    isDevelopment: false,
+    preferences: { theme: "dark", language: "es", sidebarCollapsed: false },
+    t: (key) => `[${key}]`,
+    sendCommand: vi.fn(),
+    updatePreferences: vi.fn(),
+    openLogsFolder: vi.fn(),
+    openExternal: vi.fn(),
+    ...overrides,
+  };
+}
+
+/** Every item in the template, depth first. */
+function flatten(
+  items: readonly MenuItemConstructorOptions[]
+): MenuItemConstructorOptions[] {
+  return items.flatMap((item) => [
+    item,
+    ...(Array.isArray(item.submenu) ? flatten(item.submenu) : []),
+  ]);
+}
+
+function byId(
+  template: readonly MenuItemConstructorOptions[],
+  id: string
+): MenuItemConstructorOptions {
+  const item = flatten(template).find((candidate) => candidate.id === id);
+  if (item === undefined) {
+    throw new Error(`No menu item ${id}`);
+  }
+  return item;
+}
+
+function click(item: MenuItemConstructorOptions): void {
+  // The handlers ignore Electron's arguments.
+  (item.click as () => void)();
+}
+
+describe("buildMenuTemplate", () => {
+  it("has File, Edit, View, Go, Window and Help on Windows and Linux", () => {
+    const template = buildMenuTemplate(options());
+    expect(template.map((item) => item.label)).toStrictEqual([
+      "[app:menu.file]",
+      "[app:menu.edit]",
+      "[app:menu.view]",
+      "[app:menu.go]",
+      "[app:menu.window]",
+      "[app:menu.help]",
+    ]);
+    expect(flatten(template).some((item) => item.role === "quit")).toBe(true);
+    expect(flatten(template).some((item) => item.role === "hide")).toBe(false);
+  });
+
+  it("adds the app menu on macOS and moves About into it", () => {
+    const template = buildMenuTemplate(options({ platform: "darwin" }));
+    const [appMenu, fileMenu] = template;
+    expect(appMenu?.label).toBe("[common:appName]");
+    const appItems = appMenu?.submenu as MenuItemConstructorOptions[];
+    expect(appItems[0]?.id).toBe(MENU_IDS.go("about"));
+    expect(appItems.map((item) => item.role)).toContain("quit");
+    expect((fileMenu?.submenu as MenuItemConstructorOptions[])[0]?.role).toBe(
+      "close"
+    );
+    const help = template.at(-1)?.submenu as MenuItemConstructorOptions[];
+    expect(help.some((item) => item.id === MENU_IDS.go("about"))).toBe(false);
+  });
+
+  it("translates every labelled item", () => {
+    for (const item of flatten(buildMenuTemplate(options()))) {
+      if (item.type !== "separator") {
+        expect(item.label).toMatch(/^\[(app|common):/u);
+      }
+    }
+  });
+
+  it("keeps copy and paste working through the Edit roles", () => {
+    const roles = flatten(buildMenuTemplate(options())).map(
+      (item) => item.role
+    );
+    expect(roles).toEqual(
+      expect.arrayContaining(["undo", "redo", "cut", "copy", "paste"])
+    );
+  });
+
+  it("sends the palette and sidebar commands with their shortcuts", () => {
+    const opts = options();
+    const template = buildMenuTemplate(opts);
+    const palette = byId(template, MENU_IDS.commandPalette);
+    const sidebar = byId(template, MENU_IDS.toggleSidebar);
+    expect(palette.accelerator).toBe("CmdOrCtrl+K");
+    expect(sidebar.accelerator).toBe("CmdOrCtrl+B");
+    click(palette);
+    click(sidebar);
+    expect(opts.sendCommand).toHaveBeenNthCalledWith(1, {
+      command: "openCommandPalette",
+    });
+    expect(opts.sendCommand).toHaveBeenNthCalledWith(2, {
+      command: "toggleSidebar",
+    });
+  });
+
+  it("checks the current theme and language and saves a new one", () => {
+    const opts = options();
+    const template = buildMenuTemplate(opts);
+    expect(byId(template, MENU_IDS.theme("dark")).checked).toBe(true);
+    expect(byId(template, MENU_IDS.theme("light")).checked).toBe(false);
+    expect(byId(template, MENU_IDS.language("es")).checked).toBe(true);
+    expect(byId(template, MENU_IDS.language("en")).checked).toBe(false);
+    click(byId(template, MENU_IDS.theme("light")));
+    click(byId(template, MENU_IDS.language("pt")));
+    expect(opts.updatePreferences).toHaveBeenNthCalledWith(1, {
+      theme: "light",
+    });
+    expect(opts.updatePreferences).toHaveBeenNthCalledWith(2, {
+      language: "pt",
+    });
+  });
+
+  it("navigates to the main screens from Go and to About from Help", () => {
+    const opts = options();
+    const template = buildMenuTemplate(opts);
+    click(byId(template, MENU_IDS.go("dashboard")));
+    click(byId(template, MENU_IDS.go("about")));
+    expect(opts.sendCommand).toHaveBeenNthCalledWith(1, {
+      command: "navigate",
+      route: "dashboard",
+    });
+    expect(opts.sendCommand).toHaveBeenNthCalledWith(2, {
+      command: "navigate",
+      route: "about",
+    });
+    const go = template.find((item) => item.label === "[app:menu.go]");
+    const goItems = go?.submenu as MenuItemConstructorOptions[];
+    expect(goItems.map((item) => item.id)).toStrictEqual([
+      MENU_IDS.go("dashboard"),
+    ]);
+  });
+
+  it("opens the logs folder and the GitHub repository from Help", () => {
+    const opts = options();
+    const template = buildMenuTemplate(opts);
+    click(byId(template, MENU_IDS.openLogs));
+    expect(opts.openLogsFolder).toHaveBeenCalledOnce();
+    const help = template.at(-1)?.submenu as MenuItemConstructorOptions[];
+    const github = help.find((item) => item.label === "[app:menu.github]");
+    if (github === undefined) {
+      throw new Error("No GitHub item");
+    }
+    click(github);
+    expect(opts.openExternal).toHaveBeenCalledWith(EXTERNAL_URL_PREFIX);
+  });
+
+  it("adds Reload and the developer tools only in development", () => {
+    const hasDevTools = (isDevelopment: boolean): boolean =>
+      flatten(buildMenuTemplate(options({ isDevelopment }))).some(
+        (item) => item.role === "toggleDevTools"
+      );
+    expect(hasDevTools(false)).toBe(false);
+    expect(hasDevTools(true)).toBe(true);
+  });
+});

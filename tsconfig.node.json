@@ -15,6 +15,7 @@
     "electron.vite.config.ts",
     "drizzle.config.ts",
     "eslint.config.mts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "aliases.config.ts"
   ]
 }

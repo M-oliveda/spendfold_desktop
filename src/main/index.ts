@@ -1,18 +1,29 @@
 import fs from "node:fs";
 import { join } from "node:path";
 
-import { app, dialog, ipcMain, screen, session, shell } from "electron";
+import {
+  app,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeTheme,
+  screen,
+  session,
+  shell,
+} from "electron";
 // CommonJS package: its `autoUpdater` getter creates the platform updater
 // on first read, which startUpdater does only when the policy allows.
 import electronUpdater from "electron-updater";
 
-import { resolveLanguage } from "../shared/i18n/config.ts";
 import { ipcContract } from "../shared/ipc/contract.ts";
 import { PLATFORMS } from "../shared/schemas/app.ts";
+import { buildMenuTemplate } from "./app/menu.ts";
 import { logProcessFailures, quitOnSignals } from "./app/process-events.ts";
 import { handleAppProtocol, registerAppScheme } from "./app/protocol.ts";
 import { denyAllPermissions, hardenWebContents } from "./app/security.ts";
 import { claimSingleInstance, focusWindow } from "./app/single-instance.ts";
+import { windowBackground } from "./app/theme.ts";
+import { guardUnload } from "./app/unload-guard.ts";
 import { restoreWindowState, trackWindowState } from "./app/window-state.ts";
 import {
   createMainWindow,
@@ -24,7 +35,10 @@ import { createAppHandlers } from "./features/app/handlers.ts";
 import { createAppService } from "./features/app/service.ts";
 import { createLogHandlers } from "./features/log/handlers.ts";
 import { createLogService } from "./features/log/service.ts";
+import { createPreferencesHandlers } from "./features/preferences/handlers.ts";
+import { createPreferencesService } from "./features/preferences/service.ts";
 import { createMainI18n } from "./i18n/index.ts";
+import { createEventEmitter } from "./ipc/events.ts";
 import { createIpcRouter } from "./ipc/router.ts";
 import {
   APP_ORIGIN,
@@ -45,6 +59,7 @@ import { LOCKED_SESSION } from "./session/session-reader.ts";
 import { updatePolicy } from "./updater/policy.ts";
 import { startUpdater } from "./updater/updater.ts";
 
+import type { UiPreferences } from "../shared/schemas/preferences.ts";
 import type { Platform } from "./features/app/service.ts";
 import type { BrowserWindow } from "electron";
 
@@ -161,6 +176,31 @@ async function start(): Promise<void> {
     logger,
   });
 
+  // Theme and language are app-wide (MASTERPLAN 2.4). `themeSource` themes
+  // the native menus and dialogs; the page applies the saved theme itself,
+  // because on Electron 45.7.0 under Linux the page's `prefers-color-scheme`
+  // did not follow it as documented (src/renderer/src/app/theme.ts).
+  // https://github.com/electron/electron/blob/v45.2.3/docs/api/native-theme.md
+  const events = createEventEmitter(() => mainWindow.current?.webContents);
+  let installMenu: (current: UiPreferences) => void = () => undefined;
+  const preferencesService = createPreferencesService({
+    store: preferences,
+    preferredLanguages: () => app.getPreferredSystemLanguages(),
+    onChange: (next, previous) => {
+      nativeTheme.themeSource = next.theme;
+      if (next.language !== previous.language) {
+        void i18n.changeLanguage(next.language);
+      }
+      installMenu(next);
+      events.emit("preferences:changed", next);
+    },
+  });
+  const initialPreferences = preferencesService.get();
+  nativeTheme.themeSource = initialPreferences.theme;
+  // Main's menus, dialogs and update prompts (MASTERPLAN 4.9).
+  const i18n = createMainI18n(initialPreferences.language);
+  const t = (key: string): string => i18n.t(key);
+
   // The router is registered before the window exists (the page calls it as
   // soon as it loads), so the guard reads the window through its ref.
   createIpcRouter({
@@ -178,6 +218,7 @@ async function start(): Promise<void> {
         })
       ),
       ...createLogHandlers(createLogService({ logger, clock: SYSTEM_CLOCK })),
+      ...createPreferencesHandlers(preferencesService),
     },
     isTrustedSender: createSenderGuard({
       getMainFrame: () => mainWindow.current?.webContents.mainFrame,
@@ -195,9 +236,57 @@ async function start(): Promise<void> {
       preferences.get().window,
       screen.getAllDisplays().map((display) => display.workArea),
       { width: MIN_WINDOW_WIDTH, height: MIN_WINDOW_HEIGHT }
-    )
+    ),
+    windowBackground(nativeTheme.shouldUseDarkColors)
   );
   mainWindow.current = window;
+  nativeTheme.on("updated", () => {
+    window.setBackgroundColor(
+      windowBackground(nativeTheme.shouldUseDarkColors)
+    );
+  });
+  // "Stay" is the default and the Escape answer: losing work needs a choice.
+  guardUnload(
+    window.webContents,
+    () =>
+      dialog.showMessageBoxSync(window, {
+        type: "question",
+        message: t("app:unsaved.message"),
+        detail: t("app:unsaved.detail"),
+        buttons: [t("app:unsaved.leave"), t("app:unsaved.stay")],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true,
+      }) === 0
+  );
+
+  // The native menu (MASTERPLAN 4.6), rebuilt when the language or theme
+  // changes so its labels and radio items follow.
+  installMenu = (current) => {
+    Menu.setApplicationMenu(
+      Menu.buildFromTemplate(
+        buildMenuTemplate({
+          platform: currentPlatform(),
+          isDevelopment: !app.isPackaged,
+          preferences: current,
+          t,
+          sendCommand: (command) => {
+            events.emit("menu:command", command);
+          },
+          updatePreferences: (patch) => {
+            preferencesService.update(patch);
+          },
+          openLogsFolder: () => {
+            void shell.openPath(paths.logsDir);
+          },
+          openExternal: (url) => {
+            void shell.openExternal(url);
+          },
+        })
+      )
+    );
+  };
+  installMenu(initialPreferences);
   trackWindowState(window, (state) => {
     try {
       preferences.update({ window: state });
@@ -210,10 +299,6 @@ async function start(): Promise<void> {
 
   // The only network call the app makes (D25, MASTERPLAN 4.12), once per
   // start, in the background. The policy and prompts live in updater/.
-  const i18n = createMainI18n(
-    preferences.get().language ??
-      resolveLanguage(app.getPreferredSystemLanguages())
-  );
   void startUpdater({
     policy: updatePolicy({
       appEnv,

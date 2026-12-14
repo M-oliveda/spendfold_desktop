@@ -1,13 +1,15 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { AppProviders } from "../app/providers.tsx";
-import { APP_INFO_QUERY_KEY, useAppInfo } from "../app/use-app-info.ts";
-import { createRendererI18n } from "../i18n/index.ts";
+import { AppProviders } from "@/app/providers.tsx";
+import { APP_INFO_QUERY_KEY, useAppInfo } from "@/app/use-app-info.ts";
+import { createRendererI18n } from "@/i18n/index.ts";
+import { createFakeApi } from "@/test/fake-api.ts";
+
 import { IpcError, unwrap } from "./ipc.ts";
 import { createQueryClient } from "./query-client.ts";
 
-import type { SpendfoldApi } from "../../../shared/ipc/api.ts";
+import type { SpendfoldApi } from "@shared/ipc/api.ts";
 import type { ReactNode } from "react";
 
 const APP_INFO = {
@@ -19,11 +21,8 @@ const APP_INFO = {
 } as const;
 
 function stubApi(getInfo: SpendfoldApi["app"]["getInfo"]): void {
-  vi.stubGlobal("spendfold", {
-    app: { getInfo },
-    log: { write: vi.fn() },
-    on: { sessionLocked: vi.fn() },
-  });
+  const fake = createFakeApi();
+  vi.stubGlobal("spendfold", { ...fake.api, app: { getInfo } });
 }
 
 describe("unwrap", () => {

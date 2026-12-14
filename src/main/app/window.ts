@@ -16,10 +16,15 @@ export const MIN_WINDOW_HEIGHT = 700;
  * created before anything loads, so the IPC sender guard can already compare
  * frames against it.
  */
-export function createMainWindow(restored: IRestoredState): BrowserWindow {
+export function createMainWindow(
+  restored: IRestoredState,
+  backgroundColor: string
+): BrowserWindow {
   const window = new BrowserWindow({
     width: MIN_WINDOW_WIDTH,
     height: MIN_WINDOW_HEIGHT,
+    // The theme's page background, so the first frame never flashes white.
+    backgroundColor,
     // The sizes above are the web page's, so the frame (Windows' resize
     // borders, the title bar) never eats into the layout's 1024 × 700.
     useContentSize: true,

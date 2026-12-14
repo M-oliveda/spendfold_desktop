@@ -1,9 +1,9 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 
-import { createI18nOptions } from "../../../shared/i18n/resources.ts";
+import { createI18nOptions } from "@shared/i18n/resources.ts";
 
-import type { Language } from "../../../shared/i18n/config.ts";
+import type { Language } from "@shared/i18n/config.ts";
 import type { i18n } from "i18next";
 
 /**

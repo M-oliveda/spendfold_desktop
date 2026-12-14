@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 
+import { RENDERER_ALIASES } from "./aliases.config.ts";
 import { createDevContentSecurityPolicy } from "./src/main/app/dev-csp.ts";
 
 // Entry points use electron-vite's defaults: src/main/index.ts,
@@ -38,6 +39,7 @@ export default defineConfig(({ command }) => {
     },
     renderer: {
       plugins: [react(), tailwindcss()],
+      resolve: { alias: RENDERER_ALIASES },
       ...(devNonce === undefined
         ? {}
         : {
