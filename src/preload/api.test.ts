@@ -9,11 +9,22 @@ describe("createSpendfoldApi", () => {
     const api = createSpendfoldApi(vi.fn(), vi.fn());
     expect(Object.keys(api).sort()).toStrictEqual([
       "app",
+      "auth",
+      "clipboard",
       "log",
       "on",
       "preferences",
+      "session",
+      "setup",
+      "users",
     ]);
     expect(Object.keys(api.app)).toStrictEqual(["getInfo"]);
+    expect(Object.keys(api.auth)).toStrictEqual([
+      "signIn",
+      "recover",
+      "changePassword",
+      "lock",
+    ]);
     expect(Object.keys(api.log)).toStrictEqual(["write"]);
     expect(Object.keys(api.preferences)).toStrictEqual(["get", "update"]);
     expect(Object.keys(api.on)).toStrictEqual([

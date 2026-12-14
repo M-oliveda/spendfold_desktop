@@ -89,9 +89,9 @@ function toIssues(error: z.ZodError): readonly IValidationIssue[] {
 /**
  * Registers one `ipcMain.handle` per contract channel and nothing else
  * (MASTERPLAN 4.2, ADR 0006). Every call runs, in this order: sender check →
- * input validation → session and role → handler → output validation →
- * result envelope. Nothing is thrown to the renderer: errors travel as data,
- * and each call logs one line with its outcome and duration.
+ * input validation → session, role and password change → handler → output
+ * validation → result envelope. Nothing is thrown to the renderer: errors
+ * travel as data, and each call logs one line with its outcome and duration.
  */
 export function createIpcRouter(options: IIpcRouterOptions): IIpcRouter {
   const createId = options.createId ?? randomUUID;
@@ -124,6 +124,12 @@ export function createIpcRouter(options: IIpcRouterOptions): IIpcRouter {
       }
       if (!hasRole(session.role, spec.access)) {
         return fail({ code: ERROR_CODES.FORBIDDEN });
+      }
+      if (
+        session.mustChangePassword &&
+        spec.allowWhilePasswordChange !== true
+      ) {
+        return fail({ code: ERROR_CODES.PASSWORD_CHANGE_REQUIRED });
       }
     }
 

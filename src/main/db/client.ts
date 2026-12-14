@@ -16,6 +16,14 @@ export const DATA_KEY_BYTES = 32;
 /** The Drizzle database, typed with the schema. */
 export type AppDatabase = BetterSQLite3Database<typeof schema>;
 
+/** A transaction of {@link AppDatabase}. */
+export type AppTransaction = Parameters<
+  Parameters<AppDatabase["transaction"]>[0]
+>[0];
+
+/** What repositories run on: the database or a transaction on it. */
+export type DbExecutor = AppDatabase | AppTransaction;
+
 /** An open, unlocked and migrated database. */
 export interface IDatabaseHandle {
   readonly db: AppDatabase;

@@ -1,3 +1,4 @@
+import { toRegionalLocale } from "../../../shared/dates.ts";
 import { resolveLanguage } from "../../../shared/i18n/config.ts";
 
 import type { Language } from "../../../shared/i18n/config.ts";
@@ -34,13 +35,17 @@ export interface IAppService {
  */
 export function createAppService(deps: IAppServiceDeps): IAppService {
   return {
-    getInfo: () => ({
-      version: deps.version,
-      env: deps.appEnv,
-      platform: deps.platform,
-      language:
-        deps.savedLanguage() ?? resolveLanguage(deps.preferredLanguages()),
-      regionalLocale: deps.regionalLocale(),
-    }),
+    getInfo: () => {
+      const language =
+        deps.savedLanguage() ?? resolveLanguage(deps.preferredLanguages());
+      return {
+        version: deps.version,
+        env: deps.appEnv,
+        platform: deps.platform,
+        language,
+        // Linux may report POSIX forms Intl rejects (en-US@posix).
+        regionalLocale: toRegionalLocale(deps.regionalLocale(), language),
+      };
+    },
   };
 }

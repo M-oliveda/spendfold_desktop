@@ -21,7 +21,8 @@ try {
     [
       `Seeded ${summary.dataDir}`,
       `  anchor ${summary.anchor}, currency ${summary.currency}`,
-      `  rows: ${counts === "" ? "none yet (dataset steps arrive in Phases 5 to 7)" : counts}`,
+      `  rows: ${counts}`,
+      "  users: admin, editor, viewer, newhire (must change password), former (inactive)",
       `  done in ${String(summary.durationMs)} ms`,
       "",
     ].join("\n")

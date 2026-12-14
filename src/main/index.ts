@@ -3,10 +3,12 @@ import { join } from "node:path";
 
 import {
   app,
+  clipboard,
   dialog,
   ipcMain,
   Menu,
   nativeTheme,
+  powerMonitor,
   screen,
   session,
   shell,
@@ -31,12 +33,22 @@ import {
   MIN_WINDOW_HEIGHT,
   MIN_WINDOW_WIDTH,
 } from "./app/window.ts";
+import { openDatabase } from "./db/client.ts";
 import { createAppHandlers } from "./features/app/handlers.ts";
 import { createAppService } from "./features/app/service.ts";
+import { createAuthHandlers } from "./features/auth/handlers.ts";
+import { createAuthService } from "./features/auth/service.ts";
+import { createClipboardHandlers } from "./features/clipboard/handlers.ts";
+import { createClipboardService } from "./features/clipboard/service.ts";
 import { createLogHandlers } from "./features/log/handlers.ts";
 import { createLogService } from "./features/log/service.ts";
 import { createPreferencesHandlers } from "./features/preferences/handlers.ts";
 import { createPreferencesService } from "./features/preferences/service.ts";
+import { readAutoLockMinutes } from "./features/settings/repository.ts";
+import { createSetupHandlers } from "./features/setup/handlers.ts";
+import { createSetupService } from "./features/setup/service.ts";
+import { createUsersHandlers } from "./features/users/handlers.ts";
+import { createUsersService } from "./features/users/service.ts";
 import { createMainI18n } from "./i18n/index.ts";
 import { createEventEmitter } from "./ipc/events.ts";
 import { createIpcRouter } from "./ipc/router.ts";
@@ -53,9 +65,12 @@ import {
   resolveLogLevel,
 } from "./lib/logger.ts";
 import { checkNativeModules } from "./lib/native-check.ts";
-import { resolveDataPaths } from "./lib/paths.ts";
+import { resolveDataPaths, resolveMigrationsFolder } from "./lib/paths.ts";
 import { createPreferencesStore } from "./lib/preferences.ts";
-import { LOCKED_SESSION } from "./session/session-reader.ts";
+import { createAutoLock } from "./session/auto-lock.ts";
+import { createLoginThrottle } from "./session/login-throttle.ts";
+import { lockOnPowerEvents } from "./session/power-events.ts";
+import { createSessionStore } from "./session/session-store.ts";
 import { updatePolicy } from "./updater/policy.ts";
 import { startUpdater } from "./updater/updater.ts";
 
@@ -129,6 +144,8 @@ async function start(): Promise<void> {
     transports: [createFileTransport(paths.logsDir)],
   });
   logProcessFailures(process, app, logger);
+  // Set once the session store exists, below.
+  let closeSession = (): void => undefined;
   quitOnSignals(
     process,
     () => {
@@ -148,6 +165,8 @@ async function start(): Promise<void> {
   // the process ends with `app.exit()`: quitting has already run its events.
   app.once("will-quit", (event) => {
     event.preventDefault();
+    // Close the database and wipe the data key before exiting.
+    closeSession();
     // The packaged smoke test checks for this line (MASTERPLAN 7).
     logger.info("app stopped");
     void closeLogger().finally(() => {
@@ -181,7 +200,13 @@ async function start(): Promise<void> {
   // because on Electron 45.7.0 under Linux the page's `prefers-color-scheme`
   // did not follow it as documented (src/renderer/src/app/theme.ts).
   // https://github.com/electron/electron/blob/v45.2.3/docs/api/native-theme.md
-  const events = createEventEmitter(() => mainWindow.current?.webContents);
+  // A destroyed window's `webContents` throws, so check it first (quitting).
+  const events = createEventEmitter(() => {
+    const window = mainWindow.current;
+    return window === undefined || window.isDestroyed()
+      ? undefined
+      : window.webContents;
+  });
   let installMenu: (current: UiPreferences) => void = () => undefined;
   const preferencesService = createPreferencesService({
     store: preferences,
@@ -201,6 +226,59 @@ async function start(): Promise<void> {
   const i18n = createMainI18n(initialPreferences.language);
   const t = (key: string): string => i18n.t(key);
 
+  // Accounts and sessions (MASTERPLAN 4.5). The data key lives only in the
+  // session store; locking closes the database and wipes it.
+  const files = {
+    databaseFile: paths.databaseFile,
+    keyringFile: paths.keyringFile,
+  };
+  const migrationsFolder = resolveMigrationsFolder({
+    isPackaged: app.isPackaged,
+    resourcesPath: process.resourcesPath,
+    appPath: app.getAppPath(),
+  });
+  const autoLock = createAutoLock({
+    timers: {
+      setTimeout: (callback, ms) => setTimeout(callback, ms),
+      clearTimeout: (handle) => {
+        clearTimeout(handle as NodeJS.Timeout);
+      },
+    },
+    minutes: () => readAutoLockMinutes(sessionStore.db()),
+    onIdle: () => {
+      sessionStore.lock("idle");
+    },
+  });
+  const sessionStore = createSessionStore({
+    onLock: (reason) => {
+      autoLock.stop();
+      logger.info("session locked", { reason });
+      events.emit("session:locked", { reason });
+      installMenu(preferencesService.get());
+    },
+  });
+  closeSession = () => {
+    sessionStore.close();
+  };
+  const onSignIn = (): void => {
+    autoLock.start();
+    logger.info("session started", { userId: sessionStore.user()?.id });
+    installMenu(preferencesService.get());
+  };
+  const throttle = createLoginThrottle(SYSTEM_CLOCK);
+  // Electron types each event as its own overload, so adapt the union.
+  lockOnPowerEvents(
+    {
+      on: (event, listener) =>
+        event === "suspend"
+          ? powerMonitor.on("suspend", listener)
+          : powerMonitor.on("lock-screen", listener),
+    },
+    () => {
+      sessionStore.lock("power");
+    }
+  );
+
   // The router is registered before the window exists (the page calls it as
   // soon as it loads), so the guard reads the window through its ref.
   createIpcRouter({
@@ -219,12 +297,46 @@ async function start(): Promise<void> {
       ),
       ...createLogHandlers(createLogService({ logger, clock: SYSTEM_CLOCK })),
       ...createPreferencesHandlers(preferencesService),
+      ...createSetupHandlers(
+        createSetupService({
+          files,
+          migrationsFolder,
+          session: sessionStore,
+          clock: SYSTEM_CLOCK,
+          onSignIn,
+        })
+      ),
+      ...createAuthHandlers(
+        createAuthService({
+          files,
+          openStore: (key) =>
+            openDatabase({ file: files.databaseFile, key, migrationsFolder }),
+          session: sessionStore,
+          throttle,
+          clock: SYSTEM_CLOCK,
+          onSignIn,
+        }),
+        () => {
+          autoLock.touch();
+        }
+      ),
+      ...createClipboardHandlers(
+        createClipboardService((text) => clipboard.writeText(text))
+      ),
+      ...createUsersHandlers(
+        createUsersService({
+          keyringFile: paths.keyringFile,
+          session: sessionStore,
+          throttle,
+          clock: SYSTEM_CLOCK,
+        })
+      ),
     },
     isTrustedSender: createSenderGuard({
       getMainFrame: () => mainWindow.current?.webContents.mainFrame,
       devOrigin,
     }),
-    session: LOCKED_SESSION,
+    session: sessionStore,
     logger,
     clock: SYSTEM_CLOCK,
     validateOutput: !app.isPackaged || appEnv !== "production",
@@ -269,6 +381,7 @@ async function start(): Promise<void> {
           platform: currentPlatform(),
           isDevelopment: !app.isPackaged,
           preferences: current,
+          role: sessionStore.user()?.role,
           t,
           sendCommand: (command) => {
             events.emit("menu:command", command);
@@ -278,6 +391,9 @@ async function start(): Promise<void> {
           },
           openLogsFolder: () => {
             void shell.openPath(paths.logsDir);
+          },
+          lock: () => {
+            sessionStore.lock("manual");
           },
           openExternal: (url) => {
             void shell.openExternal(url);

@@ -1,8 +1,15 @@
 import { vi } from "vitest";
 
+import {
+  CROCKFORD_BASE32,
+  formatRecoveryKey,
+  RECOVERY_KEY_LENGTH,
+} from "@shared/recovery-key.ts";
+
 import type { SpendfoldApi } from "@shared/ipc/api.ts";
 import type { EventPayload } from "@shared/ipc/contract.ts";
 import type { AppInfo } from "@shared/schemas/app.ts";
+import type { SessionState, SessionUser } from "@shared/schemas/auth.ts";
 import type { UiPreferences } from "@shared/schemas/preferences.ts";
 
 /** App info used by renderer tests. */
@@ -21,6 +28,32 @@ export const TEST_PREFERENCES: UiPreferences = {
   sidebarCollapsed: false,
 };
 
+/** The account renderer tests are signed in as, unless they say otherwise. */
+export const TEST_USER: SessionUser = {
+  id: 1,
+  username: "ana",
+  displayName: "Ana Pérez",
+  role: "ADMIN",
+  mustChangePassword: false,
+};
+
+/** A signed-in session state for `user`. */
+export function unlocked(user: Partial<SessionUser> = {}): SessionState {
+  return { status: "unlocked", user: { ...TEST_USER, ...user } };
+}
+
+/**
+ * A formatted recovery key used by renderer tests: the first 26 alphabet
+ * characters, `0123-4567-89AB-CDEF-GHJK-MNPQ-RS`. Built, not written out, so
+ * secret scanners do not mistake test data for a key.
+ */
+export const TEST_RECOVERY_KEY = formatRecoveryKey(
+  CROCKFORD_BASE32.slice(0, RECOVERY_KEY_LENGTH)
+);
+
+const ok = <T>(data: T): Promise<{ ok: true; data: T }> =>
+  Promise.resolve({ ok: true as const, data });
+
 /** A fake `window.spendfold` whose events tests can fire. */
 export interface IFakeApi {
   readonly api: SpendfoldApi;
@@ -30,6 +63,10 @@ export interface IFakeApi {
   ) => void;
   /** Calls every `on.menuCommand` listener. */
   readonly emitMenuCommand: (payload: EventPayload<"menu:command">) => void;
+  /** Calls every `on.sessionLocked` listener. */
+  readonly emitSessionLocked: (payload: EventPayload<"session:locked">) => void;
+  /** The session state the app starts in. */
+  readonly session: SessionState;
   /** The current preferences, as main would keep them. */
   readonly preferences: () => UiPreferences;
 }
@@ -62,11 +99,14 @@ export function createFakeApi(
   overrides: {
     readonly appInfo?: AppInfo;
     readonly preferences?: UiPreferences;
+    readonly session?: SessionState;
   } = {}
 ): IFakeApi {
+  const session = overrides.session ?? unlocked();
   let current = overrides.preferences ?? TEST_PREFERENCES;
   const preferencesChanged = listeners<UiPreferences>();
   const menuCommand = listeners<EventPayload<"menu:command">>();
+  const sessionLocked = listeners<EventPayload<"session:locked">>();
   const api: SpendfoldApi = {
     app: {
       getInfo: vi.fn(() =>
@@ -88,8 +128,40 @@ export function createFakeApi(
         return Promise.resolve({ ok: true as const, data: current });
       }),
     },
+    session: {
+      getState: vi.fn(() => ok(session)),
+      touch: vi.fn(() => ok(null)),
+    },
+    setup: {
+      prepare: vi.fn(() =>
+        ok({
+          recoveryKey: TEST_RECOVERY_KEY,
+          confirmGroups: [1, 3] as [number, number],
+        })
+      ),
+      complete: vi.fn(() => ok(TEST_USER)),
+    },
+    auth: {
+      signIn: vi.fn(() => ok(TEST_USER)),
+      recover: vi.fn(() => ok(TEST_USER)),
+      changePassword: vi.fn(() => ok(TEST_USER)),
+      lock: vi.fn(() => ok(null)),
+    },
+    users: {
+      list: vi.fn(() => ok([])),
+      create: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      update: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      setActive: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      resetPassword: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      regenerateRecoveryKey: vi.fn(() =>
+        ok({ recoveryKey: TEST_RECOVERY_KEY })
+      ),
+    },
+    clipboard: {
+      writeRecoveryKey: vi.fn(() => ok(null)),
+    },
     on: {
-      sessionLocked: vi.fn(() => () => undefined),
+      sessionLocked: vi.fn(sessionLocked.subscribe),
       preferencesChanged: vi.fn(preferencesChanged.subscribe),
       menuCommand: vi.fn(menuCommand.subscribe),
     },
@@ -98,6 +170,8 @@ export function createFakeApi(
     api,
     emitPreferences: preferencesChanged.emit,
     emitMenuCommand: menuCommand.emit,
+    emitSessionLocked: sessionLocked.emit,
+    session,
     preferences: () => current,
   };
 }

@@ -1,9 +1,11 @@
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { parseAppEnv } from "./app-env.ts";
 import { AppError, toErrorData } from "./app-error.ts";
 import { SYSTEM_CLOCK } from "./clock.ts";
-import { resolveDataPaths } from "./paths.ts";
+import { resolveDataPaths, resolveMigrationsFolder } from "./paths.ts";
 
 describe("parseAppEnv", () => {
   it.each([[undefined], [""]])("treats %j as a local build", (value) => {
@@ -126,5 +128,17 @@ describe("SYSTEM_CLOCK", () => {
     const now = SYSTEM_CLOCK.now().getTime();
     expect(now).toBeGreaterThanOrEqual(before);
     expect(now).toBeLessThanOrEqual(Date.now());
+  });
+});
+
+describe("resolveMigrationsFolder", () => {
+  it("uses resources/drizzle when packaged and the project folder otherwise", () => {
+    const location = { resourcesPath: "/res", appPath: "/app" };
+    expect(resolveMigrationsFolder({ ...location, isPackaged: true })).toBe(
+      join("/res", "drizzle")
+    );
+    expect(resolveMigrationsFolder({ ...location, isPackaged: false })).toBe(
+      join("/app", "drizzle")
+    );
   });
 });

@@ -11,11 +11,13 @@ function options(overrides: Partial<IMenuOptions> = {}): IMenuOptions {
     platform: "linux",
     isDevelopment: false,
     preferences: { theme: "dark", language: "es", sidebarCollapsed: false },
+    role: "EDITOR",
     t: (key) => `[${key}]`,
     sendCommand: vi.fn(),
     updatePreferences: vi.fn(),
     openLogsFolder: vi.fn(),
     openExternal: vi.fn(),
+    lock: vi.fn(),
     ...overrides,
   };
 }
@@ -68,9 +70,9 @@ describe("buildMenuTemplate", () => {
     const appItems = appMenu?.submenu as MenuItemConstructorOptions[];
     expect(appItems[0]?.id).toBe(MENU_IDS.go("about"));
     expect(appItems.map((item) => item.role)).toContain("quit");
-    expect((fileMenu?.submenu as MenuItemConstructorOptions[])[0]?.role).toBe(
-      "close"
-    );
+    expect(
+      (fileMenu?.submenu as MenuItemConstructorOptions[]).at(-1)?.role
+    ).toBe("close");
     const help = template.at(-1)?.submenu as MenuItemConstructorOptions[];
     expect(help.some((item) => item.id === MENU_IDS.go("about"))).toBe(false);
   });
@@ -144,6 +146,39 @@ describe("buildMenuTemplate", () => {
     expect(goItems.map((item) => item.id)).toStrictEqual([
       MENU_IDS.go("dashboard"),
     ]);
+  });
+
+  it("lists the screens the role may open, disabled while locked", () => {
+    function goItems(role: IMenuOptions["role"]): MenuItemConstructorOptions[] {
+      const go = buildMenuTemplate(options({ role })).find(
+        (item) => item.label === "[app:menu.go]"
+      );
+      return go?.submenu as MenuItemConstructorOptions[];
+    }
+    expect(goItems("ADMIN").map((item) => item.id)).toStrictEqual([
+      MENU_IDS.go("dashboard"),
+      MENU_IDS.go("users"),
+    ]);
+    expect(goItems("ADMIN").every((item) => item.enabled)).toBe(true);
+    expect(goItems(undefined).every((item) => item.enabled === false)).toBe(
+      true
+    );
+  });
+
+  it("locks from File with Ctrl/Cmd+L, only while signed in", () => {
+    const opts = options();
+    const lock = byId(buildMenuTemplate(opts), MENU_IDS.lock);
+    expect(lock).toMatchObject({
+      accelerator: "CmdOrCtrl+L",
+      enabled: true,
+      label: "[app:menu.lock]",
+    });
+    click(lock);
+    expect(opts.lock).toHaveBeenCalledOnce();
+    expect(
+      byId(buildMenuTemplate(options({ role: undefined })), MENU_IDS.lock)
+        .enabled
+    ).toBe(false);
   });
 
   it("opens the logs folder and the GitHub repository from Help", () => {

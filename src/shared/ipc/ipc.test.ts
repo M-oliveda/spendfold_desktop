@@ -11,7 +11,6 @@ import { fail, ok } from "./envelope.ts";
 
 import type { AppInfo } from "../schemas/app.ts";
 import type { SpendfoldApi } from "./api.ts";
-import type { IpcChannel } from "./channels.ts";
 import type { Result } from "./envelope.ts";
 
 describe("IPC contract", () => {
@@ -50,9 +49,11 @@ describe("IPC contract", () => {
     >().toEqualTypeOf<"error" | "warn" | "info" | "debug">();
     expectTypeOf<
       Parameters<SpendfoldApi["on"]["sessionLocked"]>[0]
-    >().toEqualTypeOf<(payload: undefined) => void>();
-    expectTypeOf<IpcChannel>().toEqualTypeOf<
-      "app:getInfo" | "log:write" | "preferences:get" | "preferences:update"
+    >().toEqualTypeOf<
+      (payload: { reason: "manual" | "idle" | "power" }) => void
+    >();
+    expectTypeOf<SpendfoldApi["auth"]["lock"]>().toEqualTypeOf<
+      () => Promise<Result<null>>
     >();
   });
 });

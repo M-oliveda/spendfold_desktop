@@ -27,6 +27,7 @@
     "hideOthers": "Hide Others",
     "showAll": "Show All",
     "quit": "Quit Spendfold",
+    "lock": "Lock",
     "closeWindow": "Close Window",
     "undo": "Undo",
     "redo": "Redo",
@@ -88,5 +89,174 @@
   "crash": {
     "title": "Something went wrong",
     "reload": "Reload"
+  },
+  "validation": {
+    "required": "Fill in this field.",
+    "passwordTooShort": "Use at least 12 characters.",
+    "passwordTooLong": "Use at most 256 characters.",
+    "passwordIsUsername": "The password can't be the username.",
+    "passwordUnchanged": "Choose a password different from the current one.",
+    "passwordsDiffer": "The passwords don't match.",
+    "usernameFormat": "Use 3 to 32 letters, digits, dots, hyphens or underscores, starting with a letter or digit.",
+    "displayNameTooLong": "Use at most 80 characters.",
+    "invalid_recovery_key": "This doesn't look like a recovery key. Check it and try again.",
+    "recoveryKeyGroupMismatch": "This doesn't match that group of the recovery key.",
+    "mustConfirm": "Confirm that you have stored the recovery key.",
+    "invalid": "This value isn't valid."
+  },
+  "incomplete": {
+    "title": "The data folder needs attention",
+    "code": "Error code: {{code}}"
+  },
+  "lock": {
+    "title": "Sign in",
+    "description": "Your data is encrypted. Sign in to unlock it.",
+    "reason": {
+      "idle": "Spendfold locked itself after a period without activity.",
+      "power": "Spendfold locked itself because the computer went to sleep or its screen locked."
+    },
+    "wait_one": "You can try again in {{count, number}} second.",
+    "wait_other": "You can try again in {{count, number}} seconds.",
+    "submit": "Sign in",
+    "forgot": "Forgot your password?"
+  },
+  "account": {
+    "username": "Username",
+    "usernameRules": "3 to 32 letters, digits, dots, hyphens or underscores.",
+    "displayName": "Display name",
+    "password": "Password",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the password",
+    "currentPassword": "Current password",
+    "yourPassword": "Your password",
+    "passwordRules": "At least 12 characters. A long phrase is easier to remember and harder to guess.",
+    "savePassword": "Save password"
+  },
+  "recover": {
+    "title": "Reset an administrator's password",
+    "description": "Use the recovery key you stored when Spendfold was set up. Other accounts ask an administrator to reset their password.",
+    "key": "Recovery key",
+    "keyHint": "Dashes and capital letters are optional.",
+    "username": "Administrator's username",
+    "submit": "Reset password and sign in",
+    "back": "Back to sign in"
+  },
+  "changePassword": {
+    "title": "Change your password",
+    "description": "Your data key is protected again with the new password.",
+    "forcedDescription": "{{name}}, you signed in with a temporary password. Choose your own password to continue.",
+    "temporary": "Temporary password",
+    "done": "Your password was changed."
+  },
+  "recoveryKey": {
+    "label": "Recovery key",
+    "copy": "Copy",
+    "copied": "Recovery key copied.",
+    "notCopied": "The recovery key could not be copied.",
+    "stored": "I have stored my recovery key in a safe place."
+  },
+  "setup": {
+    "progress": "Step {{current, number}} of {{total, number}}",
+    "next": "Next",
+    "back": "Back",
+    "language": {
+      "title": "Choose your language",
+      "description": "You can change it later from the View menu."
+    },
+    "theme": {
+      "title": "Choose a theme",
+      "description": "System follows your computer's light or dark setting."
+    },
+    "currency": {
+      "title": "Choose your currency",
+      "description": "All amounts use this currency. You can change it later only while there are no expenses.",
+      "label": "Currency"
+    },
+    "account": {
+      "title": "Create the administrator",
+      "description": "This account manages users, the recovery key and the data."
+    },
+    "recovery": {
+      "title": "Store your recovery key",
+      "description": "It resets an administrator's password if every password is forgotten. It is shown only now.",
+      "warning": "If every password and this recovery key are lost, your data cannot be recovered by anyone. Write the key down or keep it in a password manager.",
+      "confirmIntro": "To check that you have it, type these two groups of the key.",
+      "group": "Group {{number, number}}",
+      "finish": "Finish setup"
+    },
+    "done": {
+      "title": "Spendfold is ready",
+      "description": "Your encrypted data folder and your administrator account were created.",
+      "ready": "Everything is set up.",
+      "open": "Start using Spendfold"
+    }
+  },
+  "dialog": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "userMenu": {
+    "label": "Account menu of {{name}}",
+    "changePassword": "Change password"
+  },
+  "users": {
+    "caption": "User accounts",
+    "role": "Role",
+    "status": "Status",
+    "lastSignIn": "Last sign-in",
+    "actionsColumn": "Actions",
+    "actions": "Actions for {{username}}",
+    "active": "Active",
+    "inactive": "Inactive",
+    "mustChange": "Must change password",
+    "never": "Never",
+    "loading": "Loading users…",
+    "retry": "Try again",
+    "saved": "Changes saved.",
+    "temporaryPassword": "Temporary password",
+    "temporaryPasswordHint": "Give it to the person privately. They must change it when they sign in.",
+    "create": {
+      "action": "New user",
+      "title": "New user",
+      "description": "The new account signs in with a temporary password and then chooses its own.",
+      "submit": "Create user",
+      "done": "{{name}} can now sign in."
+    },
+    "edit": {
+      "action": "Edit",
+      "title": "Edit {{username}}",
+      "description": "Change the display name or the role."
+    },
+    "reset": {
+      "action": "Reset password",
+      "title": "Reset the password of {{username}}",
+      "description": "The account must choose a new password at its next sign-in.",
+      "submit": "Reset password",
+      "done": "The password was reset."
+    },
+    "activate": {
+      "action": "Activate",
+      "title": "Activate {{username}}",
+      "description": "Set a temporary password; the account must change it at its next sign-in.",
+      "submit": "Activate",
+      "done": "The account was activated."
+    },
+    "deactivate": {
+      "action": "Deactivate",
+      "title": "Deactivate {{username}}?",
+      "description": "The account can no longer sign in. Its expenses and history stay. You can activate it again later.",
+      "submit": "Deactivate",
+      "done": "The account was deactivated."
+    },
+    "recovery": {
+      "title": "Recovery key",
+      "intro": "Create a new recovery key if the old one was lost or seen by someone else. The old key stops working.",
+      "action": "Create a new recovery key",
+      "description": "Confirm with your password. The current recovery key will stop working.",
+      "created": "This is the new recovery key. It is shown only now.",
+      "submit": "Create key",
+      "done": "Done"
+    }
   }
 }

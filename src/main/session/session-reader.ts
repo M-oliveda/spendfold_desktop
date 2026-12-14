@@ -4,6 +4,12 @@ import type { Role } from "../../shared/roles.ts";
 export interface ISession {
   readonly userId: number;
   readonly role: Role;
+  /**
+   * The account signed in with a temporary password: until it is changed,
+   * the router answers `PASSWORD_CHANGE_REQUIRED` on every channel that is
+   * not marked `allowWhilePasswordChange` (MASTERPLAN 4.5).
+   */
+  readonly mustChangePassword: boolean;
 }
 
 /**
@@ -13,11 +19,3 @@ export interface ISession {
 export interface ISessionReader {
   current: () => ISession | null;
 }
-
-/**
- * The session until accounts exist (Phase 5): always locked, so every
- * channel that needs a role answers `SESSION_LOCKED`.
- */
-export const LOCKED_SESSION: ISessionReader = Object.freeze({
-  current: (): ISession | null => null,
-});

@@ -69,3 +69,23 @@ export function resolveDataPaths(input: IResolveDataPathsInput): IDataPaths {
     logsDir: join(dataDir, "logs"),
   };
 }
+
+/** Where the app finds its SQL migrations. */
+export interface IMigrationsLocation {
+  readonly isPackaged: boolean;
+  /** `process.resourcesPath`: electron-builder copies `drizzle/` there. */
+  readonly resourcesPath: string;
+  /** `app.getAppPath()`: the project folder in development. */
+  readonly appPath: string;
+}
+
+/**
+ * The folder of generated migrations (MASTERPLAN 4.3): the packaged app's
+ * `resources/drizzle` (`extraResources` in electron-builder.yml), else the
+ * project's `drizzle/`.
+ */
+export function resolveMigrationsFolder(location: IMigrationsLocation): string {
+  return location.isPackaged
+    ? join(location.resourcesPath, "drizzle")
+    : join(location.appPath, "drizzle");
+}
