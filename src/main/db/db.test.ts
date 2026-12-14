@@ -8,6 +8,7 @@ import { eq, getTableName } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { MAX_AMOUNT_MINOR } from "../../shared/money.ts";
 import { AppError } from "../lib/app-error.ts";
 import { writeEncryptedCopy } from "./backup.ts";
 import { classifyOpenError, openDatabase } from "./client.ts";
@@ -17,7 +18,6 @@ import {
   classes,
   expenses,
   families,
-  MAX_AMOUNT_MINOR,
   users,
 } from "./schema.ts";
 

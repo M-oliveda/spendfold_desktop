@@ -25,6 +25,10 @@
   "SPF-3009": "Vous ne pouvez pas faire cela sur votre propre compte.",
   "SPF-3010": "Trop de tentatives. Patientez quelques secondes et réessayez.",
   "SPF-4001": "Le fichier n'a pas pu être enregistré. Vérifiez que le dossier existe et que vous pouvez y écrire.",
+  "SPF-4002": "Ce type de fichier ne peut pas être joint. Joignez une image PNG, JPEG ou WebP, ou un PDF.",
+  "SPF-4003": "Ce fichier dépasse la taille permise pour une pièce jointe. Joignez un fichier plus petit.",
+  "SPF-4004": "Une dépense ne peut pas avoir plus de pièces jointes. Retirez-en une d'abord.",
+  "SPF-4005": "Ce fichier est déjà joint à cette dépense.",
   "SPF-9001": "Une erreur inattendue s’est produite. Réessayez et, si le problème continue, consultez les journaux.",
   "unknown": "Un problème est survenu (code {{code}})."
 }

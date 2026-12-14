@@ -62,6 +62,20 @@ export type ClassRow = z.infer<typeof classRowSchema>;
 /** `classes:list`. */
 export const classPageSchema = pagedSchema(classRowSchema);
 
+/** One class for a picker: id, name and its family (to group by). */
+export const classOptionSchema = z.strictObject({
+  id: rowIdSchema,
+  name: z.string(),
+  familyId: rowIdSchema,
+  familyName: z.string(),
+});
+
+/** One class for a picker. */
+export type ClassOption = z.infer<typeof classOptionSchema>;
+
+/** `classes:options`: every class, by family name, then class name. */
+export const classOptionsSchema = z.array(classOptionSchema);
+
 /** `classes:create`. */
 export const classCreateSchema = z.strictObject({
   familyId: rowIdSchema,
