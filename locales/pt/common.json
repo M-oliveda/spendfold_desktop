@@ -2,10 +2,12 @@
   "appName": "Spendfold",
   "nav": {
     "dashboard": "Painel",
-    "about": "Sobre"
+    "about": "Sobre",
+    "users": "Usuários"
   },
   "navGroup": {
-    "help": "Ajuda"
+    "help": "Ajuda",
+    "admin": "Administração"
   },
   "theme": {
     "label": "Tema",
@@ -19,5 +21,10 @@
     "es": "Español",
     "fr": "Français",
     "pt": "Português"
+  },
+  "role": {
+    "ADMIN": "Administrador",
+    "EDITOR": "Editor",
+    "VIEWER": "Leitor"
   }
 }

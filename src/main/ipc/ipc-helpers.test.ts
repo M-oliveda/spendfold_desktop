@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { LOCKED_SESSION } from "../session/session-reader.ts";
 import { createEventEmitter } from "./events.ts";
 import { APP_ORIGIN, createSenderGuard, devOriginOf } from "./sender-guard.ts";
 
@@ -76,14 +75,22 @@ describe("createEventEmitter", () => {
 
   it("sends a validated contract event", () => {
     const window = target();
-    createEventEmitter(() => window).emit("session:locked", undefined);
-    expect(window.send).toHaveBeenCalledWith("session:locked", undefined);
+    createEventEmitter(() => window).emit("session:locked", {
+      reason: "manual",
+    });
+    expect(window.send).toHaveBeenCalledWith("session:locked", {
+      reason: "manual",
+    });
   });
 
   it("drops events when there is no window or it is closed", () => {
     const closed = target(true);
-    createEventEmitter(() => undefined).emit("session:locked", undefined);
-    createEventEmitter(() => closed).emit("session:locked", undefined);
+    createEventEmitter(() => undefined).emit("session:locked", {
+      reason: "manual",
+    });
+    createEventEmitter(() => closed).emit("session:locked", {
+      reason: "manual",
+    });
     expect(closed.send).not.toHaveBeenCalled();
   });
 
@@ -94,11 +101,5 @@ describe("createEventEmitter", () => {
       createEventEmitter(() => window).emit("session:locked", bad);
     }).toThrow();
     expect(window.send).not.toHaveBeenCalled();
-  });
-});
-
-describe("LOCKED_SESSION", () => {
-  it("is always locked", () => {
-    expect(LOCKED_SESSION.current()).toBeNull();
   });
 });

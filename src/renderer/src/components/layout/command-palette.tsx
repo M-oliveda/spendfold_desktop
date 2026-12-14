@@ -1,4 +1,9 @@
-import { LanguagesIcon, PanelLeftIcon, SunMoonIcon } from "lucide-react";
+import {
+  LanguagesIcon,
+  LockIcon,
+  PanelLeftIcon,
+  SunMoonIcon,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -6,10 +11,11 @@ import { useUpdatePreferences } from "@/app/preferences.ts";
 import { useAppInfo } from "@/app/use-app-info.ts";
 import { CommandDialog } from "@/components/ui/command.tsx";
 import { useSidebar } from "@/components/ui/sidebar.tsx";
+import { useLock, useSessionUser } from "@/features/auth/hooks.ts";
 import { formatShortcut } from "@/lib/shortcuts.ts";
 import { useUiStore } from "@/stores/ui.ts";
 import { SUPPORTED_LANGUAGES } from "@shared/i18n/config.ts";
-import { NAV_ROUTES, navLabelKey } from "@shared/navigation.ts";
+import { navLabelKey, visibleRoutes } from "@shared/navigation.ts";
 import { THEMES } from "@shared/schemas/preferences.ts";
 
 import { NAV_ICONS } from "./nav-icons.ts";
@@ -18,7 +24,7 @@ import type { ICommandGroup } from "@/components/ui/command.tsx";
 
 /**
  * The command palette (MASTERPLAN 4.6, ⌘K / Ctrl+K from the native menu):
- * go to a screen, toggle the sidebar, switch theme or language.
+ * go to a screen, toggle the sidebar, lock, switch theme or language.
  */
 export function CommandPalette(): React.JSX.Element {
   const { t } = useTranslation();
@@ -28,11 +34,13 @@ export function CommandPalette(): React.JSX.Element {
   const { data: info } = useAppInfo();
   const open = useUiStore((state) => state.commandPaletteOpen);
   const setOpen = useUiStore((state) => state.setCommandPaletteOpen);
+  const user = useSessionUser();
+  const lock = useLock();
 
   const groups: ICommandGroup[] = [
     {
       value: t("app:palette.groups.go"),
-      items: NAV_ROUTES.map((route) => {
+      items: visibleRoutes(user?.role).map((route) => {
         const Icon = NAV_ICONS[route.id];
         return {
           value: `go-${route.id}`,
@@ -55,6 +63,17 @@ export function CommandPalette(): React.JSX.Element {
             ? {}
             : { shortcut: formatShortcut("b", info.platform) }),
           onSelect: toggleSidebar,
+        },
+        {
+          value: "lock",
+          label: t("app:menu.lock"),
+          icon: <LockIcon aria-hidden="true" />,
+          ...(info === undefined
+            ? {}
+            : { shortcut: formatShortcut("l", info.platform) }),
+          onSelect: () => {
+            lock.mutate();
+          },
         },
       ],
     },

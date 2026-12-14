@@ -1,3 +1,7 @@
+import { hasRole } from "./roles.ts";
+
+import type { Role } from "./roles.ts";
+
 /**
  * The screens the shell can open (MASTERPLAN 4.6), shared by the sidebar,
  * the command palette and the native "Go" menu so the three never drift.
@@ -5,9 +9,16 @@
  * Phase 4): a build never links to an unfinished screen.
  */
 export const NAV_ROUTES = [
-  { id: "dashboard", path: "/", group: "main" },
-  { id: "about", path: "/help/about", group: "help" },
-] as const;
+  { id: "dashboard", path: "/", group: "main", minRole: "VIEWER" },
+  { id: "users", path: "/users", group: "admin", minRole: "ADMIN" },
+  { id: "about", path: "/help/about", group: "help", minRole: "VIEWER" },
+] as const satisfies readonly {
+  readonly id: string;
+  readonly path: string;
+  readonly group: "main" | "admin" | "help";
+  /** The least role that may open the screen (MASTERPLAN 4.5). */
+  readonly minRole: Role;
+}[];
 
 /** One screen of {@link NAV_ROUTES}. */
 export type NavRoute = (typeof NAV_ROUTES)[number];
@@ -38,4 +49,12 @@ export function navRoute(id: NavRouteId): NavRoute {
     throw new Error(`Unknown screen: ${id}`);
   }
   return route;
+}
+
+/**
+ * The screens an account with `role` may open, in menu order. Without a
+ * role (no session yet) only the screens every role sees.
+ */
+export function visibleRoutes(role: Role | undefined): readonly NavRoute[] {
+  return NAV_ROUTES.filter((route) => hasRole(role ?? "VIEWER", route.minRole));
 }

@@ -11,10 +11,11 @@ import { useUiStore } from "@/stores/ui.ts";
 
 import { AppBreadcrumbs } from "./app-breadcrumbs.tsx";
 import { PreferencesMenu } from "./preferences-menu.tsx";
+import { UserMenu } from "./user-menu.tsx";
 
 /**
  * The header (MASTERPLAN 4.6): sidebar toggle, breadcrumbs, the command
- * palette button and the theme and language menu.
+ * palette button, the theme and language menu, and the account menu.
  */
 export function AppHeader(): React.JSX.Element {
   const { t } = useTranslation();
@@ -48,6 +49,7 @@ export function AppHeader(): React.JSX.Element {
           )}
         </Button>
         <PreferencesMenu />
+        <UserMenu />
       </div>
     </header>
   );

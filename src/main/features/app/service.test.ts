@@ -43,6 +43,16 @@ describe("createAppService", () => {
   });
 });
 
+describe("regional locale", () => {
+  it("cleans a POSIX locale and falls back to the UI language", () => {
+    const info = (raw: string): string =>
+      createAppService({ ...DEPS, regionalLocale: () => raw }).getInfo()
+        .regionalLocale;
+    expect(info("en-US@posix")).toBe("en-US");
+    expect(info("C")).toBe("pt");
+  });
+});
+
 describe("createAppHandlers", () => {
   it("serves app:getInfo from the service", async () => {
     const handlers = createAppHandlers(createAppService(DEPS));

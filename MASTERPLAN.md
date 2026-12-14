@@ -102,14 +102,14 @@ Reference project for tooling, process and conventions: [moliveda_web](https://g
 | O2  | GitHub repository created by the owner (`M-oliveda/spendfold_desktop`, public), with `main` and `develop`.                                                                                                                                                                                                                                                                                               | Phase 0       |
 | O3  | ~~`rc` update channel~~ **Resolved (Phase 3):** `electron-updater`'s GitHub provider treats `rc` as a custom channel: a build whose version is `X.Y.Z-rc.N`, with `allowPrerelease`, takes the newest release tagged `-rc.*` and reads `rc*.yml`, which electron-builder writes with `publish.channel: rc` (ADR 0007). No `-beta` fallback. A live check follows with the deferred `release/0.1.0` test. | Done          |
 | O4  | ~~How Node runs TypeScript scripts~~ **Resolved (Phase 2):** Node's built-in type stripping, no `tsx`. Relative imports name their `.ts` file (enforced by `import-x/extensions`), with `allowImportingTsExtensions` and `erasableSyntaxOnly`. Electron 45's own Node.js (24.23.0) strips types too, so the `ELECTRON_RUN_AS_NODE` host fallback works.                                                  | Done          |
-| O5  | Password policy (minimum length and any other rules) for the shared password schema used by the wizard, user management and the seed. Section 4.5 does not define it yet.                                                                                                                                                                                                                                | Phase 5       |
+| O5  | ~~Password policy~~ **Resolved (Phase 5):** 12 to 256 characters after NFC normalization, any characters, no composition rules, not equal to the username (NIST SP 800-63B style), in `src/shared/schemas/auth.ts` for the wizard, user management and the seed (ADR 0002).                                                                                                                              | Done          |
 
 ### 2.4 Assumptions (change them by telling the owner's agent)
 
 - The currency can be changed only while no expenses exist, because the meaning of a stored minor unit depends on the currency (USD cents ≠ JPY yen).
 - The UI language defaults to the OS language when supported, else English. Language and theme are app-wide (not per user) so the lock screen is already translated.
 - The update check runs at startup and can be turned off in Settings. It downloads release metadata from GitHub and sends no user data.
-- Auto-lock defaults to 15 minutes of inactivity (configurable 1–120, or off).
+- Auto-lock defaults to 15 minutes of inactivity (configurable 1–120, or off). Inactivity means no keyboard or pointer use in Spendfold's window, not the system's idle time (owner decision, Phase 5).
 - Attachments: PNG, JPEG, WebP and PDF only, at most 10 MB each and 5 per expense, checked by file signature, not by extension.
 
 ---
@@ -254,8 +254,9 @@ Documents/Spendfold/              (production)
 - **Data Encryption Key (DEK):** 32 random bytes from `crypto.randomBytes`, created at setup. The database is opened with the raw key (`PRAGMA key = "x'…'"`), using the SQLCipher 4 cipher configuration so the file is also readable with standard SQLCipher tools given the key (verified in the Phase 2 spike).
 - **Key wrapping:** for each user, `KEK = Argon2id(password, salt; m = 64 MiB, t = 3, p = 1)`; the DEK is wrapped with AES-256-GCM (`node:crypto`). `keyring.json` stores per user only `{ username, salt, kdfParams, iv, wrappedDek, tag }`. A wrong password fails the GCM tag check; there is no separate password hash to attack.
 - **Recovery key:** 128 random bits shown once at setup as grouped Base32 (`XXXX-XXXX-…`), which the admin must confirm by retyping part of it. It wraps the DEK the same way. It resets an admin's password. An admin can generate a new one (the old one stops working). Losing every password and the recovery key means the data cannot be recovered; the wizard says so plainly.
-- **Login:** unwrap the DEK → open the database → load the user row → reject if `is_active` is false → if `must_change_password`, force a change. Failed attempts add a growing delay (1 s, 2 s, 4 s … capped at 30 s).
-- **Users (admin):** creating a user or resetting a password sets a temporary password and `must_change_password`. Changing a password re-wraps the DEK. Deactivating a user removes their keyring entry. The last active admin cannot be removed or demoted.
+- **Login:** unwrap the DEK → open the database → load the user row → reject if `is_active` is false → if `must_change_password`, force a change (the router answers `PASSWORD_CHANGE_REQUIRED` on every other role-protected channel). Failed attempts add a growing delay (1 s, 2 s, 4 s … capped at 30 s), and an unknown username costs the same Argon2id work as a wrong password.
+- **Keyring file and setup (Phase 5, ADR 0002):** each entry's AES-GCM associated data binds it to its user id; database and keyring changes commit together (the keyring is written last inside the transaction). Setup writes `.partial` files and renames the keyring last; a folder with only one of the two files is reported (`SPF-1006`) and never repaired automatically.
+- **Users (admin):** creating a user or resetting a password sets a temporary password and `must_change_password`. Changing a password re-wraps the DEK. Deactivating a user removes their keyring entry; reactivating sets a new temporary password. The last active admin cannot be removed or demoted, and admins cannot deactivate or reset themselves. A new recovery key needs the admin's password. Account events are audited with the existing actions, told apart by entity (`user`, `user_password`, `recovery_key`), so no migration was needed (owner decision, Phase 5).
 - **Roles** (enforced in the IPC router):
 
 | Capability                                                  | VIEWER | EDITOR | ADMIN |
@@ -655,10 +656,12 @@ Owner decisions (2026-12-14): Base UI's Toast instead of `sonner`; only the comp
 
 ### Phase 5: Security, accounts and sessions
 
-- [ ] Keyring (Argon2id + AES-256-GCM), DEK lifecycle, recovery key.
-- [ ] Setup wizard, lock and sign-in, forced password change, login delay, auto-lock and power events.
-- [ ] Users and roles screens, audit events, role checks in the router.
-- [ ] Seed: resolve O5; run the setup service (data key, keyring, migrations, first admin, recovery key, settings) and seed the other users from `SPENDFOLD_SEED_PASSWORD`, including the inactive and must-change users (section 8.1).
+- [x] Keyring (Argon2id + AES-256-GCM), DEK lifecycle, recovery key.
+- [x] Setup wizard, lock and sign-in, forced password change, login delay, auto-lock and power events.
+- [x] Users and roles screens, audit events, role checks in the router.
+- [x] Seed: resolve O5; run the setup service (data key, keyring, migrations, first admin, recovery key, settings) and seed the other users from `SPENDFOLD_SEED_PASSWORD`, including the inactive and must-change users (section 8.1).
+
+Owner decisions (2026-12-14): the password policy above (O5); auto-lock counts inactivity in Spendfold only (`session:touch`); audit events reuse the existing actions with entities, and the `/audit` screen moves to Phase 9; the wizard, lock and recovery screens are one centered card, the Users screen a table with dialogs; the recovery key is shown with Copy and an "I have stored it" box and confirmed by retyping two groups, with no save-to-file; "Change password" is in the header's account menu now and Phase 9's Settings reuses it. Found while building: the page cannot use the clipboard (all permissions are denied), so main copies the recovery key through `clipboard:writeRecoveryKey`; Linux can report a POSIX locale (`en-US@posix`) that `Intl` rejects, so main cleans the regional locale (`toRegionalLocale`); and origin-ui's `success` and `destructive` text colors fail WCAG AA contrast on light backgrounds (the Users screen uses neutral badges; form error text is an open question for the owner).
 
 ### Phase 6: Families and classes
 
@@ -678,6 +681,7 @@ Owner decisions (2026-12-14): Base UI's Toast instead of `sonner`; only the comp
 ### Phase 9: Settings and backup
 
 - [ ] Settings (currency rule, report title, auto-lock, update check, data folder, change password).
+- [ ] Audit log screen (`/audit`, F5; moved from Phase 5 by the owner).
 - [ ] Export and import with manifest, hashes, atomic replace and rollback.
 - [ ] Seed: settings (report title, auto-lock, update check); export the seeded folder and import it back as a backup round-trip check (section 8.1).
 

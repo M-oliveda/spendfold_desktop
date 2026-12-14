@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { isIsoDate, isoDateSchema, toLocalIsoDate } from "./dates.ts";
+import {
+  formatDateTime,
+  isIsoDate,
+  toRegionalLocale,
+  isoDateSchema,
+  toLocalIsoDate,
+} from "./dates.ts";
 
 describe("isIsoDate", () => {
   it.each([["2026-12-10"], ["2024-02-29"], ["2000-01-01"]])(
@@ -34,5 +40,33 @@ describe("isoDateSchema", () => {
 describe("toLocalIsoDate", () => {
   it("uses the local calendar date, padded", () => {
     expect(toLocalIsoDate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("follows the regional format, not the UI language", () => {
+    const iso = new Date(2026, 11, 14, 9, 5).toISOString();
+    expect(formatDateTime(iso, "en-US")).toBe(
+      new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(new Date(2026, 11, 14, 9, 5))
+    );
+    expect(formatDateTime(iso, "de-DE")).toContain("14.12.2026");
+  });
+});
+
+describe("toRegionalLocale", () => {
+  it.each([
+    ["pt-BR", "pt-BR"],
+    ["en_US.UTF-8", "en-US"],
+    ["en-US@posix", "en-US"],
+    ["de_DE@euro", "de-DE"],
+    ["C", "es"],
+    ["POSIX", "es"],
+    ["", "es"],
+    ["not a locale!", "es"],
+  ])("turns %j into %j", (raw, expected) => {
+    expect(toRegionalLocale(raw, "es")).toBe(expected);
   });
 });

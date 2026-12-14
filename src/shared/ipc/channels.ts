@@ -11,6 +11,21 @@ export const IPC_CHANNELS = [
   "log:write",
   "preferences:get",
   "preferences:update",
+  "session:getState",
+  "session:touch",
+  "setup:prepare",
+  "setup:complete",
+  "auth:signIn",
+  "auth:recover",
+  "auth:changePassword",
+  "auth:lock",
+  "users:list",
+  "users:create",
+  "users:update",
+  "users:setActive",
+  "users:resetPassword",
+  "users:regenerateRecoveryKey",
+  "clipboard:writeRecoveryKey",
 ] as const;
 
 /** A request channel (renderer → main, with a reply). */

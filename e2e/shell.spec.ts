@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { E2E_ADMIN } from "./fixtures/accounts.ts";
 import { expect, launchApp, test } from "./fixtures/electron-app.ts";
 import {
   clickMenuItem,
@@ -128,8 +129,14 @@ test.describe("app shell", () => {
     const again = await launchApp(dataDir);
     try {
       const page = await again.firstWindow();
-      await waitForShell(page);
+      // The lock screen is already in French and dark (MASTERPLAN 2.4).
       await expect(page.locator("html")).toHaveClass(/\bdark\b/u);
+      await page.getByLabel("Nom d'utilisateur", { exact: true }).fill("admin");
+      await page
+        .getByLabel("Mot de passe", { exact: true })
+        .fill(E2E_ADMIN.password);
+      await page.getByRole("button", { name: "Se connecter" }).click();
+      await waitForShell(page);
       await expect(
         page.getByRole("heading", { name: "Tableau de bord" })
       ).toBeVisible();
@@ -177,8 +184,13 @@ test.describe("app shell", () => {
     await electronApp.evaluate(({ BrowserWindow }) => {
       BrowserWindow.getAllWindows()[0]?.webContents.reload();
     });
+    // The page may be mid-navigation when polled; that read counts as "not yet".
     await expect
-      .poll(() => appWindow.evaluate(() => document.body.dataset.dirty))
+      .poll(() =>
+        appWindow
+          .evaluate(() => document.body.dataset.dirty)
+          .catch(() => "navigating")
+      )
       .toBeUndefined();
   });
 

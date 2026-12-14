@@ -69,10 +69,29 @@ const UI_PREFERENCES = {
   sidebarCollapsed: false,
 } as const;
 
+function unused(): never {
+  throw new Error("not called in these tests");
+}
+
 // The channels these tests do not exercise, so every handler set is complete.
 const OTHER_HANDLERS = {
   "preferences:get": () => UI_PREFERENCES,
   "preferences:update": () => UI_PREFERENCES,
+  "session:getState": unused,
+  "session:touch": unused,
+  "setup:prepare": unused,
+  "setup:complete": unused,
+  "auth:signIn": unused,
+  "auth:recover": unused,
+  "auth:changePassword": unused,
+  "auth:lock": unused,
+  "users:list": unused,
+  "users:create": unused,
+  "users:update": unused,
+  "users:setActive": unused,
+  "users:resetPassword": unused,
+  "users:regenerateRecoveryKey": unused,
+  "clipboard:writeRecoveryKey": unused,
 };
 
 const TRUSTED_FRAME = { origin: "app://spendfold" };
@@ -82,6 +101,7 @@ function setup(
   overrides: Omit<Partial<IIpcRouterOptions>, "session" | "handlers"> & {
     readonly session?: ISession | null;
     readonly access?: IChannelSpec["access"];
+    readonly allowWhilePasswordChange?: true;
     readonly handlers?: Partial<ChannelHandlers>;
   } = {}
 ): {
@@ -101,6 +121,9 @@ function setup(
     "app:getInfo": {
       ...ipcContract["app:getInfo"],
       access: overrides.access ?? "PUBLIC",
+      ...(overrides.allowWhilePasswordChange === undefined
+        ? {}
+        : { allowWhilePasswordChange: overrides.allowWhilePasswordChange }),
     },
   };
   let tick = 0;
@@ -246,7 +269,11 @@ describe("createIpcRouter", () => {
 
     it("passes the parsed input and the call context to the handler", async () => {
       const handler = vi.fn(() => ({ accepted: true }));
-      const session = { userId: 4, role: "VIEWER" } as const;
+      const session = {
+        userId: 4,
+        role: "VIEWER",
+        mustChangePassword: false,
+      } as const;
       const { call } = setup({ session, handlers: { "log:write": handler } });
       await call("log:write", { level: "info", message: "hi" });
       expect(handler).toHaveBeenCalledWith(
@@ -273,7 +300,7 @@ describe("createIpcRouter", () => {
     it("answers FORBIDDEN for a role below the channel's", async () => {
       const { call } = setup({
         access: "ADMIN",
-        session: { userId: 2, role: "EDITOR" },
+        session: { userId: 2, role: "EDITOR", mustChangePassword: false },
       });
       await expect(call("app:getInfo")).resolves.toStrictEqual({
         ok: false,
@@ -284,8 +311,38 @@ describe("createIpcRouter", () => {
     it("allows a role at or above the channel's", async () => {
       const { call } = setup({
         access: "EDITOR",
-        session: { userId: 1, role: "ADMIN" },
+        session: { userId: 1, role: "ADMIN", mustChangePassword: false },
       });
+      await expect(call("app:getInfo")).resolves.toMatchObject({ ok: true });
+    });
+  });
+
+  describe("password change (step 4)", () => {
+    const pending = {
+      userId: 3,
+      role: "ADMIN",
+      mustChangePassword: true,
+    } as const;
+
+    it("answers PASSWORD_CHANGE_REQUIRED until the password is changed", async () => {
+      const { call } = setup({ access: "VIEWER", session: pending });
+      await expect(call("app:getInfo")).resolves.toStrictEqual({
+        ok: false,
+        error: { code: "SPF-3005" },
+      });
+    });
+
+    it("lets channels marked for it through", async () => {
+      const { call } = setup({
+        access: "VIEWER",
+        session: pending,
+        allowWhilePasswordChange: true,
+      });
+      await expect(call("app:getInfo")).resolves.toMatchObject({ ok: true });
+    });
+
+    it("never blocks PUBLIC channels", async () => {
+      const { call } = setup({ access: "PUBLIC", session: pending });
       await expect(call("app:getInfo")).resolves.toMatchObject({ ok: true });
     });
   });

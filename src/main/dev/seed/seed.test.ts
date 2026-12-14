@@ -15,6 +15,7 @@ import { join, sep } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AppError } from "../../lib/app-error.ts";
+import { seedUsers } from "./dataset/users.ts";
 import {
   clearSeedTarget,
   isProtectedPath,
@@ -31,6 +32,8 @@ import type { ISeedOptions } from "./options.ts";
 // Integration tests on real temporary folders (MASTERPLAN 8.1 "Tests").
 const PASSWORD = "correct horse battery staple";
 const CLOCK = { now: () => new Date(2026, 11, 10, 9, 30) };
+// The seed's framework without the dataset (seed-users.test.ts covers it).
+const NO_DATA = { clock: CLOCK, steps: [] };
 
 let root: string;
 
@@ -115,6 +118,10 @@ describe("parseSeedOptions", () => {
     [
       { ...env, SPENDFOLD_SEED_PASSWORD: "" },
       "SPENDFOLD_SEED_PASSWORD is required",
+    ],
+    [
+      { ...env, SPENDFOLD_SEED_PASSWORD: "too short" },
+      "SPENDFOLD_SEED_PASSWORD must have 12 to 256 characters",
     ],
   ])("refuses a bad environment (%#)", (badEnv, message) => {
     expect(problemOf(() => parseSeedOptions([], badEnv, CLOCK))).toContain(
@@ -339,12 +346,12 @@ describe("runSeed", () => {
     return JSON.parse(await readFile(path, "utf8")) as unknown;
   }
 
-  it("has no dataset steps until Phase 5", () => {
-    expect(DATASET_STEPS).toStrictEqual([]);
+  it("starts the dataset with the users step", () => {
+    expect(DATASET_STEPS[0]).toBe(seedUsers);
   });
 
   it("builds the folder with preferences, a manifest and logs", async () => {
-    const summary = await runSeed(options(), { clock: CLOCK });
+    const summary = await runSeed(options(), NO_DATA);
     const dir = join(root, "data");
 
     // The seed reports the real path (macOS: /var is /private/var).
@@ -375,7 +382,7 @@ describe("runSeed", () => {
   });
 
   it("writes no secret to the folder or the summary", async () => {
-    const summary = await runSeed(options(), { clock: CLOCK });
+    const summary = await runSeed(options(), NO_DATA);
     const dir = join(root, "data");
     const logs = await readdir(join(dir, "logs"));
     const contents = await Promise.all([
@@ -390,7 +397,7 @@ describe("runSeed", () => {
 
   it("runs the dataset steps and records their counts", async () => {
     const summary = await runSeed(options({ currency: "JPY" }), {
-      clock: CLOCK,
+      ...NO_DATA,
       steps: [
         (context) => {
           context.count("families", 8);
@@ -409,15 +416,15 @@ describe("runSeed", () => {
 
   it("seeds into an existing empty folder", async () => {
     await mkdir(join(root, "data"));
-    await runSeed(options(), { clock: CLOCK });
+    await runSeed(options(), NO_DATA);
     expect(await readdir(join(root, "data"))).toContain(SEED_MANIFEST);
   });
 
   it("rebuilds a seeded folder with --reset", async () => {
-    await runSeed(options(), { clock: CLOCK });
+    await runSeed(options(), NO_DATA);
     await writeFile(join(root, "data", "spendfold.db"), "old");
     await runSeed(options({ reset: true, anchor: "2026-01-31" }), {
-      clock: CLOCK,
+      ...NO_DATA,
     });
     const files = await readdir(join(root, "data"));
     expect(files).not.toContain("spendfold.db");
@@ -427,13 +434,13 @@ describe("runSeed", () => {
   });
 
   it("keeps the old folder and removes the half-built one when a step fails", async () => {
-    await runSeed(options(), { clock: CLOCK });
+    await runSeed(options(), NO_DATA);
     await writeFile(join(root, "data", "spendfold.db"), "old");
     const failure = new Error("step failed");
 
     await expect(
       runSeed(options({ reset: true }), {
-        clock: CLOCK,
+        ...NO_DATA,
         steps: [() => Promise.reject(failure)],
       })
     ).rejects.toBe(failure);
@@ -457,7 +464,7 @@ describe("runSeed", () => {
       .mockImplementation(realRename);
     const sleep = vi.fn(() => Promise.resolve());
 
-    await runSeed(options(), { clock: CLOCK, rename, sleep });
+    await runSeed(options(), { ...NO_DATA, rename, sleep });
 
     expect(rename).toHaveBeenCalledTimes(3);
     expect(sleep.mock.calls).toStrictEqual([[100], [200]]);
@@ -472,7 +479,7 @@ describe("runSeed", () => {
         Object.assign(new Error("busy"), { code: "EACCES" })
       )
       .mockImplementation(realRename);
-    await runSeed(options(), { clock: CLOCK, rename });
+    await runSeed(options(), { ...NO_DATA, rename });
     expect(rename).toHaveBeenCalledTimes(2);
   });
 
@@ -485,7 +492,7 @@ describe("runSeed", () => {
     const rename = vi.fn(() => Promise.reject(failure));
     await expect(
       runSeed(options(), {
-        clock: CLOCK,
+        ...NO_DATA,
         rename,
         sleep: () => Promise.resolve(),
       })

@@ -23,9 +23,14 @@ describe("preload", () => {
     expect(Object.isFrozen(SPENDFOLD_API)).toBe(true);
     expect(Object.keys(SPENDFOLD_API).sort()).toStrictEqual([
       "app",
+      "auth",
+      "clipboard",
       "log",
       "on",
       "preferences",
+      "session",
+      "setup",
+      "users",
     ]);
   });
 

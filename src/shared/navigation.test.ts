@@ -5,6 +5,7 @@ import {
   NAV_ROUTES,
   navLabelKey,
   navRoute,
+  visibleRoutes,
 } from "./navigation.ts";
 
 import type { NavRouteId } from "./navigation.ts";
@@ -26,5 +27,13 @@ describe("navigation", () => {
     expect(() => navRoute("nowhere" as NavRouteId)).toThrow(
       "Unknown screen: nowhere"
     );
+  });
+
+  it("shows each role the screens it may open", () => {
+    const ids = (role: Parameters<typeof visibleRoutes>[0]): string[] =>
+      visibleRoutes(role).map((route) => route.id);
+    expect(ids("ADMIN")).toStrictEqual(["dashboard", "users", "about"]);
+    expect(ids("EDITOR")).toStrictEqual(["dashboard", "about"]);
+    expect(ids(undefined)).toStrictEqual(["dashboard", "about"]);
   });
 });

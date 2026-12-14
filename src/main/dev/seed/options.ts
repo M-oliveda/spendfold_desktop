@@ -3,6 +3,12 @@ import { parseArgs } from "node:util";
 
 import { currencySchema } from "../../../shared/currencies.ts";
 import { isoDateSchema, toLocalIsoDate } from "../../../shared/dates.ts";
+import {
+  newPasswordSchema,
+  normalizePassword,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from "../../../shared/schemas/auth.ts";
 import { z } from "../../../shared/zod.ts";
 import { AppError } from "../../lib/app-error.ts";
 
@@ -28,10 +34,14 @@ const optionsSchema = z.strictObject({
     .refine(isAbsolute, {
       error: "SPENDFOLD_DATA_DIR must be an absolute path",
     }),
-  // Presence only: the password rules are open item O5 (Phase 5).
+  // The shared password policy (O5), so every seeded account can sign in.
   password: z
     .string({ error: "SPENDFOLD_SEED_PASSWORD is required" })
-    .min(1, { error: "SPENDFOLD_SEED_PASSWORD is required" }),
+    .min(1, { error: "SPENDFOLD_SEED_PASSWORD is required" })
+    .refine((value) => newPasswordSchema.safeParse(value).success, {
+      error: `SPENDFOLD_SEED_PASSWORD must have ${String(PASSWORD_MIN_LENGTH)} to ${String(PASSWORD_MAX_LENGTH)} characters`,
+    })
+    .transform(normalizePassword),
   reset: z.boolean(),
   currency: currencySchema,
   anchor: isoDateSchema,

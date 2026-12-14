@@ -32,8 +32,12 @@ describe("main", () => {
     root.id = "root";
     document.body.append(root);
 
+    let unmount: () => void = () => undefined;
     await act(async () => {
-      await import("./main.tsx");
+      const root = await (await import("./main.tsx")).MOUNTED;
+      unmount = () => {
+        root.unmount();
+      };
     });
 
     expect(await screen.findByRole("main")).toBeInTheDocument();
@@ -42,6 +46,8 @@ describe("main", () => {
     expect(
       await screen.findByRole("heading", { name: "Panel" })
     ).toBeInTheDocument();
+    // Unmount before the stubs go, or its effects outlive the test.
+    act(unmount);
   });
 
   it("falls back to English when main cannot answer", async () => {
@@ -49,7 +55,7 @@ describe("main", () => {
     const root = document.createElement("div");
     root.id = "root";
     document.body.append(root);
-    const { mountApp } = await import("./main.tsx");
+    const { mountApp, MOUNTED } = await import("./main.tsx");
     document.documentElement.lang = "";
     const container = document.createElement("div");
     document.body.append(container);
@@ -60,12 +66,26 @@ describe("main", () => {
     };
     vi.mocked(failing.api.app.getInfo).mockResolvedValue(failure);
     vi.mocked(failing.api.preferences.get).mockResolvedValue(failure);
+    // Without the session state, the gate asks again on its own.
+    const noSession = createFakeApi();
+    vi.mocked(noSession.api.session.getState).mockResolvedValueOnce(failure);
+    const second = document.createElement("div");
+    document.body.append(second);
 
-    await act(async () => {
-      await mountApp(container, failing.api);
-    });
+    const roots = await act(async () =>
+      Promise.all([
+        MOUNTED,
+        mountApp(container, failing.api),
+        mountApp(second, noSession.api),
+      ])
+    );
 
     expect(document.documentElement.lang).toBe("en");
+    act(() => {
+      for (const root of roots) {
+        root.unmount();
+      }
+    });
   });
 
   it("fails loudly when #root is missing", async () => {

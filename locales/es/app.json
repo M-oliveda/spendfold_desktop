@@ -27,6 +27,7 @@
     "hideOthers": "Ocultar otros",
     "showAll": "Mostrar todo",
     "quit": "Salir de Spendfold",
+    "lock": "Bloquear",
     "closeWindow": "Cerrar ventana",
     "undo": "Deshacer",
     "redo": "Rehacer",
@@ -88,5 +89,174 @@
   "crash": {
     "title": "Algo salió mal",
     "reload": "Recargar"
+  },
+  "validation": {
+    "required": "Completa este campo.",
+    "passwordTooShort": "Usa al menos 12 caracteres.",
+    "passwordTooLong": "Usa como máximo 256 caracteres.",
+    "passwordIsUsername": "La contraseña no puede ser el nombre de usuario.",
+    "passwordUnchanged": "Elige una contraseña distinta de la actual.",
+    "passwordsDiffer": "Las contraseñas no coinciden.",
+    "usernameFormat": "Usa de 3 a 32 letras, dígitos, puntos, guiones o guiones bajos, empezando por una letra o un dígito.",
+    "displayNameTooLong": "Usa como máximo 80 caracteres.",
+    "invalid_recovery_key": "Esto no parece una clave de recuperación. Revísala e inténtalo de nuevo.",
+    "recoveryKeyGroupMismatch": "No coincide con ese grupo de la clave de recuperación.",
+    "mustConfirm": "Confirma que guardaste la clave de recuperación.",
+    "invalid": "Este valor no es válido."
+  },
+  "incomplete": {
+    "title": "La carpeta de datos necesita atención",
+    "code": "Código de error: {{code}}"
+  },
+  "lock": {
+    "title": "Iniciar sesión",
+    "description": "Tus datos están cifrados. Inicia sesión para desbloquearlos.",
+    "reason": {
+      "idle": "Spendfold se bloqueó tras un tiempo sin actividad.",
+      "power": "Spendfold se bloqueó porque el equipo entró en suspensión o se bloqueó la pantalla."
+    },
+    "wait_one": "Puedes volver a intentarlo en {{count, number}} segundo.",
+    "wait_other": "Puedes volver a intentarlo en {{count, number}} segundos.",
+    "submit": "Iniciar sesión",
+    "forgot": "¿Olvidaste tu contraseña?"
+  },
+  "account": {
+    "username": "Nombre de usuario",
+    "usernameRules": "De 3 a 32 letras, dígitos, puntos, guiones o guiones bajos.",
+    "displayName": "Nombre visible",
+    "password": "Contraseña",
+    "newPassword": "Nueva contraseña",
+    "confirmPassword": "Repite la contraseña",
+    "currentPassword": "Contraseña actual",
+    "yourPassword": "Tu contraseña",
+    "passwordRules": "Al menos 12 caracteres. Una frase larga es más fácil de recordar y más difícil de adivinar.",
+    "savePassword": "Guardar contraseña"
+  },
+  "recover": {
+    "title": "Restablecer la contraseña de un administrador",
+    "description": "Usa la clave de recuperación que guardaste al configurar Spendfold. Las demás cuentas deben pedir a un administrador que restablezca su contraseña.",
+    "key": "Clave de recuperación",
+    "keyHint": "Los guiones y las mayúsculas son opcionales.",
+    "username": "Nombre de usuario del administrador",
+    "submit": "Restablecer contraseña e iniciar sesión",
+    "back": "Volver a iniciar sesión"
+  },
+  "changePassword": {
+    "title": "Cambia tu contraseña",
+    "description": "Tu clave de datos se vuelve a proteger con la nueva contraseña.",
+    "forcedDescription": "{{name}}, iniciaste sesión con una contraseña temporal. Elige tu propia contraseña para continuar.",
+    "temporary": "Contraseña temporal",
+    "done": "Tu contraseña se cambió."
+  },
+  "recoveryKey": {
+    "label": "Clave de recuperación",
+    "copy": "Copiar",
+    "copied": "Clave de recuperación copiada.",
+    "notCopied": "No se pudo copiar la clave de recuperación.",
+    "stored": "Guardé mi clave de recuperación en un lugar seguro."
+  },
+  "setup": {
+    "progress": "Paso {{current, number}} de {{total, number}}",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "language": {
+      "title": "Elige tu idioma",
+      "description": "Puedes cambiarlo más tarde desde el menú Ver."
+    },
+    "theme": {
+      "title": "Elige un tema",
+      "description": "Sistema sigue la opción clara u oscura de tu equipo."
+    },
+    "currency": {
+      "title": "Elige tu moneda",
+      "description": "Todos los importes usan esta moneda. Más tarde solo podrás cambiarla mientras no haya gastos.",
+      "label": "Moneda"
+    },
+    "account": {
+      "title": "Crea el administrador",
+      "description": "Esta cuenta gestiona los usuarios, la clave de recuperación y los datos."
+    },
+    "recovery": {
+      "title": "Guarda tu clave de recuperación",
+      "description": "Restablece la contraseña de un administrador si se olvidan todas las contraseñas. Solo se muestra ahora.",
+      "warning": "Si se pierden todas las contraseñas y esta clave de recuperación, nadie podrá recuperar tus datos. Anota la clave o guárdala en un gestor de contraseñas.",
+      "confirmIntro": "Para comprobar que la tienes, escribe estos dos grupos de la clave.",
+      "group": "Grupo {{number, number}}",
+      "finish": "Terminar la configuración"
+    },
+    "done": {
+      "title": "Spendfold está listo",
+      "description": "Se crearon tu carpeta de datos cifrada y tu cuenta de administrador.",
+      "ready": "Todo está configurado.",
+      "open": "Empezar a usar Spendfold"
+    }
+  },
+  "dialog": {
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "save": "Guardar"
+  },
+  "userMenu": {
+    "label": "Menú de la cuenta de {{name}}",
+    "changePassword": "Cambiar contraseña"
+  },
+  "users": {
+    "caption": "Cuentas de usuario",
+    "role": "Rol",
+    "status": "Estado",
+    "lastSignIn": "Último inicio de sesión",
+    "actionsColumn": "Acciones",
+    "actions": "Acciones para {{username}}",
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "mustChange": "Debe cambiar la contraseña",
+    "never": "Nunca",
+    "loading": "Cargando usuarios…",
+    "retry": "Reintentar",
+    "saved": "Cambios guardados.",
+    "temporaryPassword": "Contraseña temporal",
+    "temporaryPasswordHint": "Entrégala a la persona en privado. Deberá cambiarla al iniciar sesión.",
+    "create": {
+      "action": "Nuevo usuario",
+      "title": "Nuevo usuario",
+      "description": "La nueva cuenta inicia sesión con una contraseña temporal y luego elige la suya.",
+      "submit": "Crear usuario",
+      "done": "{{name}} ya puede iniciar sesión."
+    },
+    "edit": {
+      "action": "Editar",
+      "title": "Editar a {{username}}",
+      "description": "Cambia el nombre visible o el rol."
+    },
+    "reset": {
+      "action": "Restablecer contraseña",
+      "title": "Restablecer la contraseña de {{username}}",
+      "description": "La cuenta deberá elegir una nueva contraseña en su próximo inicio de sesión.",
+      "submit": "Restablecer contraseña",
+      "done": "Se restableció la contraseña."
+    },
+    "activate": {
+      "action": "Activar",
+      "title": "Activar a {{username}}",
+      "description": "Define una contraseña temporal; la cuenta deberá cambiarla en su próximo inicio de sesión.",
+      "submit": "Activar",
+      "done": "Se activó la cuenta."
+    },
+    "deactivate": {
+      "action": "Desactivar",
+      "title": "¿Desactivar a {{username}}?",
+      "description": "La cuenta ya no podrá iniciar sesión. Sus gastos e historial se conservan. Puedes volver a activarla más tarde.",
+      "submit": "Desactivar",
+      "done": "Se desactivó la cuenta."
+    },
+    "recovery": {
+      "title": "Clave de recuperación",
+      "intro": "Crea una nueva clave de recuperación si la anterior se perdió o alguien más la vio. La clave anterior deja de funcionar.",
+      "action": "Crear una nueva clave de recuperación",
+      "description": "Confirma con tu contraseña. La clave de recuperación actual dejará de funcionar.",
+      "created": "Esta es la nueva clave de recuperación. Solo se muestra ahora.",
+      "submit": "Crear clave",
+      "done": "Listo"
+    }
   }
 }

@@ -27,6 +27,7 @@
     "hideOthers": "Masquer les autres",
     "showAll": "Tout afficher",
     "quit": "Quitter Spendfold",
+    "lock": "Verrouiller",
     "closeWindow": "Fermer la fenêtre",
     "undo": "Annuler",
     "redo": "Rétablir",
@@ -88,5 +89,174 @@
   "crash": {
     "title": "Une erreur s’est produite",
     "reload": "Recharger"
+  },
+  "validation": {
+    "required": "Remplissez ce champ.",
+    "passwordTooShort": "Utilisez au moins 12 caractères.",
+    "passwordTooLong": "Utilisez au plus 256 caractères.",
+    "passwordIsUsername": "Le mot de passe ne peut pas être le nom d'utilisateur.",
+    "passwordUnchanged": "Choisissez un mot de passe différent de l'actuel.",
+    "passwordsDiffer": "Les mots de passe ne correspondent pas.",
+    "usernameFormat": "Utilisez de 3 à 32 lettres, chiffres, points, tirets ou traits de soulignement, en commençant par une lettre ou un chiffre.",
+    "displayNameTooLong": "Utilisez au plus 80 caractères.",
+    "invalid_recovery_key": "Cela ne ressemble pas à une clé de récupération. Vérifiez-la et réessayez.",
+    "recoveryKeyGroupMismatch": "Cela ne correspond pas à ce groupe de la clé de récupération.",
+    "mustConfirm": "Confirmez que vous avez conservé la clé de récupération.",
+    "invalid": "Cette valeur n'est pas valide."
+  },
+  "incomplete": {
+    "title": "Le dossier de données nécessite votre attention",
+    "code": "Code d'erreur : {{code}}"
+  },
+  "lock": {
+    "title": "Se connecter",
+    "description": "Vos données sont chiffrées. Connectez-vous pour les déverrouiller.",
+    "reason": {
+      "idle": "Spendfold s'est verrouillé après une période d'inactivité.",
+      "power": "Spendfold s'est verrouillé car l'ordinateur s'est mis en veille ou son écran s'est verrouillé."
+    },
+    "wait_one": "Vous pourrez réessayer dans {{count, number}} seconde.",
+    "wait_other": "Vous pourrez réessayer dans {{count, number}} secondes.",
+    "submit": "Se connecter",
+    "forgot": "Mot de passe oublié ?"
+  },
+  "account": {
+    "username": "Nom d'utilisateur",
+    "usernameRules": "De 3 à 32 lettres, chiffres, points, tirets ou traits de soulignement.",
+    "displayName": "Nom affiché",
+    "password": "Mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Répétez le mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "yourPassword": "Votre mot de passe",
+    "passwordRules": "Au moins 12 caractères. Une longue phrase est plus facile à retenir et plus difficile à deviner.",
+    "savePassword": "Enregistrer le mot de passe"
+  },
+  "recover": {
+    "title": "Réinitialiser le mot de passe d'un administrateur",
+    "description": "Utilisez la clé de récupération conservée lors de la configuration de Spendfold. Les autres comptes demandent à un administrateur de réinitialiser leur mot de passe.",
+    "key": "Clé de récupération",
+    "keyHint": "Les tirets et les majuscules sont facultatifs.",
+    "username": "Nom d'utilisateur de l'administrateur",
+    "submit": "Réinitialiser et se connecter",
+    "back": "Retour à la connexion"
+  },
+  "changePassword": {
+    "title": "Changez votre mot de passe",
+    "description": "Votre clé de données est à nouveau protégée par le nouveau mot de passe.",
+    "forcedDescription": "{{name}}, vous vous êtes connecté avec un mot de passe temporaire. Choisissez votre propre mot de passe pour continuer.",
+    "temporary": "Mot de passe temporaire",
+    "done": "Votre mot de passe a été modifié."
+  },
+  "recoveryKey": {
+    "label": "Clé de récupération",
+    "copy": "Copier",
+    "copied": "Clé de récupération copiée.",
+    "notCopied": "La clé de récupération n'a pas pu être copiée.",
+    "stored": "J'ai conservé ma clé de récupération en lieu sûr."
+  },
+  "setup": {
+    "progress": "Étape {{current, number}} sur {{total, number}}",
+    "next": "Suivant",
+    "back": "Retour",
+    "language": {
+      "title": "Choisissez votre langue",
+      "description": "Vous pourrez la changer plus tard depuis le menu Affichage."
+    },
+    "theme": {
+      "title": "Choisissez un thème",
+      "description": "Système suit le réglage clair ou sombre de votre ordinateur."
+    },
+    "currency": {
+      "title": "Choisissez votre devise",
+      "description": "Tous les montants utilisent cette devise. Vous ne pourrez la changer plus tard que tant qu'il n'y a aucune dépense.",
+      "label": "Devise"
+    },
+    "account": {
+      "title": "Créez l'administrateur",
+      "description": "Ce compte gère les utilisateurs, la clé de récupération et les données."
+    },
+    "recovery": {
+      "title": "Conservez votre clé de récupération",
+      "description": "Elle réinitialise le mot de passe d'un administrateur si tous les mots de passe sont oubliés. Elle n'est affichée qu'une fois.",
+      "warning": "Si tous les mots de passe et cette clé de récupération sont perdus, personne ne pourra récupérer vos données. Notez la clé ou gardez-la dans un gestionnaire de mots de passe.",
+      "confirmIntro": "Pour vérifier que vous l'avez, saisissez ces deux groupes de la clé.",
+      "group": "Groupe {{number, number}}",
+      "finish": "Terminer la configuration"
+    },
+    "done": {
+      "title": "Spendfold est prêt",
+      "description": "Votre dossier de données chiffré et votre compte administrateur ont été créés.",
+      "ready": "Tout est configuré.",
+      "open": "Commencer à utiliser Spendfold"
+    }
+  },
+  "dialog": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
+  },
+  "userMenu": {
+    "label": "Menu du compte de {{name}}",
+    "changePassword": "Changer le mot de passe"
+  },
+  "users": {
+    "caption": "Comptes utilisateur",
+    "role": "Rôle",
+    "status": "État",
+    "lastSignIn": "Dernière connexion",
+    "actionsColumn": "Actions",
+    "actions": "Actions pour {{username}}",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "mustChange": "Doit changer son mot de passe",
+    "never": "Jamais",
+    "loading": "Chargement des utilisateurs…",
+    "retry": "Réessayer",
+    "saved": "Modifications enregistrées.",
+    "temporaryPassword": "Mot de passe temporaire",
+    "temporaryPasswordHint": "Transmettez-le en privé. La personne devra le changer à sa connexion.",
+    "create": {
+      "action": "Nouvel utilisateur",
+      "title": "Nouvel utilisateur",
+      "description": "Le nouveau compte se connecte avec un mot de passe temporaire puis choisit le sien.",
+      "submit": "Créer l'utilisateur",
+      "done": "{{name}} peut maintenant se connecter."
+    },
+    "edit": {
+      "action": "Modifier",
+      "title": "Modifier {{username}}",
+      "description": "Changez le nom affiché ou le rôle."
+    },
+    "reset": {
+      "action": "Réinitialiser le mot de passe",
+      "title": "Réinitialiser le mot de passe de {{username}}",
+      "description": "Le compte devra choisir un nouveau mot de passe à sa prochaine connexion.",
+      "submit": "Réinitialiser",
+      "done": "Le mot de passe a été réinitialisé."
+    },
+    "activate": {
+      "action": "Activer",
+      "title": "Activer {{username}}",
+      "description": "Définissez un mot de passe temporaire ; le compte devra le changer à sa prochaine connexion.",
+      "submit": "Activer",
+      "done": "Le compte a été activé."
+    },
+    "deactivate": {
+      "action": "Désactiver",
+      "title": "Désactiver {{username}} ?",
+      "description": "Le compte ne pourra plus se connecter. Ses dépenses et son historique sont conservés. Vous pourrez le réactiver plus tard.",
+      "submit": "Désactiver",
+      "done": "Le compte a été désactivé."
+    },
+    "recovery": {
+      "title": "Clé de récupération",
+      "intro": "Créez une nouvelle clé de récupération si l'ancienne a été perdue ou vue par quelqu'un d'autre. L'ancienne clé cesse de fonctionner.",
+      "action": "Créer une nouvelle clé de récupération",
+      "description": "Confirmez avec votre mot de passe. La clé de récupération actuelle cessera de fonctionner.",
+      "created": "Voici la nouvelle clé de récupération. Elle n'est affichée qu'une fois.",
+      "submit": "Créer la clé",
+      "done": "Terminé"
+    }
   }
 }

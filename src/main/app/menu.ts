@@ -1,8 +1,9 @@
 import { SUPPORTED_LANGUAGES } from "../../shared/i18n/config.ts";
-import { NAV_ROUTES, navLabelKey } from "../../shared/navigation.ts";
+import { navLabelKey, visibleRoutes } from "../../shared/navigation.ts";
 import { THEMES } from "../../shared/schemas/preferences.ts";
 import { EXTERNAL_URL_PREFIX } from "./security.ts";
 
+import type { Role } from "../../shared/roles.ts";
 import type { MenuCommand } from "../../shared/schemas/menu.ts";
 import type {
   PreferencesUpdate,
@@ -20,17 +21,22 @@ export interface IMenuOptions {
   /** Adds Reload and the developer tools (never in a packaged build). */
   readonly isDevelopment: boolean;
   readonly preferences: UiPreferences;
+  /** The signed-in account's role; `undefined` while locked. */
+  readonly role: Role | undefined;
   readonly t: MenuTranslate;
   /** Sends `menu:command` to the window. */
   readonly sendCommand: (command: MenuCommand) => void;
   /** Saves and applies a preference, like `preferences:update`. */
   readonly updatePreferences: (patch: PreferencesUpdate) => void;
   readonly openLogsFolder: () => void;
+  /** Locks the session, like `auth:lock`. */
+  readonly lock: () => void;
   readonly openExternal: (url: string) => void;
 }
 
 /** Menu item ids that end-to-end tests click (`getMenuItemById`). */
 export const MENU_IDS = {
+  lock: "lock",
   commandPalette: "command-palette",
   toggleSidebar: "toggle-sidebar",
   theme: (theme: string) => `theme-${theme}`,
@@ -107,18 +113,23 @@ function viewMenu(options: IMenuOptions): MenuItemConstructorOptions {
   };
 }
 
+/**
+ * The screens the signed-in account may open (MASTERPLAN 4.5). While locked
+ * the items stay visible but disabled, so the menu bar keeps its shape.
+ */
 function goMenu(options: IMenuOptions): MenuItemConstructorOptions {
   return {
     label: options.t("app:menu.go"),
-    submenu: NAV_ROUTES.filter((route) => route.group === "main").map(
-      (route) => ({
+    submenu: visibleRoutes(options.role ?? "ADMIN")
+      .filter((route) => route.group !== "help")
+      .map((route) => ({
         id: MENU_IDS.go(route.id),
         label: options.t(`common:${navLabelKey(route.id)}`),
+        enabled: options.role !== undefined,
         click: () => {
           options.sendCommand({ command: "navigate", route: route.id });
         },
-      })
-    ),
+      })),
   };
 }
 
@@ -190,9 +201,19 @@ export function buildMenuTemplate(
 
   const fileMenu: MenuItemConstructorOptions = {
     label: translate("app:menu.file"),
-    submenu: isMac
-      ? [{ role: "close", label: translate("app:menu.closeWindow") }]
-      : [{ role: "quit", label: translate("app:menu.quit") }],
+    submenu: [
+      {
+        id: MENU_IDS.lock,
+        label: translate("app:menu.lock"),
+        accelerator: "CmdOrCtrl+L",
+        enabled: options.role !== undefined,
+        click: options.lock,
+      },
+      separator(),
+      isMac
+        ? { role: "close", label: translate("app:menu.closeWindow") }
+        : { role: "quit", label: translate("app:menu.quit") },
+    ],
   };
 
   const editMenu: MenuItemConstructorOptions = {

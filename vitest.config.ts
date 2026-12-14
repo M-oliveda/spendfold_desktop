@@ -50,6 +50,8 @@ export default defineConfig({
         "src/**/*.test.{ts,tsx}",
         "scripts/lib/**/*.test.ts",
         "src/renderer/src/test/**",
+        // Main-process test fixtures (temporary data folders); never in the app.
+        "src/main/test/**",
         // Type-only modules: nothing runs.
         "src/**/*.d.ts",
         // Electron bootstrap glue that needs a real Electron runtime (app

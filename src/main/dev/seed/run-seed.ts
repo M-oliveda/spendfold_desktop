@@ -6,8 +6,10 @@ import { join } from "node:path";
 import { createFileTransport, createLogger } from "../../lib/logger.ts";
 import { resolveDataPaths } from "../../lib/paths.ts";
 import { createPreferencesStore } from "../../lib/preferences.ts";
+import { seedUsers } from "./dataset/users.ts";
 import { clearSeedTarget, prepareSeedTarget, SEED_MANIFEST } from "./guards.ts";
 
+import type { IKdfParams } from "../../crypto/kdf.ts";
 import type { IClock } from "../../lib/clock.ts";
 import type { ILogger } from "../../lib/logger.ts";
 import type { ISeedOptions } from "./options.ts";
@@ -22,6 +24,8 @@ export interface ISeedContext {
   readonly dir: string;
   readonly clock: IClock;
   readonly logger: ILogger;
+  /** Argon2id cost; tests lower it, the seed itself uses the app's. */
+  readonly kdf: IKdfParams | undefined;
   /** Adds to the row counts written to the manifest and the summary. */
   readonly count: (table: string, rows: number) => void;
 }
@@ -30,10 +34,10 @@ export interface ISeedContext {
 export type SeedStep = (context: ISeedContext) => Promise<void>;
 
 /**
- * The ordered dataset steps. Empty until the setup and feature services
- * exist (Phases 5 to 7, MASTERPLAN 8.1); each phase adds its step here.
+ * The ordered dataset steps (MASTERPLAN 8.1); each phase adds its step
+ * here. Users first: the setup service creates the folder itself.
  */
-export const DATASET_STEPS: readonly SeedStep[] = [];
+export const DATASET_STEPS: readonly SeedStep[] = [seedUsers];
 
 /** What `runSeed` reports; it never holds the password or any key. */
 export interface ISeedSummary {
@@ -48,6 +52,8 @@ export interface ISeedSummary {
 export interface ISeedDeps {
   readonly clock: IClock;
   readonly steps?: readonly SeedStep[];
+  /** Argon2id cost of the seeded keyring entries; tests lower it. */
+  readonly kdf?: IKdfParams;
   /** `fs.rename`; replaced in tests to simulate Windows lock errors. */
   readonly rename?: (from: string, to: string) => Promise<void>;
   /** Waits between rename attempts; replaced in tests. */
@@ -129,6 +135,7 @@ export async function runSeed(
       dir: building,
       clock: deps.clock,
       logger,
+      kdf: deps.kdf,
       count: (table, rows) => {
         counts[table] = (counts[table] ?? 0) + rows;
       },

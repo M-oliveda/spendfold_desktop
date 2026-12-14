@@ -1,32 +1,59 @@
 import { createHashRouter } from "react-router";
 
 import { AppShell } from "@/components/layout/app-shell.tsx";
+import { ChangePasswordPage } from "@/features/auth/change-password-page.tsx";
+import { LockPage } from "@/features/auth/lock-page.tsx";
+import { RecoverPage } from "@/features/auth/recover-page.tsx";
 import { DashboardPage } from "@/features/dashboard/dashboard-page.tsx";
 import { AboutPage } from "@/features/help/about-page.tsx";
+import { SetupPage } from "@/features/setup/setup-page.tsx";
+import { UsersPage } from "@/features/users/users-page.tsx";
 
 import { NotFoundPage } from "./not-found-page.tsx";
+import { RequireRole } from "./require-role.tsx";
 import { RouteError } from "./route-error.tsx";
+import { SessionGate } from "./session-gate.tsx";
 
 import type { IRouteHandle } from "@/components/layout/app-breadcrumbs.tsx";
 import type { DataRouter } from "react-router";
 
 const DASHBOARD: IRouteHandle = { crumb: "dashboard" };
+const USERS: IRouteHandle = { crumb: "users" };
 const ABOUT: IRouteHandle = { crumb: "about" };
 
 /**
  * Creates the app router. Hash history works under the Vite dev server and
  * under `app://spendfold/` alike, without a fallback in the protocol handler.
- * Paths match `src/shared/navigation.ts`; each phase adds its screens.
+ * Every route passes the session gate first (setup, lock, forced password
+ * change); shell paths match `src/shared/navigation.ts`.
  */
 export function createAppRouter(): DataRouter {
   return createHashRouter([
     {
-      element: <AppShell />,
+      element: <SessionGate />,
       errorElement: <RouteError />,
       children: [
-        { index: true, element: <DashboardPage />, handle: DASHBOARD },
-        { path: "help/about", element: <AboutPage />, handle: ABOUT },
-        { path: "*", element: <NotFoundPage /> },
+        { path: "setup", element: <SetupPage /> },
+        { path: "lock", element: <LockPage /> },
+        { path: "lock/recover", element: <RecoverPage /> },
+        { path: "change-password", element: <ChangePasswordPage /> },
+        {
+          element: <AppShell />,
+          children: [
+            { index: true, element: <DashboardPage />, handle: DASHBOARD },
+            {
+              path: "users",
+              element: (
+                <RequireRole minRole="ADMIN">
+                  <UsersPage />
+                </RequireRole>
+              ),
+              handle: USERS,
+            },
+            { path: "help/about", element: <AboutPage />, handle: ABOUT },
+            { path: "*", element: <NotFoundPage /> },
+          ],
+        },
       ],
     },
   ]);

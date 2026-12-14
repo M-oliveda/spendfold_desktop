@@ -18,6 +18,8 @@ The renderer is sandboxed and reaches the main process only through IPC. Hand-wr
 ## Consequences
 
 - Adding a channel means adding its schemas and name; TypeScript then requires a handler (`ChannelHandlers`) and the renderer gets a typed method.
-- Roles come only from the session reader in main. Until accounts exist (Phase 5) the session is always locked, so only `PUBLIC` channels answer.
+- Roles come only from the session reader in main (the session store since Phase 5). While locked, only `PUBLIC` channels answer.
+- **Password-change gate (Phase 5):** a channel spec may set `allowWhilePasswordChange: true`. While the signed-in account must change a temporary password, every other non-`PUBLIC` channel answers `PASSWORD_CHANGE_REQUIRED` (`SPF-3005`) after the role check; only `auth:changePassword`, `auth:lock` and `session:touch` are allowed.
+- `PUBLIC` channels added in Phase 5 (`session:getState`, `setup:*`, `auth:signIn`, `auth:recover`, `clipboard:writeRecoveryKey`) check the data folder's state in their services, because they must work before anyone signs in.
 - The first channels are `app:getInfo` and `log:write` (rate-limited, flat context, redacted by the logger).
 - Tested in `src/main/ipc/*.test.ts`, `src/preload/*.test.ts`, `src/shared/ipc/ipc.test.ts` and `e2e/ipc.spec.ts`.
