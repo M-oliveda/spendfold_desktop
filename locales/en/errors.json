@@ -9,6 +9,11 @@
   "SPF-2001": "Some fields are not valid. Check them and try again.",
   "SPF-2002": "This username is already in use. Choose another one.",
   "SPF-2003": "The new password must be different from the current one.",
+  "SPF-2004": "A family with this name already exists. Names are compared without regard to case.",
+  "SPF-2005": "A class with this name already exists. Names are compared without regard to case.",
+  "SPF-2006": "This family still has classes. Move or delete them first.",
+  "SPF-2007": "This class still has expenses. Move or delete them first.",
+  "SPF-2008": "This item no longer exists. It may have been deleted. Refresh the list.",
   "SPF-3001": "Your session is locked. Sign in again to continue.",
   "SPF-3002": "You don't have permission to do this.",
   "SPF-3003": "This request was blocked because it did not come from the Spendfold window.",
@@ -19,6 +24,7 @@
   "SPF-3008": "Spendfold is already set up. Sign in instead.",
   "SPF-3009": "You can't do this to your own account.",
   "SPF-3010": "Too many attempts. Wait a few seconds and try again.",
+  "SPF-4001": "The file could not be saved. Check that the folder exists and that you can write to it.",
   "SPF-9001": "Something unexpected went wrong. Try again, and if it keeps happening, check the logs.",
   "unknown": "Something went wrong (code {{code}})."
 }

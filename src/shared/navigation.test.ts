@@ -32,8 +32,19 @@ describe("navigation", () => {
   it("shows each role the screens it may open", () => {
     const ids = (role: Parameters<typeof visibleRoutes>[0]): string[] =>
       visibleRoutes(role).map((route) => route.id);
-    expect(ids("ADMIN")).toStrictEqual(["dashboard", "users", "about"]);
-    expect(ids("EDITOR")).toStrictEqual(["dashboard", "about"]);
-    expect(ids(undefined)).toStrictEqual(["dashboard", "about"]);
+    expect(ids("ADMIN")).toStrictEqual([
+      "dashboard",
+      "families",
+      "classes",
+      "users",
+      "about",
+    ]);
+    expect(ids("EDITOR")).toStrictEqual([
+      "dashboard",
+      "families",
+      "classes",
+      "about",
+    ]);
+    expect(ids(undefined)).toStrictEqual(ids("VIEWER"));
   });
 });

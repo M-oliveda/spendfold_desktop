@@ -99,10 +99,13 @@
     "passwordsDiffer": "The passwords don't match.",
     "usernameFormat": "Use 3 to 32 letters, digits, dots, hyphens or underscores, starting with a letter or digit.",
     "displayNameTooLong": "Use at most 80 characters.",
+    "nameTooLong": "Use at most 80 characters.",
+    "descriptionTooLong": "Use at most 500 characters.",
     "invalid_recovery_key": "This doesn't look like a recovery key. Check it and try again.",
     "recoveryKeyGroupMismatch": "This doesn't match that group of the recovery key.",
     "mustConfirm": "Confirm that you have stored the recovery key.",
-    "invalid": "This value isn't valid."
+    "invalid": "This value isn't valid.",
+    "chooseFamily": "Choose a family."
   },
   "incomplete": {
     "title": "The data folder needs attention",
@@ -257,6 +260,117 @@
       "created": "This is the new recovery key. It is shown only now.",
       "submit": "Create key",
       "done": "Done"
+    }
+  },
+  "table": {
+    "pagination": "Pages",
+    "showing": "Showing {{first}}–{{last}} of {{total}}",
+    "rowsPerPage": "Rows per page",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "retry": "Try again",
+    "noMatches": {
+      "title": "Nothing matches",
+      "description": "Try other words or clear the filters."
+    }
+  },
+  "csv": {
+    "export": "Export CSV",
+    "saved": "The CSV file was saved.",
+    "saveTitle": "Save as CSV",
+    "fileType": "CSV file",
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "family": "Family",
+      "classes": "Classes",
+      "expenses": "Expenses"
+    }
+  },
+  "catalog": {
+    "name": "Name",
+    "description": "Description",
+    "descriptionHint": "Optional, up to 500 characters.",
+    "family": "Family",
+    "classes": "Classes",
+    "expenses": "Expenses",
+    "actions": "Actions for {{name}}",
+    "actionsColumn": "Actions",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "families": {
+    "caption": "Families",
+    "loading": "Loading families…",
+    "search": "Search families",
+    "viewClasses": "View classes",
+    "empty": {
+      "title": "No families yet",
+      "description": "A family groups related classes, such as Home or Transport. Create the first one.",
+      "readOnly": "An editor or an administrator can create them."
+    },
+    "create": {
+      "action": "New family",
+      "title": "New family",
+      "description": "Names are unique, whatever their case.",
+      "submit": "Create family",
+      "done": "{{name}} was created."
+    },
+    "edit": {
+      "title": "Edit {{name}}",
+      "description": "Change the name or the description.",
+      "submit": "Save changes",
+      "done": "{{name}} was saved."
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "description": "The family is deleted. This cannot be undone.",
+      "blockedTitle": "{{name}} can't be deleted",
+      "blocked_one": "It still has {{count, number}} class. Move or delete it first.",
+      "blocked_other": "It still has {{count, number}} classes. Move or delete them first.",
+      "submit": "Delete family",
+      "done": "{{name}} was deleted."
+    }
+  },
+  "classes": {
+    "caption": "Classes",
+    "loading": "Loading classes…",
+    "search": "Search classes",
+    "filterLabel": "Family",
+    "allFamilies": "All families",
+    "chooseFamily": "Choose a family",
+    "moveHint": "Choosing another family moves the class and its expenses there.",
+    "noFamilies": {
+      "title": "Create a family first",
+      "description": "Every class belongs to a family."
+    },
+    "empty": {
+      "title": "No classes yet",
+      "description": "A class is a kind of expense in a family, such as Rent in Home. Create the first one.",
+      "readOnly": "An editor or an administrator can create them."
+    },
+    "create": {
+      "action": "New class",
+      "title": "New class",
+      "description": "Names are unique across all families, whatever their case.",
+      "submit": "Create class",
+      "done": "{{name}} was created."
+    },
+    "edit": {
+      "title": "Edit {{name}}",
+      "description": "Change the family, the name or the description.",
+      "submit": "Save changes",
+      "done": "{{name}} was saved."
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "description": "The class is deleted. This cannot be undone.",
+      "blockedTitle": "{{name}} can't be deleted",
+      "blocked_one": "It still has {{count, number}} expense. Move or delete it first.",
+      "blocked_other": "It still has {{count, number}} expenses. Move or delete them first.",
+      "submit": "Delete class",
+      "done": "{{name}} was deleted."
     }
   }
 }

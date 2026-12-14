@@ -22,6 +22,7 @@ import { PLATFORMS } from "../shared/schemas/app.ts";
 import { buildMenuTemplate } from "./app/menu.ts";
 import { logProcessFailures, quitOnSignals } from "./app/process-events.ts";
 import { handleAppProtocol, registerAppScheme } from "./app/protocol.ts";
+import { createCsvSavePathChooser } from "./app/save-dialog.ts";
 import { denyAllPermissions, hardenWebContents } from "./app/security.ts";
 import { claimSingleInstance, focusWindow } from "./app/single-instance.ts";
 import { windowBackground } from "./app/theme.ts";
@@ -38,8 +39,13 @@ import { createAppHandlers } from "./features/app/handlers.ts";
 import { createAppService } from "./features/app/service.ts";
 import { createAuthHandlers } from "./features/auth/handlers.ts";
 import { createAuthService } from "./features/auth/service.ts";
+import { createClassesHandlers } from "./features/classes/handlers.ts";
+import { createClassesService } from "./features/classes/service.ts";
 import { createClipboardHandlers } from "./features/clipboard/handlers.ts";
 import { createClipboardService } from "./features/clipboard/service.ts";
+import { createCsvExporter } from "./features/export/service.ts";
+import { createFamiliesHandlers } from "./features/families/handlers.ts";
+import { createFamiliesService } from "./features/families/service.ts";
 import { createLogHandlers } from "./features/log/handlers.ts";
 import { createLogService } from "./features/log/service.ts";
 import { createPreferencesHandlers } from "./features/preferences/handlers.ts";
@@ -279,6 +285,21 @@ async function start(): Promise<void> {
     }
   );
 
+  // CSV exports (MASTERPLAN 4.8) ask where to save with the native dialog.
+  const exporter = createCsvExporter({
+    choosePath: createCsvSavePathChooser({
+      show: (options) => {
+        const parent = mainWindow.current;
+        return parent === undefined || parent.isDestroyed()
+          ? dialog.showSaveDialog(options)
+          : dialog.showSaveDialog(parent, options);
+      },
+      defaultDir: documentsDir(),
+      t,
+    }),
+    t,
+  });
+
   // The router is registered before the window exists (the page calls it as
   // soon as it loads), so the guard reads the window through its ref.
   createIpcRouter({
@@ -330,6 +351,14 @@ async function start(): Promise<void> {
           throttle,
           clock: SYSTEM_CLOCK,
         })
+      ),
+      ...createFamiliesHandlers(
+        createFamiliesService({ session: sessionStore, clock: SYSTEM_CLOCK }),
+        exporter
+      ),
+      ...createClassesHandlers(
+        createClassesService({ session: sessionStore, clock: SYSTEM_CLOCK }),
+        exporter
       ),
     },
     isTrustedSender: createSenderGuard({

@@ -99,10 +99,13 @@
     "passwordsDiffer": "Las contraseñas no coinciden.",
     "usernameFormat": "Usa de 3 a 32 letras, dígitos, puntos, guiones o guiones bajos, empezando por una letra o un dígito.",
     "displayNameTooLong": "Usa como máximo 80 caracteres.",
+    "nameTooLong": "Usa como máximo 80 caracteres.",
+    "descriptionTooLong": "Usa como máximo 500 caracteres.",
     "invalid_recovery_key": "Esto no parece una clave de recuperación. Revísala e inténtalo de nuevo.",
     "recoveryKeyGroupMismatch": "No coincide con ese grupo de la clave de recuperación.",
     "mustConfirm": "Confirma que guardaste la clave de recuperación.",
-    "invalid": "Este valor no es válido."
+    "invalid": "Este valor no es válido.",
+    "chooseFamily": "Elige una familia."
   },
   "incomplete": {
     "title": "La carpeta de datos necesita atención",
@@ -257,6 +260,117 @@
       "created": "Esta es la nueva clave de recuperación. Solo se muestra ahora.",
       "submit": "Crear clave",
       "done": "Listo"
+    }
+  },
+  "table": {
+    "pagination": "Páginas",
+    "showing": "Mostrando {{first}}–{{last}} de {{total}}",
+    "rowsPerPage": "Filas por página",
+    "pageOf": "Página {{page}} de {{pages}}",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "retry": "Intentar de nuevo",
+    "noMatches": {
+      "title": "No hay coincidencias",
+      "description": "Prueba con otras palabras o quita los filtros."
+    }
+  },
+  "csv": {
+    "export": "Exportar CSV",
+    "saved": "Se guardó el archivo CSV.",
+    "saveTitle": "Guardar como CSV",
+    "fileType": "Archivo CSV",
+    "columns": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "family": "Familia",
+      "classes": "Clases",
+      "expenses": "Gastos"
+    }
+  },
+  "catalog": {
+    "name": "Nombre",
+    "description": "Descripción",
+    "descriptionHint": "Opcional, hasta 500 caracteres.",
+    "family": "Familia",
+    "classes": "Clases",
+    "expenses": "Gastos",
+    "actions": "Acciones de {{name}}",
+    "actionsColumn": "Acciones",
+    "edit": "Editar",
+    "delete": "Eliminar"
+  },
+  "families": {
+    "caption": "Familias",
+    "loading": "Cargando familias…",
+    "search": "Buscar familias",
+    "viewClasses": "Ver clases",
+    "empty": {
+      "title": "Todavía no hay familias",
+      "description": "Una familia agrupa clases relacionadas, como Hogar o Transporte. Crea la primera.",
+      "readOnly": "Un editor o un administrador puede crearlas."
+    },
+    "create": {
+      "action": "Nueva familia",
+      "title": "Nueva familia",
+      "description": "Los nombres son únicos, sin importar mayúsculas y minúsculas.",
+      "submit": "Crear familia",
+      "done": "Se creó {{name}}."
+    },
+    "edit": {
+      "title": "Editar {{name}}",
+      "description": "Cambia el nombre o la descripción.",
+      "submit": "Guardar cambios",
+      "done": "Se guardó {{name}}."
+    },
+    "delete": {
+      "title": "¿Eliminar {{name}}?",
+      "description": "Se eliminará la familia. Esta acción no se puede deshacer.",
+      "blockedTitle": "No se puede eliminar {{name}}",
+      "blocked_one": "Todavía tiene {{count, number}} clase. Muévela o elimínala primero.",
+      "blocked_other": "Todavía tiene {{count, number}} clases. Muévelas o elimínalas primero.",
+      "submit": "Eliminar familia",
+      "done": "Se eliminó {{name}}."
+    }
+  },
+  "classes": {
+    "caption": "Clases",
+    "loading": "Cargando clases…",
+    "search": "Buscar clases",
+    "filterLabel": "Familia",
+    "allFamilies": "Todas las familias",
+    "chooseFamily": "Elige una familia",
+    "moveHint": "Si eliges otra familia, la clase y sus gastos pasan a ella.",
+    "noFamilies": {
+      "title": "Primero crea una familia",
+      "description": "Cada clase pertenece a una familia."
+    },
+    "empty": {
+      "title": "Todavía no hay clases",
+      "description": "Una clase es un tipo de gasto dentro de una familia, como Alquiler en Hogar. Crea la primera.",
+      "readOnly": "Un editor o un administrador puede crearlas."
+    },
+    "create": {
+      "action": "Nueva clase",
+      "title": "Nueva clase",
+      "description": "Los nombres son únicos en todas las familias, sin importar mayúsculas y minúsculas.",
+      "submit": "Crear clase",
+      "done": "Se creó {{name}}."
+    },
+    "edit": {
+      "title": "Editar {{name}}",
+      "description": "Cambia la familia, el nombre o la descripción.",
+      "submit": "Guardar cambios",
+      "done": "Se guardó {{name}}."
+    },
+    "delete": {
+      "title": "¿Eliminar {{name}}?",
+      "description": "Se eliminará la clase. Esta acción no se puede deshacer.",
+      "blockedTitle": "No se puede eliminar {{name}}",
+      "blocked_one": "Todavía tiene {{count, number}} gasto. Muévelo o elimínalo primero.",
+      "blocked_other": "Todavía tiene {{count, number}} gastos. Muévelos o elimínalos primero.",
+      "submit": "Eliminar clase",
+      "done": "Se eliminó {{name}}."
     }
   }
 }

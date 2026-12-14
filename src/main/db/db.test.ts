@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -235,7 +235,56 @@ describe("openDatabase", () => {
     const applied = again.sqlite
       .prepare("SELECT count(*) AS n FROM __drizzle_migrations")
       .get() as { n: number };
-    expect(applied.n).toBe(1);
+    expect(applied.n).toBe(2);
+  });
+
+  it("upgrades a 0000 database to 0001 and keeps its classes", async () => {
+    // Only the first migration, as a folder made before Phase 6 has it.
+    const initial = join(dir, "initial-migrations");
+    await mkdir(join(initial, "meta"), { recursive: true });
+    await cp(
+      join(MIGRATIONS, "0000_initial.sql"),
+      join(initial, "0000_initial.sql")
+    );
+    const journal = JSON.parse(
+      await readFile(join(MIGRATIONS, "meta/_journal.json"), "utf8")
+    ) as { entries: unknown[] };
+    await writeFile(
+      join(initial, "meta/_journal.json"),
+      JSON.stringify({ ...journal, entries: journal.entries.slice(0, 1) })
+    );
+    const file = join(dir, "spendfold.db");
+    const old = openDatabase({ file, key, migrationsFolder: initial });
+    seed(old);
+    old.close();
+
+    const upgraded = openAt(file);
+    expect(
+      upgraded.db.select({ name: classes.name }).from(classes).all()
+    ).toStrictEqual([{ name: "Alquiler" }]);
+    expect(upgraded.sqlite.pragma("foreign_key_check")).toStrictEqual([]);
+    expect(() =>
+      upgraded.db
+        .insert(classes)
+        .values({
+          familyId: 1,
+          name: "ALQUILER",
+          createdAt: NOW,
+          updatedAt: NOW,
+        })
+        .run()
+    ).toThrow(/UNIQUE/u);
+    expect(() =>
+      upgraded.db
+        .insert(classes)
+        .values({
+          familyId: 1,
+          name: "x".repeat(81),
+          createdAt: NOW,
+          updatedAt: NOW,
+        })
+        .run()
+    ).toThrow(/CHECK/u);
   });
 
   it("closes safely twice", () => {
@@ -325,6 +374,25 @@ describe("schema constraints (MASTERPLAN 4.3)", () => {
     expect(
       handle.db.select({ amount: expenses.amountMinor }).from(expenses).all()
     ).toStrictEqual([{ amount: 1 }, { amount: MAX_AMOUNT_MINOR }]);
+  });
+
+  it.each([
+    ["an empty name", { name: "" }],
+    ["a name over 80 characters", { name: "x".repeat(81) }],
+    ["a description over 500 characters", { description: "x".repeat(501) }],
+  ])("rejects a class with %s (migration 0001)", (_name, overrides) => {
+    expect(() =>
+      handle.db
+        .insert(classes)
+        .values({
+          familyId: 1,
+          name: "Luz",
+          createdAt: NOW,
+          updatedAt: NOW,
+          ...overrides,
+        })
+        .run()
+    ).toThrow(/CHECK/u);
   });
 
   it("rejects an unknown role and a family name over 80 characters", () => {

@@ -16,6 +16,8 @@ export const AUDIT_ENTITIES = {
   userPassword: "user_password",
   recoveryKey: "recovery_key",
   settings: "settings",
+  family: "family",
+  class: "class",
 } as const;
 
 /** An audit entity. */

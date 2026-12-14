@@ -8,8 +8,27 @@ import {
   sessionUserSchema,
   signInSchema,
 } from "../schemas/auth.ts";
+import {
+  classCreateSchema,
+  classExportSchema,
+  classListQuerySchema,
+  classPageSchema,
+  classRowSchema,
+  classUpdateSchema,
+} from "../schemas/class.ts";
+import {
+  deleteByIdSchema,
+  familyCreateSchema,
+  familyExportSchema,
+  familyListQuerySchema,
+  familyOptionsSchema,
+  familyPageSchema,
+  familyRowSchema,
+  familyUpdateSchema,
+} from "../schemas/family.ts";
 import { logWriteResultSchema, logWriteSchema } from "../schemas/log.ts";
 import { menuCommandSchema } from "../schemas/menu.ts";
+import { exportResultSchema } from "../schemas/paging.ts";
 import {
   preferencesUpdateSchema,
   uiPreferencesSchema,
@@ -160,6 +179,65 @@ export const ipcContract = {
     input: regenerateRecoveryKeySchema,
     output: recoveryKeyResultSchema,
     access: "ADMIN",
+  },
+  // Families and classes (MASTERPLAN 4.6): every role reads and exports,
+  // editors and admins change them (MASTERPLAN 4.5).
+  "families:list": {
+    input: familyListQuerySchema,
+    output: familyPageSchema,
+    access: "VIEWER",
+  },
+  /** Every family's id and name, for selects and filters. */
+  "families:options": {
+    input: z.undefined(),
+    output: familyOptionsSchema,
+    access: "VIEWER",
+  },
+  "families:create": {
+    input: familyCreateSchema,
+    output: familyRowSchema,
+    access: "EDITOR",
+  },
+  "families:update": {
+    input: familyUpdateSchema,
+    output: familyRowSchema,
+    access: "EDITOR",
+  },
+  "families:delete": {
+    input: deleteByIdSchema,
+    output: z.null(),
+    access: "EDITOR",
+  },
+  /** Asks where to save, then writes the CSV (MASTERPLAN 4.8). */
+  "families:exportCsv": {
+    input: familyExportSchema,
+    output: exportResultSchema,
+    access: "VIEWER",
+  },
+  "classes:list": {
+    input: classListQuerySchema,
+    output: classPageSchema,
+    access: "VIEWER",
+  },
+  "classes:create": {
+    input: classCreateSchema,
+    output: classRowSchema,
+    access: "EDITOR",
+  },
+  "classes:update": {
+    input: classUpdateSchema,
+    output: classRowSchema,
+    access: "EDITOR",
+  },
+  "classes:delete": {
+    input: deleteByIdSchema,
+    output: z.null(),
+    access: "EDITOR",
+  },
+  "classes:exportCsv": {
+    input: classExportSchema,
+    output: exportResultSchema,
+    access: "VIEWER",
   },
   // The page cannot write to the clipboard: every permission is denied
   // (MASTERPLAN 4.1). Main copies only text shaped like a recovery key, for

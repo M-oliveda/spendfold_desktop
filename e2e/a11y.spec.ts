@@ -8,6 +8,8 @@ import type { Page } from "@playwright/test";
 // MASTERPLAN 4.13 and 7: axe on every screen in both themes (WCAG 2.2 AA).
 const SCREENS = [
   { name: "dashboard", path: "/" },
+  { name: "families", path: "/families" },
+  { name: "classes", path: "/classes" },
   { name: "users", path: "/users" },
   { name: "about", path: "/help/about" },
   { name: "not found", path: "/missing" },
@@ -48,8 +50,32 @@ test.describe("accessibility", () => {
         expect(await axeViolations(appWindow), screen.name).toStrictEqual([]);
       }
 
+      // A screen with rows, and its form dialog.
+      await appWindow.evaluate(() => {
+        window.location.hash = "#/families";
+      });
+      await appWindow.getByRole("button", { name: "New family" }).click();
+      const familyDialog = appWindow.getByRole("dialog", {
+        name: "New family",
+      });
+      expect(await axeViolations(appWindow), "family dialog").toStrictEqual([]);
+      await familyDialog
+        .getByLabel("Name", { exact: true })
+        .fill(`Hogar ${theme}`);
+      await familyDialog.getByRole("button", { name: "Create family" }).click();
+      await expect(familyDialog).toBeHidden();
+      await appWindow
+        .getByRole("cell", { name: `Hogar ${theme}`, exact: true })
+        .waitFor();
+      expect(
+        await axeViolations(appWindow),
+        "families with rows"
+      ).toStrictEqual([]);
+
       await clickMenuItem(electronApp, "command-palette");
-      await appWindow.getByRole("dialog").waitFor();
+      await appWindow
+        .getByRole("dialog", { name: "Command palette" })
+        .waitFor();
       expect(await axeViolations(appWindow), "command palette").toStrictEqual(
         []
       );

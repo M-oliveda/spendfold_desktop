@@ -25,6 +25,17 @@ export const IPC_CHANNELS = [
   "users:setActive",
   "users:resetPassword",
   "users:regenerateRecoveryKey",
+  "families:list",
+  "families:options",
+  "families:create",
+  "families:update",
+  "families:delete",
+  "families:exportCsv",
+  "classes:list",
+  "classes:create",
+  "classes:update",
+  "classes:delete",
+  "classes:exportCsv",
   "clipboard:writeRecoveryKey",
 ] as const;
 

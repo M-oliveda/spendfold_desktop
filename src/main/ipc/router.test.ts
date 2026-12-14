@@ -92,6 +92,17 @@ const OTHER_HANDLERS = {
   "users:resetPassword": unused,
   "users:regenerateRecoveryKey": unused,
   "clipboard:writeRecoveryKey": unused,
+  "families:list": unused,
+  "families:options": unused,
+  "families:create": unused,
+  "families:update": unused,
+  "families:delete": unused,
+  "families:exportCsv": unused,
+  "classes:list": unused,
+  "classes:create": unused,
+  "classes:update": unused,
+  "classes:delete": unused,
+  "classes:exportCsv": unused,
 };
 
 const TRUSTED_FRAME = { origin: "app://spendfold" };

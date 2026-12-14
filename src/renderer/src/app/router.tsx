@@ -4,7 +4,9 @@ import { AppShell } from "@/components/layout/app-shell.tsx";
 import { ChangePasswordPage } from "@/features/auth/change-password-page.tsx";
 import { LockPage } from "@/features/auth/lock-page.tsx";
 import { RecoverPage } from "@/features/auth/recover-page.tsx";
+import { ClassesPage } from "@/features/classes/classes-page.tsx";
 import { DashboardPage } from "@/features/dashboard/dashboard-page.tsx";
+import { FamiliesPage } from "@/features/families/families-page.tsx";
 import { AboutPage } from "@/features/help/about-page.tsx";
 import { SetupPage } from "@/features/setup/setup-page.tsx";
 import { UsersPage } from "@/features/users/users-page.tsx";
@@ -18,6 +20,8 @@ import type { IRouteHandle } from "@/components/layout/app-breadcrumbs.tsx";
 import type { DataRouter } from "react-router";
 
 const DASHBOARD: IRouteHandle = { crumb: "dashboard" };
+const FAMILIES: IRouteHandle = { crumb: "families" };
+const CLASSES: IRouteHandle = { crumb: "classes" };
 const USERS: IRouteHandle = { crumb: "users" };
 const ABOUT: IRouteHandle = { crumb: "about" };
 
@@ -41,6 +45,8 @@ export function createAppRouter(): DataRouter {
           element: <AppShell />,
           children: [
             { index: true, element: <DashboardPage />, handle: DASHBOARD },
+            { path: "families", element: <FamiliesPage />, handle: FAMILIES },
+            { path: "classes", element: <ClassesPage />, handle: CLASSES },
             {
               path: "users",
               element: (

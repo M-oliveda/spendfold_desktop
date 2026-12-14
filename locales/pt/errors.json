@@ -9,6 +9,11 @@
   "SPF-2001": "Alguns campos não são válidos. Verifique-os e tente novamente.",
   "SPF-2002": "Este nome de usuário já está em uso. Escolha outro.",
   "SPF-2003": "A nova senha deve ser diferente da atual.",
+  "SPF-2004": "Já existe uma família com este nome. Os nomes são comparados sem diferenciar maiúsculas e minúsculas.",
+  "SPF-2005": "Já existe uma classe com este nome. Os nomes são comparados sem diferenciar maiúsculas e minúsculas.",
+  "SPF-2006": "Esta família ainda tem classes. Mova-as ou exclua-as primeiro.",
+  "SPF-2007": "Esta classe ainda tem despesas. Mova-as ou exclua-as primeiro.",
+  "SPF-2008": "Este item não existe mais. Ele pode ter sido excluído. Atualize a lista.",
   "SPF-3001": "Sua sessão está bloqueada. Entre novamente para continuar.",
   "SPF-3002": "Você não tem permissão para fazer isso.",
   "SPF-3003": "Esta solicitação foi bloqueada porque não veio da janela do Spendfold.",
@@ -19,6 +24,7 @@
   "SPF-3008": "O Spendfold já está configurado. Faça login.",
   "SPF-3009": "Você não pode fazer isso com sua própria conta.",
   "SPF-3010": "Muitas tentativas. Aguarde alguns segundos e tente novamente.",
+  "SPF-4001": "Não foi possível salvar o arquivo. Verifique se a pasta existe e se você pode gravar nela.",
   "SPF-9001": "Ocorreu um erro inesperado. Tente novamente e, se continuar acontecendo, verifique os registros.",
   "unknown": "Algo deu errado (código {{code}})."
 }

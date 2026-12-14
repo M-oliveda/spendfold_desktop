@@ -10,6 +10,7 @@ import type { SpendfoldApi } from "@shared/ipc/api.ts";
 import type { EventPayload } from "@shared/ipc/contract.ts";
 import type { AppInfo } from "@shared/schemas/app.ts";
 import type { SessionState, SessionUser } from "@shared/schemas/auth.ts";
+import type { PageSize } from "@shared/schemas/paging.ts";
 import type { UiPreferences } from "@shared/schemas/preferences.ts";
 
 /** App info used by renderer tests. */
@@ -159,6 +160,43 @@ export function createFakeApi(
     },
     clipboard: {
       writeRecoveryKey: vi.fn(() => ok(null)),
+    },
+    families: {
+      list: vi.fn(
+        (query: {
+          page?: number | undefined;
+          pageSize?: PageSize | undefined;
+        }) =>
+          ok({
+            rows: [],
+            total: 0,
+            page: query.page ?? 1,
+            pageSize: query.pageSize ?? 25,
+          })
+      ),
+      options: vi.fn(() => ok([])),
+      create: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      update: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      delete: vi.fn(() => ok(null)),
+      exportCsv: vi.fn(() => ok({ saved: true })),
+    },
+    classes: {
+      list: vi.fn(
+        (query: {
+          page?: number | undefined;
+          pageSize?: PageSize | undefined;
+        }) =>
+          ok({
+            rows: [],
+            total: 0,
+            page: query.page ?? 1,
+            pageSize: query.pageSize ?? 25,
+          })
+      ),
+      create: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      update: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      delete: vi.fn(() => ok(null)),
+      exportCsv: vi.fn(() => ok({ saved: true })),
     },
     on: {
       sessionLocked: vi.fn(sessionLocked.subscribe),
