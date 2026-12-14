@@ -213,6 +213,7 @@ describe("listing classes", () => {
 describe("classes channels", () => {
   it("lets every role read and export, and editors change (MASTERPLAN 4.5)", () => {
     expect(ipcContract["classes:list"].access).toBe("VIEWER");
+    expect(ipcContract["classes:options"].access).toBe("VIEWER");
     expect(ipcContract["classes:exportCsv"].access).toBe("VIEWER");
     expect(ipcContract["classes:create"].access).toBe("EDITOR");
     expect(ipcContract["classes:update"].access).toBe("EDITOR");
@@ -242,8 +243,37 @@ describe("classes channels", () => {
       CALL_CONTEXT
     );
     expect(catalog.saved).toHaveLength(1);
+    expect(handlers["classes:options"](undefined, CALL_CONTEXT)).toStrictEqual([
+      { id: created.id, name: "Luz", familyId: ocio, familyName: "Ocio" },
+    ]);
     expect(
       await handlers["classes:delete"]({ id: created.id }, CALL_CONTEXT)
     ).toBeNull();
+  });
+});
+
+describe("class options", () => {
+  it("lists every class by family name, then class name, without regard to ASCII case", () => {
+    const luz = create(hogar, "luz");
+    const agua = create(hogar, "Agua");
+    const cine = create(ocio, "Cine");
+    const zoo = create(ocio, "zoo");
+    const aire = create(
+      catalog.families.create({ name: "aire libre", description: null }).id,
+      "Parque"
+    );
+    expect(catalog.classes.options().map((option) => option.id)).toStrictEqual([
+      aire,
+      agua,
+      luz,
+      cine,
+      zoo,
+    ]);
+    expect(catalog.classes.options()[1]).toStrictEqual({
+      id: agua,
+      name: "Agua",
+      familyId: hogar,
+      familyName: "Hogar",
+    });
   });
 });

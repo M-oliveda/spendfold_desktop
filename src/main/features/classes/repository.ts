@@ -3,7 +3,11 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { classes, expenses, families } from "../../db/schema.ts";
 import { containsText, qualified } from "../catalog/search.ts";
 
-import type { ClassRow, ClassSort } from "../../../shared/schemas/class.ts";
+import type {
+  ClassOption,
+  ClassRow,
+  ClassSort,
+} from "../../../shared/schemas/class.ts";
 import type { SortDirection } from "../../../shared/schemas/paging.ts";
 import type { DbExecutor } from "../../db/client.ts";
 import type { IWindow } from "../families/repository.ts";
@@ -103,6 +107,28 @@ export function findClassById(
     .innerJoin(families, eq(classes.familyId, families.id))
     .where(eq(classes.id, id))
     .get();
+}
+
+/**
+ * Every class with its family, by family name, then class name (ASCII
+ * case-insensitive, like the lists), for pickers and filters.
+ */
+export function listClassOptions(db: DbExecutor): ClassOption[] {
+  return db
+    .select({
+      id: classes.id,
+      name: classes.name,
+      familyId: classes.familyId,
+      familyName: families.name,
+    })
+    .from(classes)
+    .innerJoin(families, eq(classes.familyId, families.id))
+    .orderBy(
+      asc(sql`${families.name} COLLATE NOCASE`),
+      asc(NAME_ORDER),
+      asc(classes.id)
+    )
+    .all();
 }
 
 /** Every class's id and name, for the uniqueness check (D11). */

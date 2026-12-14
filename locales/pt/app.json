@@ -285,7 +285,23 @@
       "description": "Descrição",
       "family": "Família",
       "classes": "Classes",
-      "expenses": "Despesas"
+      "expenses": "Despesas",
+      "date": "Data",
+      "class": "Classe",
+      "amount": "Valor",
+      "currency": "Moeda",
+      "receiptNumber": "Número do comprovante",
+      "notes": "Observações",
+      "attachments": "Anexos"
+    }
+  },
+  "attachments": {
+    "saveTitle": "Salvar uma cópia do anexo",
+    "fileTypes": {
+      "png": "Imagem PNG",
+      "jpeg": "Imagem JPEG",
+      "webp": "Imagem WebP",
+      "pdf": "Documento PDF"
     }
   },
   "catalog": {

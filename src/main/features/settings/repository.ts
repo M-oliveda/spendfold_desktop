@@ -46,3 +46,21 @@ export function readAutoLockMinutes(db: DbExecutor): number | null {
     .get();
   return row?.minutes ?? null;
 }
+
+/**
+ * The app-wide currency (D12).
+ *
+ * @throws Error when the settings row is missing: setup always writes it,
+ *   so a folder without it is damaged.
+ */
+export function readCurrency(db: DbExecutor): string {
+  const row = db
+    .select({ currency: settings.currency })
+    .from(settings)
+    .where(eq(settings.id, SETTINGS_ID))
+    .get();
+  if (row === undefined) {
+    throw new Error("The settings row is missing");
+  }
+  return row.currency;
+}

@@ -14,8 +14,30 @@ export interface ISaveDialogResult {
   readonly filePath: string;
 }
 
-/** What {@link createCsvSavePathChooser} needs. */
-export interface ICsvSavePathChooserDeps {
+/** What kind of file the dialog saves: its title, filter name and types. */
+export interface ISaveFileType {
+  /** Translation key of the dialog's title. */
+  readonly titleKey: string;
+  /** Translation key of the filter's name, such as "CSV file". */
+  readonly nameKey: string;
+  readonly extensions: readonly string[];
+}
+
+/** CSV exports (MASTERPLAN 4.8). */
+export const CSV_FILE_TYPE: ISaveFileType = {
+  titleKey: "app:csv.saveTitle",
+  nameKey: "app:csv.fileType",
+  extensions: ["csv"],
+};
+
+/** Asks where to save a file; resolves `undefined` when cancelled. */
+export type ChooseSavePath = (
+  defaultName: string,
+  fileType: ISaveFileType
+) => Promise<string | undefined>;
+
+/** What {@link createSavePathChooser} needs. */
+export interface ISavePathChooserDeps {
   /**
    * Shows Electron's `dialog.showSaveDialog`, attached to the main window
    * when it is open. `index.ts` reads `dialog.showSaveDialog` on every call,
@@ -28,21 +50,27 @@ export interface ICsvSavePathChooserDeps {
 }
 
 /**
- * Asks where to save a CSV file with the native save dialog
- * (https://github.com/electron/electron/blob/v45.2.3/docs/api/dialog.md).
- * Resolves the chosen path, or `undefined` when cancelled.
+ * Asks where to save a file with the native save dialog
+ * (https://github.com/electron/electron/blob/v45.2.3/docs/api/dialog.md):
+ * CSV exports and copies of attachments. Resolves the chosen path, or
+ * `undefined` when cancelled.
  */
-export function createCsvSavePathChooser(
-  deps: ICsvSavePathChooserDeps
-): (defaultName: string) => Promise<string | undefined> {
-  return async (defaultName) => {
+export function createSavePathChooser(
+  deps: ISavePathChooserDeps
+): ChooseSavePath {
+  return async (defaultName, fileType) => {
     const result = await deps.show({
-      title: deps.t("app:csv.saveTitle"),
+      title: deps.t(fileType.titleKey),
       defaultPath:
         deps.defaultDir === undefined
           ? defaultName
           : join(deps.defaultDir, defaultName),
-      filters: [{ name: deps.t("app:csv.fileType"), extensions: ["csv"] }],
+      filters: [
+        {
+          name: deps.t(fileType.nameKey),
+          extensions: [...fileType.extensions],
+        },
+      ],
       properties: ["createDirectory", "showOverwriteConfirmation"],
     });
     return result.canceled || result.filePath === ""

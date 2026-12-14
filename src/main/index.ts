@@ -22,7 +22,7 @@ import { PLATFORMS } from "../shared/schemas/app.ts";
 import { buildMenuTemplate } from "./app/menu.ts";
 import { logProcessFailures, quitOnSignals } from "./app/process-events.ts";
 import { handleAppProtocol, registerAppScheme } from "./app/protocol.ts";
-import { createCsvSavePathChooser } from "./app/save-dialog.ts";
+import { createSavePathChooser } from "./app/save-dialog.ts";
 import { denyAllPermissions, hardenWebContents } from "./app/security.ts";
 import { claimSingleInstance, focusWindow } from "./app/single-instance.ts";
 import { windowBackground } from "./app/theme.ts";
@@ -37,12 +37,16 @@ import {
 import { openDatabase } from "./db/client.ts";
 import { createAppHandlers } from "./features/app/handlers.ts";
 import { createAppService } from "./features/app/service.ts";
+import { createAttachmentsHandlers } from "./features/attachments/handlers.ts";
+import { createAttachmentsService } from "./features/attachments/service.ts";
 import { createAuthHandlers } from "./features/auth/handlers.ts";
 import { createAuthService } from "./features/auth/service.ts";
 import { createClassesHandlers } from "./features/classes/handlers.ts";
 import { createClassesService } from "./features/classes/service.ts";
 import { createClipboardHandlers } from "./features/clipboard/handlers.ts";
 import { createClipboardService } from "./features/clipboard/service.ts";
+import { createExpensesHandlers } from "./features/expenses/handlers.ts";
+import { createExpensesService } from "./features/expenses/service.ts";
 import { createCsvExporter } from "./features/export/service.ts";
 import { createFamiliesHandlers } from "./features/families/handlers.ts";
 import { createFamiliesService } from "./features/families/service.ts";
@@ -50,7 +54,9 @@ import { createLogHandlers } from "./features/log/handlers.ts";
 import { createLogService } from "./features/log/service.ts";
 import { createPreferencesHandlers } from "./features/preferences/handlers.ts";
 import { createPreferencesService } from "./features/preferences/service.ts";
+import { createSettingsHandlers } from "./features/settings/handlers.ts";
 import { readAutoLockMinutes } from "./features/settings/repository.ts";
+import { createSettingsService } from "./features/settings/service.ts";
 import { createSetupHandlers } from "./features/setup/handlers.ts";
 import { createSetupService } from "./features/setup/service.ts";
 import { createUsersHandlers } from "./features/users/handlers.ts";
@@ -285,20 +291,19 @@ async function start(): Promise<void> {
     }
   );
 
-  // CSV exports (MASTERPLAN 4.8) ask where to save with the native dialog.
-  const exporter = createCsvExporter({
-    choosePath: createCsvSavePathChooser({
-      show: (options) => {
-        const parent = mainWindow.current;
-        return parent === undefined || parent.isDestroyed()
-          ? dialog.showSaveDialog(options)
-          : dialog.showSaveDialog(parent, options);
-      },
-      defaultDir: documentsDir(),
-      t,
-    }),
+  // CSV exports (MASTERPLAN 4.8) and copies of attachments ask where to
+  // save with the native dialog.
+  const choosePath = createSavePathChooser({
+    show: (options) => {
+      const parent = mainWindow.current;
+      return parent === undefined || parent.isDestroyed()
+        ? dialog.showSaveDialog(options)
+        : dialog.showSaveDialog(parent, options);
+    },
+    defaultDir: documentsDir(),
     t,
   });
+  const exporter = createCsvExporter({ choosePath, t });
 
   // The router is registered before the window exists (the page calls it as
   // soon as it loads), so the guard reads the window through its ref.
@@ -359,6 +364,16 @@ async function start(): Promise<void> {
       ...createClassesHandlers(
         createClassesService({ session: sessionStore, clock: SYSTEM_CLOCK }),
         exporter
+      ),
+      ...createExpensesHandlers(
+        createExpensesService({ session: sessionStore, clock: SYSTEM_CLOCK }),
+        exporter
+      ),
+      ...createAttachmentsHandlers(
+        createAttachmentsService({ session: sessionStore, choosePath })
+      ),
+      ...createSettingsHandlers(
+        createSettingsService({ session: sessionStore })
       ),
     },
     isTrustedSender: createSenderGuard({

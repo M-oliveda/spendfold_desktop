@@ -285,7 +285,23 @@
       "description": "Description",
       "family": "Famille",
       "classes": "Classes",
-      "expenses": "Dépenses"
+      "expenses": "Dépenses",
+      "date": "Date",
+      "class": "Classe",
+      "amount": "Montant",
+      "currency": "Devise",
+      "receiptNumber": "Numéro de reçu",
+      "notes": "Notes",
+      "attachments": "Pièces jointes"
+    }
+  },
+  "attachments": {
+    "saveTitle": "Enregistrer une copie de la pièce jointe",
+    "fileTypes": {
+      "png": "Image PNG",
+      "jpeg": "Image JPEG",
+      "webp": "Image WebP",
+      "pdf": "Document PDF"
     }
   },
   "catalog": {

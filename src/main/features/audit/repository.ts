@@ -18,6 +18,8 @@ export const AUDIT_ENTITIES = {
   settings: "settings",
   family: "family",
   class: "class",
+  /** An expense; its attachments change with it (owner decision, Phase 7). */
+  expense: "expense",
 } as const;
 
 /** An audit entity. */

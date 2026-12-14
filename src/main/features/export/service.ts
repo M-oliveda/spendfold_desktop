@@ -1,18 +1,12 @@
 import { writeFile } from "node:fs/promises";
 
+import { CSV_FILE_TYPE } from "../../app/save-dialog.ts";
 import { AppError } from "../../lib/app-error.ts";
 import { toCsv } from "../../lib/csv.ts";
 
 import type { ExportResult } from "../../../shared/schemas/paging.ts";
+import type { ChooseSavePath } from "../../app/save-dialog.ts";
 import type { CsvCell } from "../../lib/csv.ts";
-
-/**
- * Asks the user where to save a file (the native save dialog in the app,
- * src/main/app/save-dialog.ts). Resolves `undefined` when cancelled.
- */
-export type ChooseSavePath = (
-  defaultName: string
-) => Promise<string | undefined>;
 
 /** One CSV file to save. */
 export interface ICsvFile {
@@ -49,7 +43,7 @@ export function createCsvExporter(deps: ICsvExporterDeps): ICsvExporter {
     ((path: string, data: string) => writeFile(path, data, "utf8"));
   return {
     save: async (file) => {
-      const path = await deps.choosePath(file.defaultName);
+      const path = await deps.choosePath(file.defaultName, CSV_FILE_TYPE);
       if (path === undefined) {
         return { saved: false };
       }
