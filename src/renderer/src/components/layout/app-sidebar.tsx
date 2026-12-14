@@ -13,7 +13,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar.tsx";
-import { NAV_ROUTES, navLabelKey } from "@shared/navigation.ts";
+import { useSessionUser } from "@/features/auth/hooks.ts";
+import { navLabelKey, visibleRoutes } from "@shared/navigation.ts";
 
 import { NAV_ICONS } from "./nav-icons.ts";
 
@@ -55,10 +56,14 @@ function NavItems({
 
 /**
  * The app's sidebar (MASTERPLAN 4.6): the built screens from
- * `src/shared/navigation.ts`, collapsible to icons.
+ * `src/shared/navigation.ts` that the account's role may open, collapsible
+ * to icons.
  */
 export function AppSidebar(): React.JSX.Element {
   const { t } = useTranslation();
+  const user = useSessionUser();
+  const routes = visibleRoutes(user?.role);
+  const admin = routes.filter((route) => route.group === "admin");
   return (
     <Sidebar
       collapsible="icon"
@@ -79,15 +84,23 @@ export function AppSidebar(): React.JSX.Element {
         <SidebarGroup>
           <SidebarGroupContent>
             <NavItems
-              routes={NAV_ROUTES.filter((route) => route.group === "main")}
+              routes={routes.filter((route) => route.group === "main")}
             />
           </SidebarGroupContent>
         </SidebarGroup>
+        {admin.length === 0 ? null : (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t("common:navGroup.admin")}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <NavItems routes={admin} />
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
         <SidebarGroup className="mt-auto">
           <SidebarGroupLabel>{t("common:navGroup.help")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <NavItems
-              routes={NAV_ROUTES.filter((route) => route.group === "help")}
+              routes={routes.filter((route) => route.group === "help")}
             />
           </SidebarGroupContent>
         </SidebarGroup>

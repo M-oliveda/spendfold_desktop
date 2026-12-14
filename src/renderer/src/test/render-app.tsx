@@ -6,6 +6,7 @@ import { PREFERENCES_QUERY_KEY } from "@/app/preferences.ts";
 import { AppProviders } from "@/app/providers.tsx";
 import { createAppRouter } from "@/app/router.tsx";
 import { APP_INFO_QUERY_KEY } from "@/app/use-app-info.ts";
+import { SESSION_QUERY_KEY } from "@/features/auth/hooks.ts";
 import { createRendererI18n } from "@/i18n/index.ts";
 import { createQueryClient } from "@/lib/query-client.ts";
 
@@ -31,11 +32,18 @@ export interface IRenderedApp extends RenderResult {
 export function renderWithProviders(
   ui: ReactNode,
   fake: IFakeApi = stubSpendfold(),
-  options: { readonly cacheAppInfo?: boolean } = {}
+  options: {
+    readonly cacheAppInfo?: boolean;
+    /** `false`: the gate asks main for the session itself. */
+    readonly cacheSession?: boolean;
+  } = {}
 ): IRenderedApp {
   const queryClient = createQueryClient();
   const preferences = fake.preferences();
   queryClient.setQueryData(PREFERENCES_QUERY_KEY, preferences);
+  if (options.cacheSession !== false) {
+    queryClient.setQueryData(SESSION_QUERY_KEY, fake.session);
+  }
   if (options.cacheAppInfo === false) {
     // Main has not answered yet: the query waits forever.
     vi.mocked(fake.api.app.getInfo).mockReturnValue(
@@ -66,7 +74,7 @@ export function renderWithProviders(
 export function renderApp(
   path = "/",
   fake: IFakeApi = stubSpendfold(),
-  options: { readonly cacheAppInfo?: boolean } = {}
+  options: Parameters<typeof renderWithProviders>[2] = {}
 ): IRenderedApp {
   window.location.hash = `#${path}`;
   return renderWithProviders(

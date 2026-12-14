@@ -8,6 +8,7 @@ import type { Page } from "@playwright/test";
 // MASTERPLAN 4.13 and 7: axe on every screen in both themes (WCAG 2.2 AA).
 const SCREENS = [
   { name: "dashboard", path: "/" },
+  { name: "users", path: "/users" },
   { name: "about", path: "/help/about" },
   { name: "not found", path: "/missing" },
 ] as const;
@@ -52,6 +53,44 @@ test.describe("accessibility", () => {
       expect(await axeViolations(appWindow), "command palette").toStrictEqual(
         []
       );
+      await appWindow.keyboard.press("Escape");
+
+      // The screens before the shell.
+      await clickMenuItem(electronApp, "lock");
+      await appWindow.getByRole("heading", { name: "Sign in" }).waitFor();
+      expect(await axeViolations(appWindow), "lock").toStrictEqual([]);
+      await appWindow
+        .getByRole("link", { name: "Forgot your password?" })
+        .click();
+      await appWindow.getByRole("heading", { name: /Reset/u }).waitFor();
+      expect(await axeViolations(appWindow), "recover").toStrictEqual([]);
+    });
+  }
+});
+
+test.describe("accessibility before setup", () => {
+  test.use({ folder: "empty" });
+
+  for (const theme of THEMES) {
+    test(`the setup wizard has no axe violations in the ${theme} theme`, async ({
+      electronApp,
+      appWindow,
+    }) => {
+      await clickMenuItem(electronApp, `theme-${theme}`);
+      await appWindow
+        .getByRole("heading", { name: "Choose your language" })
+        .waitFor();
+      expect(await axeViolations(appWindow), "language step").toStrictEqual([]);
+      for (const title of ["Choose a theme", "Choose your currency"]) {
+        await appWindow.getByRole("button", { name: "Next" }).click();
+        await appWindow.getByRole("heading", { name: title }).waitFor();
+        expect(await axeViolations(appWindow), title).toStrictEqual([]);
+      }
+      await appWindow.getByRole("button", { name: "Next" }).click();
+      await appWindow
+        .getByRole("heading", { name: "Create the administrator" })
+        .waitFor();
+      expect(await axeViolations(appWindow), "account step").toStrictEqual([]);
     });
   }
 });
