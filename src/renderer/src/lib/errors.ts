@@ -22,6 +22,8 @@ const VALIDATION_MESSAGES = new Set([
   "passwordsDiffer",
   "usernameFormat",
   "displayNameTooLong",
+  "nameTooLong",
+  "descriptionTooLong",
   "invalid_recovery_key",
   "recoveryKeyGroupMismatch",
   "mustConfirm",

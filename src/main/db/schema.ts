@@ -111,6 +111,12 @@ export const classes = sqliteTable(
   (table) => [
     uniqueIndex("classes_name_unique").on(sql`${table.name} COLLATE NOCASE`),
     index("classes_family_id_idx").on(table.familyId),
+    // The same limits as families (owner decision, Phase 6; migration 0001).
+    check("classes_name_length", sql`length(${table.name}) BETWEEN 1 AND 80`),
+    check(
+      "classes_description_length",
+      sql`${table.description} IS NULL OR length(${table.description}) <= 500`
+    ),
   ]
 );
 

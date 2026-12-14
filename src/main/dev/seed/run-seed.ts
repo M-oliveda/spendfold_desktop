@@ -6,16 +6,19 @@ import { join } from "node:path";
 import { createFileTransport, createLogger } from "../../lib/logger.ts";
 import { resolveDataPaths } from "../../lib/paths.ts";
 import { createPreferencesStore } from "../../lib/preferences.ts";
+import { createSessionStore } from "../../session/session-store.ts";
+import { seedCatalog } from "./dataset/catalog.ts";
 import { seedUsers } from "./dataset/users.ts";
 import { clearSeedTarget, prepareSeedTarget, SEED_MANIFEST } from "./guards.ts";
 
 import type { IKdfParams } from "../../crypto/kdf.ts";
 import type { IClock } from "../../lib/clock.ts";
 import type { ILogger } from "../../lib/logger.ts";
+import type { ISessionStore } from "../../session/session-store.ts";
 import type { ISeedOptions } from "./options.ts";
 
 /** Bumped when the dataset changes, so old folders can be told apart. */
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
 /** What a dataset step may use while the folder is being built. */
 export interface ISeedContext {
@@ -28,6 +31,12 @@ export interface ISeedContext {
   readonly kdf: IKdfParams | undefined;
   /** Adds to the row counts written to the manifest and the summary. */
   readonly count: (table: string, rows: number) => void;
+  /**
+   * The seed's session. The users step signs `admin` in; later steps write
+   * through the feature services as `admin`. `runSeed` locks it (closing
+   * the database and wiping the data key) before the folder is renamed.
+   */
+  readonly session: ISessionStore;
 }
 
 /** One part of the dataset (users, catalog, expenses, attachments). */
@@ -35,9 +44,10 @@ export type SeedStep = (context: ISeedContext) => Promise<void>;
 
 /**
  * The ordered dataset steps (MASTERPLAN 8.1); each phase adds its step
- * here. Users first: the setup service creates the folder itself.
+ * here. Users first: the setup service creates the folder itself and signs
+ * `admin` in for the steps after it.
  */
-export const DATASET_STEPS: readonly SeedStep[] = [seedUsers];
+export const DATASET_STEPS: readonly SeedStep[] = [seedUsers, seedCatalog];
 
 /** What `runSeed` reports; it never holds the password or any key. */
 export interface ISeedSummary {
@@ -110,6 +120,7 @@ export async function runSeed(
     userDataDir: building,
   });
   const counts: Record<string, number> = {};
+  const session = createSessionStore({ onLock: () => undefined });
 
   await mkdir(paths.logsDir, { recursive: true });
   const handle = createLogger({
@@ -139,6 +150,7 @@ export async function runSeed(
       count: (table, rows) => {
         counts[table] = (counts[table] ?? 0) + rows;
       },
+      session,
     };
     logger.info("seed started", {
       anchor: options.anchor,
@@ -147,6 +159,7 @@ export async function runSeed(
     for (const step of deps.steps ?? DATASET_STEPS) {
       await step(context);
     }
+    session.lock("manual");
 
     createPreferencesStore({
       file: paths.preferencesFile,
@@ -183,6 +196,7 @@ export async function runSeed(
           }))
     );
   } catch (error) {
+    session.lock("manual");
     await close();
     await rm(building, { recursive: true, force: true });
     throw error;

@@ -43,6 +43,7 @@ path = [
   "src/renderer/src/components/ui/sidebar.tsx",
   "src/renderer/src/components/ui/spinner.tsx",
   "src/renderer/src/components/ui/table.tsx",
+  "src/renderer/src/components/ui/textarea.tsx",
   "src/renderer/src/components/ui/tooltip.tsx",
   "src/renderer/src/lib/button-variants.ts",
   "src/renderer/src/lib/utils.ts",

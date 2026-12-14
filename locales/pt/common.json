@@ -2,6 +2,8 @@
   "appName": "Spendfold",
   "nav": {
     "dashboard": "Painel",
+    "families": "Famílias",
+    "classes": "Classes",
     "about": "Sobre",
     "users": "Usuários"
   },

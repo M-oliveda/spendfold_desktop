@@ -99,10 +99,13 @@
     "passwordsDiffer": "Les mots de passe ne correspondent pas.",
     "usernameFormat": "Utilisez de 3 à 32 lettres, chiffres, points, tirets ou traits de soulignement, en commençant par une lettre ou un chiffre.",
     "displayNameTooLong": "Utilisez au plus 80 caractères.",
+    "nameTooLong": "Utilisez au plus 80 caractères.",
+    "descriptionTooLong": "Utilisez au plus 500 caractères.",
     "invalid_recovery_key": "Cela ne ressemble pas à une clé de récupération. Vérifiez-la et réessayez.",
     "recoveryKeyGroupMismatch": "Cela ne correspond pas à ce groupe de la clé de récupération.",
     "mustConfirm": "Confirmez que vous avez conservé la clé de récupération.",
-    "invalid": "Cette valeur n'est pas valide."
+    "invalid": "Cette valeur n'est pas valide.",
+    "chooseFamily": "Choisissez une famille."
   },
   "incomplete": {
     "title": "Le dossier de données nécessite votre attention",
@@ -257,6 +260,117 @@
       "created": "Voici la nouvelle clé de récupération. Elle n'est affichée qu'une fois.",
       "submit": "Créer la clé",
       "done": "Terminé"
+    }
+  },
+  "table": {
+    "pagination": "Pages",
+    "showing": "{{first}}–{{last}} sur {{total}}",
+    "rowsPerPage": "Lignes par page",
+    "pageOf": "Page {{page}} sur {{pages}}",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "retry": "Réessayer",
+    "noMatches": {
+      "title": "Aucun résultat",
+      "description": "Essayez d'autres mots ou effacez les filtres."
+    }
+  },
+  "csv": {
+    "export": "Exporter en CSV",
+    "saved": "Le fichier CSV a été enregistré.",
+    "saveTitle": "Enregistrer en CSV",
+    "fileType": "Fichier CSV",
+    "columns": {
+      "name": "Nom",
+      "description": "Description",
+      "family": "Famille",
+      "classes": "Classes",
+      "expenses": "Dépenses"
+    }
+  },
+  "catalog": {
+    "name": "Nom",
+    "description": "Description",
+    "descriptionHint": "Facultatif, jusqu'à 500 caractères.",
+    "family": "Famille",
+    "classes": "Classes",
+    "expenses": "Dépenses",
+    "actions": "Actions pour {{name}}",
+    "actionsColumn": "Actions",
+    "edit": "Modifier",
+    "delete": "Supprimer"
+  },
+  "families": {
+    "caption": "Familles",
+    "loading": "Chargement des familles…",
+    "search": "Rechercher des familles",
+    "viewClasses": "Voir les classes",
+    "empty": {
+      "title": "Aucune famille pour le moment",
+      "description": "Une famille regroupe des classes liées, comme Maison ou Transport. Créez la première.",
+      "readOnly": "Un éditeur ou un administrateur peut les créer."
+    },
+    "create": {
+      "action": "Nouvelle famille",
+      "title": "Nouvelle famille",
+      "description": "Les noms sont uniques, sans tenir compte des majuscules.",
+      "submit": "Créer la famille",
+      "done": "{{name}} a été créée."
+    },
+    "edit": {
+      "title": "Modifier {{name}}",
+      "description": "Modifiez le nom ou la description.",
+      "submit": "Enregistrer",
+      "done": "{{name}} a été enregistrée."
+    },
+    "delete": {
+      "title": "Supprimer {{name}} ?",
+      "description": "La famille sera supprimée. Cette action est irréversible.",
+      "blockedTitle": "Impossible de supprimer {{name}}",
+      "blocked_one": "Elle a encore {{count, number}} classe. Déplacez-la ou supprimez-la d'abord.",
+      "blocked_other": "Elle a encore {{count, number}} classes. Déplacez-les ou supprimez-les d'abord.",
+      "submit": "Supprimer la famille",
+      "done": "{{name}} a été supprimée."
+    }
+  },
+  "classes": {
+    "caption": "Classes",
+    "loading": "Chargement des classes…",
+    "search": "Rechercher des classes",
+    "filterLabel": "Famille",
+    "allFamilies": "Toutes les familles",
+    "chooseFamily": "Choisissez une famille",
+    "moveHint": "Choisir une autre famille y déplace la classe et ses dépenses.",
+    "noFamilies": {
+      "title": "Créez d'abord une famille",
+      "description": "Chaque classe appartient à une famille."
+    },
+    "empty": {
+      "title": "Aucune classe pour le moment",
+      "description": "Une classe est un type de dépense dans une famille, comme Loyer dans Maison. Créez la première.",
+      "readOnly": "Un éditeur ou un administrateur peut les créer."
+    },
+    "create": {
+      "action": "Nouvelle classe",
+      "title": "Nouvelle classe",
+      "description": "Les noms sont uniques dans toutes les familles, sans tenir compte des majuscules.",
+      "submit": "Créer la classe",
+      "done": "{{name}} a été créée."
+    },
+    "edit": {
+      "title": "Modifier {{name}}",
+      "description": "Modifiez la famille, le nom ou la description.",
+      "submit": "Enregistrer",
+      "done": "{{name}} a été enregistrée."
+    },
+    "delete": {
+      "title": "Supprimer {{name}} ?",
+      "description": "La classe sera supprimée. Cette action est irréversible.",
+      "blockedTitle": "Impossible de supprimer {{name}}",
+      "blocked_one": "Elle a encore {{count, number}} dépense. Déplacez-la ou supprimez-la d'abord.",
+      "blocked_other": "Elle a encore {{count, number}} dépenses. Déplacez-les ou supprimez-les d'abord.",
+      "submit": "Supprimer la classe",
+      "done": "{{name}} a été supprimée."
     }
   }
 }

@@ -10,6 +10,8 @@ import type { Role } from "./roles.ts";
  */
 export const NAV_ROUTES = [
   { id: "dashboard", path: "/", group: "main", minRole: "VIEWER" },
+  { id: "families", path: "/families", group: "main", minRole: "VIEWER" },
+  { id: "classes", path: "/classes", group: "main", minRole: "VIEWER" },
   { id: "users", path: "/users", group: "admin", minRole: "ADMIN" },
   { id: "about", path: "/help/about", group: "help", minRole: "VIEWER" },
 ] as const satisfies readonly {

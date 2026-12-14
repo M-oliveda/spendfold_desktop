@@ -145,6 +145,8 @@ describe("buildMenuTemplate", () => {
     const goItems = go?.submenu as MenuItemConstructorOptions[];
     expect(goItems.map((item) => item.id)).toStrictEqual([
       MENU_IDS.go("dashboard"),
+      MENU_IDS.go("families"),
+      MENU_IDS.go("classes"),
     ]);
   });
 
@@ -157,6 +159,8 @@ describe("buildMenuTemplate", () => {
     }
     expect(goItems("ADMIN").map((item) => item.id)).toStrictEqual([
       MENU_IDS.go("dashboard"),
+      MENU_IDS.go("families"),
+      MENU_IDS.go("classes"),
       MENU_IDS.go("users"),
     ]);
     expect(goItems("ADMIN").every((item) => item.enabled)).toBe(true);

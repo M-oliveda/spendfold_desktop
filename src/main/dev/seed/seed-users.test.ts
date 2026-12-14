@@ -50,7 +50,11 @@ describe("seed users", () => {
       databaseFile: join(dir, "spendfold.db"),
       keyringFile: join(dir, "keyring.json"),
     };
-    expect(summary.counts).toStrictEqual({ users: 5 });
+    expect(summary.counts).toStrictEqual({
+      users: 5,
+      families: 8,
+      classes: 30,
+    });
     expect(readFolderState(files)).toBe("locked");
     expect(
       readKeyring(files.keyringFile)?.users.map((e) => e.username)
