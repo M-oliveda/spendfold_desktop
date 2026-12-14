@@ -4,7 +4,7 @@
 
 Spendfold is a full redesign of _SaGip_, a Windows Forms application the author wrote in 2017, rebuilt on Electron and Node.js.
 
-> **Status:** Phase 3 (packaging and delivery). The app is a secure, empty window: the IPC contract, logging, preferences, the encrypted database layer and the development seed are in place, and CI now packages, smoke-tests and delivers installers for every environment, with update checks on staging and production builds. There are no features or accounts yet (Phases 4 to 10), and no release has been published. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
+> **Status:** Phase 5 (security, accounts and sessions). The first run creates an encrypted data folder and an administrator through a setup wizard with a recovery key; accounts sign in on a lock screen, roles limit what each one can do, and the app locks itself after inactivity, on sleep or from the menu. CI packages, smoke-tests and delivers installers for every environment. There are no families, classes or expenses yet (Phases 6 to 10), and no release has been published. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
 
 ## Table of contents
 
@@ -138,7 +138,7 @@ docker compose run --rm dev npm run verify   # every check, in a container
 
 ### Sample data
 
-To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). The command and its safety guards work today; the data itself arrives with Phases 5 to 7, so for now the folder holds only the preferences, the manifest and the logs. Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first: every active seeded account (`admin`, `editor`, `viewer`, `newhire`) will use it.
+To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). It holds the encrypted database and keyring with five accounts: `admin`, `editor`, `viewer`, `newhire` (must change the password at the first sign-in) and `former` (inactive, cannot sign in); families, classes and expenses arrive with Phases 6 and 7. Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first (12 to 256 characters): every active seeded account uses it. The recovery key is not printed; sign in as `admin` and create a new one from Users to try the recovery flow.
 
 ```bash
 docker compose run --rm -e SPENDFOLD_DATA_DIR=/app/.local-data dev npm run db:seed   # add --reset to rebuild
