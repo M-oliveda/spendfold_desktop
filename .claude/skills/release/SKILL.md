@@ -6,7 +6,7 @@ arguments: version
 disable-model-invocation: true
 ---
 
-Prepare release `$version` following `MASTERPLAN.md` 10.4 and `AGENTS.md` Mandatory Rule 1. **Every Git write (branch push, commit, pull request, merge) needs the owner's explicit approval for that specific action in this conversation.** Approval of one step is not approval of the next. Show what will happen (branch, files, message or PR title and body) and wait. Never create tags or GitHub releases: `release-rc.yml` creates `v$version-rc.<n>` and `release.yml` creates `v$version`. Never force-push, skip hooks or commit unsigned.
+Prepare release `$version` following `MASTERPLAN.md` 10.4 and `AGENTS.md` Mandatory Rule 1. The human-readable steps and what each workflow does are in `docs/runbooks/release.md`; installers are built once per CI run and the release workflows publish those same files (ADR 0007). **Every Git write (branch push, commit, pull request, merge) needs the owner's explicit approval for that specific action in this conversation.** Approval of one step is not approval of the next. Show what will happen (branch, files, message or PR title and body) and wait. Never create tags or GitHub releases: `release-rc.yml` creates `v$version-rc.<n>` and `release.yml` creates `v$version`. Never force-push, skip hooks or commit unsigned.
 
 1. **Check the inputs (read-only).**
    - `.github/workflows/release-rc.yml` and `release.yml` exist (they arrive in Phase 3). If they do not, stop: there is no release pipeline yet.

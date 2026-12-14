@@ -1,0 +1,112 @@
+# electron-builder configuration (MASTERPLAN 4.1, 10.1, D24 to D27).
+# These are the production values. Other environments override the version,
+# app ID, product name and Linux names from the command line, through
+# scripts/lib/build-profile.ts, so every environment installs beside the
+# others. Docs: https://www.electron.build (electron-builder 26.18.0).
+appId: dev.moliveda.spendfold
+productName: Spendfold
+copyright: Copyright © 2026 Mauricio Oliveda
+
+directories:
+  output: release
+  buildResources: build
+
+# Only the electron-vite build and package.json. electron-builder adds the
+# production dependencies itself; sources, scripts (the development seed
+# included, MASTERPLAN 8.1) and tests never reach the package.
+files:
+  - out/**
+  - package.json
+  - "!**/*.map"
+  # better-sqlite3-multiple-ciphers ships the SQLite C sources and a binary
+  # for eight platforms (about 34 MB); it loads only
+  # prebuilds/<platform>-<arch>.node (lib/binding.js), so keep that one.
+  - "!node_modules/better-sqlite3/{deps,src}/**"
+  - "!node_modules/better-sqlite3/binding.gyp"
+  - "!node_modules/better-sqlite3/prebuilds/*.node"
+  - node_modules/better-sqlite3/prebuilds/${platform}-${arch}.node
+
+# Native modules cannot load from inside the ASAR (MASTERPLAN 4.1).
+asar: true
+asarUnpack:
+  - "**/*.node"
+  - node_modules/better-sqlite3/**
+  - node_modules/@node-rs/**
+
+# better-sqlite3-multiple-ciphers ships a Node-API binary for every platform,
+# and @node-rs/argon2 installs the runner's own; nothing is compiled (ADR 0001).
+npmRebuild: false
+
+# Runtime migrations, read by src/main/db/client.ts from process.resourcesPath.
+extraResources:
+  - from: drizzle
+    to: drizzle
+    filter:
+      - "**/*.sql"
+      - meta/_journal.json
+
+icon: build/icons/icon.png
+
+# Applied after packing and before signing (MASTERPLAN 4.1, ADR 0005).
+# Never weaken one to make a test pass: the packaged smoke test reads them
+# back and fails on any difference.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  # Supported on macOS and Windows; ignored on Linux (Electron asar-integrity).
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  # The renderer loads from app://, never file:// (ADR 0005).
+  grantFileProtocolExtraPrivileges: false
+
+# Writes app-update.yml for electron-updater. electron-builder never publishes
+# (`--publish never`): the release workflows upload the tested artifacts.
+publish:
+  provider: github
+  owner: M-oliveda
+  repo: spendfold_desktop
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+
+# Assisted installer with the "all users or only me" page (D27).
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  artifactName: ${name}-${version}-win-${arch}-setup.${ext}
+
+# Ad-hoc signed, never notarized (D24). Ad-hoc signing needs the
+# disable-library-validation entitlement to load Electron's frameworks.
+mac:
+  target: [dmg, zip]
+  category: public.app-category.finance
+  identity: "-"
+  hardenedRuntime: true
+  notarize: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  artifactName: ${name}-${version}-mac-${arch}.${ext}
+
+# x64 only (MASTERPLAN 10.1); scripts/lib/ci-profile.ts expects the
+# x64 output folder, release/linux-unpacked.
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  category: Office;Finance
+  executableName: spendfold
+  synopsis: Offline expense tracker
+  description: Record and analyse expenses offline, organised as families, classes and expenses.
+  maintainer: Mauricio Oliveda <104507781+M-oliveda@users.noreply.github.com>
+  artifactName: ${name}-${version}-linux-${arch}.${ext}
+
+deb:
+  packageName: spendfold

@@ -32,6 +32,37 @@ export interface IAppProcessEvents {
     ) => unknown);
 }
 
+/** Signals that ask the app to quit: system shutdown, `kill`, Ctrl+C. */
+export const QUIT_SIGNALS = ["SIGTERM", "SIGINT", "SIGHUP"] as const;
+
+/** One of {@link QUIT_SIGNALS}. */
+export type QuitSignal = (typeof QUIT_SIGNALS)[number];
+
+/** The part of Node's `process` that {@link quitOnSignals} uses. */
+export interface ISignalEvents {
+  once: (event: QuitSignal, listener: () => void) => unknown;
+}
+
+/**
+ * Quits through Electron's normal path on a quit signal, so `will-quit`
+ * runs: the log is flushed now, and the database is closed once it exists
+ * (MASTERPLAN 4.5). Without a listener, Node ends the process at once. The
+ * listener runs once per signal: a second signal while quitting hangs gets
+ * Node's default and ends the process.
+ */
+export function quitOnSignals(
+  signalEvents: ISignalEvents,
+  quit: () => void,
+  logger: ILogger
+): void {
+  for (const signal of QUIT_SIGNALS) {
+    signalEvents.once(signal, () => {
+      logger.info("quit signal received", { signal });
+      quit();
+    });
+  }
+}
+
 /**
  * Logs crashes and unhandled errors (MASTERPLAN 4.11). Nothing is uploaded:
  * Electron's `crashReporter` is never started. Errors are logged through the

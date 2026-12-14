@@ -1,8 +1,8 @@
 # 0005. Serve the renderer from app:// with a strict CSP, and lock the window down
 
-- Status: proposed (the Electron Fuses part is recorded in Phase 3)
+- Status: accepted
 - Date: 2026-12-10
-- Source: `MASTERPLAN.md` section 4.1; Phase 1 protocol; Phase 2 hardening and dev CSP decision
+- Source: `MASTERPLAN.md` section 4.1; Phase 1 protocol; Phase 2 hardening and dev CSP decision; Phase 3 Fuses
 
 ## Context
 
@@ -26,4 +26,6 @@ The renderer shows the user's financial data and is the part of an Electron app 
   - Base UI: one `<style>` element (it hides the ScrollArea scrollbar) is blocked. Wrapping the app in `<CSPProvider disableStyleElements>` removes it; that CSS (`.base-ui-disable-scrollbar`) must then come from the app's stylesheet. Base UI positions popups through the CSSOM, which is allowed.
   - `sonner`: it injects its CSS with a `<style>` element when imported, which is always blocked (two violations per launch). Toasts still render and are styled when `sonner/dist/styles.css` is bundled, but every launch logs a blocked style.
   - **Open for Phase 4 (owner):** use Base UI's own Toast (`@base-ui/react/toast`, no style injection) instead of `sonner`, or keep `sonner` with its bundled stylesheet and accept the blocked injection. The CSP is not loosened either way.
-- Fuses (`RunAsNode` off and the rest of section 4.1) are applied at packaging in Phase 3.
+- **Electron Fuses (Phase 3, 2026-12-12):** electron-builder's `electronFuses` sets them after packing and before signing (`electron-builder.yml`): `RunAsNode`, `EnableNodeOptionsEnvironmentVariable`, `EnableNodeCliInspectArguments`, `LoadBrowserProcessSpecificV8Snapshot` and `GrantFileProtocolExtraPrivileges` off (the last is not in the original section 4.1 list: the renderer never uses `file://`); `EnableCookieEncryption`, `EnableEmbeddedAsarIntegrityValidation` and `OnlyLoadAppFromAsar` on. ASAR integrity is enforced on macOS and Windows only ([Electron: ASAR integrity](https://github.com/electron/electron/blob/v45.2.3/docs/tutorial/asar-integrity.md)). The packaged smoke test reads the Fuses back from every build and fails on any difference (`scripts/smoke-packaged.ts`); verified on macOS arm64, including a negative test with one Fuse flipped.
+- With `EnableNodeCliInspectArguments` off, Playwright cannot drive a packaged app. Owner decision (Phase 3): the packaged smoke test runs the app without Playwright and observes its log; end-to-end tests stay on the unfused electron-vite build. The Fuse is never weakened for a test (ADR 0007).
+- The app quits through Electron's normal path on SIGTERM, SIGINT and SIGHUP (`src/main/app/process-events.ts`), so `will-quit` runs (logs flushed, the database closed once it exists).

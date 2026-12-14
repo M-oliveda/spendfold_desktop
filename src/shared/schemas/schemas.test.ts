@@ -75,13 +75,25 @@ describe("logWriteSchema", () => {
 
 describe("preferencesSchema", () => {
   it("defaults the theme and leaves the language to the OS", () => {
-    expect(preferencesSchema.parse({})).toStrictEqual({ theme: "system" });
+    expect(preferencesSchema.parse({})).toStrictEqual({
+      theme: "system",
+      updateCheck: true,
+    });
+  });
+
+  it("keeps the update check unless the user turned it off", () => {
+    expect(preferencesSchema.parse({ updateCheck: false }).updateCheck).toBe(
+      false
+    );
+    expect(preferencesSchema.safeParse({ updateCheck: "no" }).success).toBe(
+      false
+    );
   });
 
   it("drops unknown keys written by a newer version", () => {
     expect(
       preferencesSchema.parse({ theme: "dark", futureOption: true })
-    ).toStrictEqual({ theme: "dark" });
+    ).toStrictEqual({ theme: "dark", updateCheck: true });
   });
 
   it("accepts saved window bounds", () => {

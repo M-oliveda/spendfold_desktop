@@ -17,6 +17,8 @@ export default defineConfig({
             "src/main/**/*.test.ts",
             "src/preload/**/*.test.ts",
             "src/shared/**/*.test.ts",
+            // Build and release tooling logic (MASTERPLAN section 10).
+            "scripts/lib/**/*.test.ts",
           ],
         },
       },
@@ -36,12 +38,14 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, "e2e/**", "out/**"],
     coverage: {
       provider: "v8",
-      include: ["src/**/*.{ts,tsx}"],
+      // scripts/ entry points stay thin; their logic lives in scripts/lib/.
+      include: ["src/**/*.{ts,tsx}", "scripts/lib/**/*.ts"],
       // File-level exclusions only (MASTERPLAN section 7). Every entry says
       // why; never add one to reach 100%, and never use inline ignores.
       exclude: [
         // Tests and test-only helpers.
         "src/**/*.test.{ts,tsx}",
+        "scripts/lib/**/*.test.ts",
         "src/renderer/src/test/**",
         // Type-only modules: nothing runs.
         "src/**/*.d.ts",

@@ -15,3 +15,4 @@ When a file is added or its text changes, set its locale back to "Pending review
 
 - Phase 2 (2026-12-10) created the four locales: `common.appName`, `app.author` (D2), the messages for every error code defined so far plus `errors.unknown` (the fallback for a code with no message), and `help.title`.
 - Phase 2 spike (2026-12-10) added the storage error messages `errors.SPF-1001` to `errors.SPF-1005` in all four locales.
+- Phase 3 (2026-12-12) added the update dialogs `app.updater.*` (available, later, downloaded) in all four locales; `es`, `fr` and `pt` are drafts pending the owner's review.

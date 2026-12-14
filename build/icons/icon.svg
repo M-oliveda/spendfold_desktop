@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Rounded square with the macOS safe-area inset (824px tile, 100px margin). -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#22333B"/>
+  <!-- Receipt: folded top-right corner, zigzag tear at the bottom. -->
+  <path d="M332 236 H592 L692 336 V748
+           L656 784 L620 748 L584 784 L548 748 L512 784
+           L476 748 L440 784 L404 748 L368 784 L332 748 Z"
+        fill="#EAE0D5"/>
+  <!-- The fold. -->
+  <path d="M592 236 V312 Q592 336 616 336 H692 Z" fill="#C6AC8F"/>
+  <!-- Line items and a total. -->
+  <rect x="392" y="352" width="148" height="28" rx="14" fill="#5E503F"/>
+  <rect x="392" y="428" width="240" height="24" rx="12" fill="#C6AC8F"/>
+  <rect x="392" y="492" width="200" height="24" rx="12" fill="#C6AC8F"/>
+  <rect x="392" y="556" width="240" height="24" rx="12" fill="#C6AC8F"/>
+  <rect x="392" y="628" width="240" height="8" rx="4" fill="#5E503F"/>
+  <rect x="512" y="660" width="120" height="32" rx="16" fill="#22333B"/>
+</svg>

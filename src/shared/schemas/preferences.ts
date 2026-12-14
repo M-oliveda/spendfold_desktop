@@ -29,6 +29,8 @@ export const preferencesSchema = z.object({
   /** Absent until the user picks one; the OS language applies until then. */
   language: languageSchema.optional(),
   theme: z.enum(THEMES).default("system"),
+  /** Check for updates at startup (MASTERPLAN 2.4, 4.12); Settings in Phase 9. */
+  updateCheck: z.boolean().default(true),
   window: windowStateSchema.optional(),
 });
 
