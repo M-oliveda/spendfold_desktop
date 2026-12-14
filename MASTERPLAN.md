@@ -174,7 +174,7 @@ flowchart LR
 
 - Every `BrowserWindow`: `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, `webSecurity: true`, `spellcheck` per locale, no `@electron/remote`.
 - The renderer loads from a custom privileged scheme **`app://spendfold/`** (registered with `protocol.handle`) instead of `file://`. Paths resolve only inside the packaged renderer folder (path traversal rejected).
-- **Content-Security-Policy** set on every response of `app://`: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. Fonts are bundled (`@fontsource`), no remote resources. **Dev mode** (`npm run dev`, owner decision in Phase 2) sends the same policy from the Vite dev server plus a nonce, new per dev server start, on `script-src` and `style-src` (Vite's `html.cspNonce` puts it on every script and style it injects) and `connect-src 'self'` for hot reload; never `'unsafe-inline'` or `'unsafe-eval'` (ADR 0005). Because `script-src` forbids `eval`, Zod runs with `z.config({ jitless: true })` (as in `moliveda_web`), and no dependency may inject `<style>` elements at runtime: the Phase 2 spike found Recharts clean, Base UI clean with `CSPProvider disableStyleElements`, and `sonner` always injecting a blocked `<style>` (choice for Phase 4, ADR 0005).
+- **Content-Security-Policy** set on every response of `app://`: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. Fonts are bundled (`@fontsource`), no remote resources. **Dev mode** (`npm run dev`, owner decision in Phase 2) sends the same policy from the Vite dev server plus a nonce, new per dev server start, on `script-src` and `style-src` (Vite's `html.cspNonce` puts it on every script and style it injects) and `connect-src 'self'` for hot reload; never `'unsafe-inline'` or `'unsafe-eval'` (ADR 0005). Because `script-src` forbids `eval`, Zod runs with `z.config({ jitless: true })` (as in `moliveda_web`), and no dependency may inject `<style>` elements at runtime: the Phase 2 spike found Recharts clean, Base UI clean with `CSPProvider disableStyleElements`, and `sonner` always injecting a blocked `<style>`, so toasts use Base UI's Toast (owner decision, Phase 4, ADR 0005).
 - Navigation locked: `will-navigate` and `will-redirect` denied outside `app://spendfold/`; `setWindowOpenHandler` denies every popup and opens only allow-listed `https://` links (the GitHub repository and releases) with `shell.openExternal`.
 - `session.setPermissionRequestHandler` and `setPermissionCheckHandler` deny everything (no camera, microphone, notifications from web content, geolocation).
 - **Electron Fuses** (electron-builder's `electronFuses` at packaging, ADR 0005): `RunAsNode` off, `EnableNodeOptionsEnvironmentVariable` off, `EnableNodeCliInspectArguments` off, `EnableCookieEncryption` on, `EnableEmbeddedAsarIntegrityValidation` on (enforced on macOS and Windows), `OnlyLoadAppFromAsar` on, `LoadBrowserProcessSpecificV8Snapshot` off, `GrantFileProtocolExtraPrivileges` off (added in Phase 3: the renderer never uses `file://`). The packaged smoke test reads them back from every build.
@@ -282,7 +282,7 @@ Documents/Spendfold/              (production)
 | `/settings`             | Language, theme, currency, report title, auto-lock, update check, data folder, export and import data, change own password                                                                                                                                                                                                                                                                                   |
 | `/help/*`               | Help center (4.9)                                                                                                                                                                                                                                                                                                                                                                                            |
 
-Layout: origin-ui sidebar (collapsible), header with breadcrumbs and the command palette, `sonner` toasts for results, confirmation dialogs for destructive actions, a guard that asks before leaving a form with unsaved changes (replaces SaGip's "¿Desea salir?" prompts). Minimum window size 1024 × 700; size and position are remembered. Native application menu with the same commands (required on macOS) and translated labels.
+Layout: origin-ui sidebar (collapsible), header with breadcrumbs and the command palette, Base UI toasts for results, confirmation dialogs for destructive actions, a guard that asks before leaving a form with unsaved changes (replaces SaGip's "¿Desea salir?" prompts). Minimum window size 1024 × 700; size and position are remembered. Native application menu with the same commands (required on macOS) and translated labels.
 
 ### 4.7 Money and dates (`src/shared/`)
 
@@ -394,6 +394,7 @@ spendfold_desktop/
 ├── docker-compose.yaml · Dockerfile
 ├── electron.vite.config.ts · electron-builder.yml · drizzle.config.ts
 ├── eslint.config.mts · playwright.config.ts · vitest.config.ts · stryker.config.json
+├── aliases.config.ts                # renderer import aliases (@/, @shared/) for Vite, Vitest and ESLint
 └── tsconfig.json · tsconfig.node.json · tsconfig.web.json
 ```
 
@@ -637,18 +638,20 @@ Done when: a blank secure window opens on all three OS in CI and `npm run verify
 ### Phase 3: Packaging and delivery
 
 - [x] `electron-builder.yml` (NSIS assisted with install-mode page, dmg and zip x64 and arm64, AppImage, deb), icons, Fuses, ASAR integrity, `asarUnpack` for native modules.
-- [ ] `build-artifacts.yml`, `release-rc.yml`, `release.yml`, packaged smoke test; resolve O3.
-- [ ] Updater (Windows and Linux auto, macOS and deb notify-only) and the unsigned-install runbook.
-- [ ] CI check that the electron-vite output and packaged ASAR contain no seed code (section 8.1).
-- [ ] Resolve how the packaged smoke test and any packaged end-to-end test reach the app once the `EnableNodeCliInspectArguments` Fuse is off: Playwright's `_electron.launch` needs `--inspect` (section 13). Never weaken the Fuse to make tests pass.
+- [x] `build-artifacts.yml`, `release-rc.yml`, `release.yml`, packaged smoke test; resolve O3.
+- [x] Updater (Windows and Linux auto, macOS and deb notify-only) and the unsigned-install runbook.
+- [x] CI check that the electron-vite output and packaged ASAR contain no seed code (section 8.1).
+- [x] Resolve how the packaged smoke test and any packaged end-to-end test reach the app once the `EnableNodeCliInspectArguments` Fuse is off: Playwright's `_electron.launch` needs `--inspect` (section 13). Never weaken the Fuse to make tests pass.
 
 Done when: a PR produces downloadable installers for the three OS and a test `release/0.1.0` produces a pre-release. The `release/0.1.0` check is deferred until the Phase 3 pull request is merged (owner decision, 2026-12-12): it is the one exception to one branch per phase (`AGENTS.md`).
 
 ### Phase 4: Design system and shell
 
-- [ ] Copy origin-ui components and tokens; adapt away from Next.js (theme provider synced with `nativeTheme`, no `next/*` imports); bundled fonts.
-- [ ] Layout: sidebar, header, breadcrumbs, command palette, toasts, unsaved-changes guard, error boundary, native menu.
-- [ ] Theme and language switching; visual snapshots.
+- [x] Copy origin-ui components and tokens; adapt away from Next.js (theme provider synced with `nativeTheme`, no `next/*` imports); bundled fonts.
+- [x] Layout: sidebar, header, breadcrumbs, command palette, toasts, unsaved-changes guard, error boundary, native menu.
+- [x] Theme and language switching; visual snapshots.
+
+Owner decisions (2026-12-14): Base UI's Toast instead of `sonner`; only the components the shell uses are copied, later phases copy theirs; the sidebar, palette and native "Go" menu list only built screens (`src/shared/navigation.ts`); `preferences:get` and `preferences:update` are `PUBLIC`; the renderer imports through the aliases `@/` (`src/renderer/src`) and `@shared/` (`src/shared`), while main, preload and shared keep relative imports because scripts run them under Node (O4). The command palette is built on Base UI because `cmdk` needs `@radix-ui/*` (ADR 0005). Visual snapshots are taken in the Linux e2e container only.
 
 ### Phase 5: Security, accounts and sessions
 
@@ -703,7 +706,7 @@ Done when: a PR produces downloadable installers for the three OS and a test `re
 | 100% coverage on Electron glue                                                                             | Thin bootstrap files excluded and covered by end-to-end tests; logic kept in Electron-free services                                                                                                                                                                                         |
 | Translation quality in 4 locales                                                                           | Owner review tracked in `locales/REVIEW.md`; missing-key test                                                                                                                                                                                                                               |
 | Name confusion with similarly named apps (Fold, Spendful)                                                  | Distinct name chosen (O1); recheck app stores and GitHub before `1.0.0`                                                                                                                                                                                                                     |
-| A UI dependency needs inline styles or `eval` under the strict CSP                                         | Phase 2 spike done: Recharts clean, Base UI clean with `CSPProvider disableStyleElements`, `sonner` injects a blocked `<style>` (Phase 4 choice); Zod `jitless`; replace the dependency rather than loosen the CSP (ADR 0005)                                                               |
+| A UI dependency needs inline styles or `eval` under the strict CSP                                         | Phase 2 spike done: Recharts clean, Base UI clean with `CSPProvider disableStyleElements`, `sonner` injects a blocked `<style>`, so Base UI's Toast replaces it (Phase 4); Zod `jitless`; replace the dependency rather than loosen the CSP (ADR 0005)                                      |
 | Electron security releases                                                                                 | Pinned version, Dependabot, weekly check in `scheduled.yml`                                                                                                                                                                                                                                 |
 | Fuses stop Playwright from driving a packaged app (`EnableNodeCliInspectArguments` off blocks `--inspect`) | Resolved in Phase 3: end-to-end tests run on the unfused electron-vite build; packaged builds are checked by a smoke test that does not use Playwright (ADR 0007). The Fuse is never weakened                                                                                               |
 
