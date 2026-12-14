@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { appInfoSchema } from "./app.ts";
 import { LOG_MESSAGE_MAX_LENGTH, logWriteSchema } from "./log.ts";
-import { preferencesSchema } from "./preferences.ts";
+import { menuCommandSchema } from "./menu.ts";
+import {
+  preferencesSchema,
+  preferencesUpdateSchema,
+  uiPreferencesSchema,
+} from "./preferences.ts";
 
 describe("appInfoSchema", () => {
   const info = {
@@ -78,6 +83,7 @@ describe("preferencesSchema", () => {
     expect(preferencesSchema.parse({})).toStrictEqual({
       theme: "system",
       updateCheck: true,
+      sidebarCollapsed: false,
     });
   });
 
@@ -93,7 +99,11 @@ describe("preferencesSchema", () => {
   it("drops unknown keys written by a newer version", () => {
     expect(
       preferencesSchema.parse({ theme: "dark", futureOption: true })
-    ).toStrictEqual({ theme: "dark", updateCheck: true });
+    ).toStrictEqual({
+      theme: "dark",
+      updateCheck: true,
+      sidebarCollapsed: false,
+    });
   });
 
   it("accepts saved window bounds", () => {
@@ -115,5 +125,45 @@ describe("preferencesSchema", () => {
     expect(
       preferencesSchema.safeParse({ window: { ...base, x: 1.5 } }).success
     ).toBe(false);
+  });
+});
+
+describe("uiPreferencesSchema and preferencesUpdateSchema", () => {
+  it("accepts the renderer's view of the preferences, nothing more", () => {
+    const view = { theme: "dark", language: "pt", sidebarCollapsed: true };
+    expect(uiPreferencesSchema.parse(view)).toStrictEqual(view);
+    expect(
+      uiPreferencesSchema.safeParse({ ...view, updateCheck: false }).success
+    ).toBe(false);
+  });
+
+  it("accepts a partial change and refuses an empty or unknown one", () => {
+    expect(preferencesUpdateSchema.parse({ theme: "light" })).toStrictEqual({
+      theme: "light",
+    });
+    expect(preferencesUpdateSchema.safeParse({}).success).toBe(false);
+    expect(preferencesUpdateSchema.safeParse({ window: {} }).success).toBe(
+      false
+    );
+    expect(preferencesUpdateSchema.safeParse({ theme: "blue" }).success).toBe(
+      false
+    );
+  });
+});
+
+describe("menuCommandSchema", () => {
+  it("accepts the menu's commands and known screens only", () => {
+    expect(
+      menuCommandSchema.parse({ command: "navigate", route: "about" })
+    ).toStrictEqual({ command: "navigate", route: "about" });
+    expect(
+      menuCommandSchema.safeParse({ command: "toggleSidebar" }).success
+    ).toBe(true);
+    expect(
+      menuCommandSchema.safeParse({ command: "navigate", route: "x" }).success
+    ).toBe(false);
+    expect(menuCommandSchema.safeParse({ command: "quit" }).success).toBe(
+      false
+    );
   });
 });

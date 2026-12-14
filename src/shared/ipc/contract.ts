@@ -1,5 +1,10 @@
 import { appInfoSchema } from "../schemas/app.ts";
 import { logWriteResultSchema, logWriteSchema } from "../schemas/log.ts";
+import { menuCommandSchema } from "../schemas/menu.ts";
+import {
+  preferencesUpdateSchema,
+  uiPreferencesSchema,
+} from "../schemas/preferences.ts";
 import { z } from "../zod.ts";
 
 import type { Role } from "../roles.ts";
@@ -41,11 +46,26 @@ export const ipcContract = {
     output: logWriteResultSchema,
     access: "PUBLIC",
   },
+  // Theme, language and sidebar are app-wide and needed before sign-in
+  // (setup wizard, lock screen), so they are PUBLIC (owner decision, Phase 4).
+  "preferences:get": {
+    input: z.undefined(),
+    output: uiPreferencesSchema,
+    access: "PUBLIC",
+  },
+  "preferences:update": {
+    input: preferencesUpdateSchema,
+    output: uiPreferencesSchema,
+    access: "PUBLIC",
+  },
 } as const satisfies Readonly<Record<IpcChannel, IChannelSpec>>;
 
 /** Every one-way event (main → renderer). */
 export const ipcEvents = {
   "session:locked": { payload: z.undefined() },
+  /** Sent after every change, whether the page or the native menu made it. */
+  "preferences:changed": { payload: uiPreferencesSchema },
+  "menu:command": { payload: menuCommandSchema },
 } as const satisfies Readonly<Record<IpcEvent, IEventSpec>>;
 
 /** The contract's type. */

@@ -25,6 +25,7 @@ describe("preload", () => {
       "app",
       "log",
       "on",
+      "preferences",
     ]);
   });
 

@@ -51,7 +51,9 @@ describe("IPC contract", () => {
     expectTypeOf<
       Parameters<SpendfoldApi["on"]["sessionLocked"]>[0]
     >().toEqualTypeOf<(payload: undefined) => void>();
-    expectTypeOf<IpcChannel>().toEqualTypeOf<"app:getInfo" | "log:write">();
+    expectTypeOf<IpcChannel>().toEqualTypeOf<
+      "app:getInfo" | "log:write" | "preferences:get" | "preferences:update"
+    >();
   });
 });
 

@@ -361,6 +361,7 @@ describe("runSeed", () => {
       language: "en",
       theme: "system",
       updateCheck: true,
+      sidebarCollapsed: false,
     });
     expect(await readJson(join(dir, SEED_MANIFEST))).toStrictEqual({
       seedVersion: SEED_VERSION,

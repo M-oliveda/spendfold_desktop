@@ -1,3 +1,5 @@
+import { REPOSITORY_URL } from "../../shared/links.ts";
+
 import type { ILogger } from "../lib/logger.ts";
 
 /**
@@ -5,8 +7,7 @@ import type { ILogger } from "../lib/logger.ts";
  * project's repository, its releases and its issues. Everything else is
  * refused.
  */
-export const EXTERNAL_URL_PREFIX =
-  "https://github.com/M-oliveda/spendfold_desktop";
+export const EXTERNAL_URL_PREFIX = REPOSITORY_URL;
 
 /** Tells whether `url` may be opened in the system browser. */
 export function isAllowedExternalUrl(url: string): boolean {
