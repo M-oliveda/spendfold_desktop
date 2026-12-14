@@ -1,10 +1,10 @@
-import type { ErrorCode } from "../../../shared/errors.ts";
+import type { ErrorCode } from "@shared/errors.ts";
 import type {
   ErrorParams,
   IErrorData,
   IValidationIssue,
   Result,
-} from "../../../shared/ipc/envelope.ts";
+} from "@shared/ipc/envelope.ts";
 
 /**
  * A failed IPC call, as TanStack Query sees it. The UI shows the translated

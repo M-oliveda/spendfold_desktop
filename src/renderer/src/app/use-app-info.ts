@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { unwrap } from "../lib/ipc.ts";
+import { unwrap } from "@/lib/ipc.ts";
 
-import type { AppInfo } from "../../../shared/schemas/app.ts";
+import type { AppInfo } from "@shared/schemas/app.ts";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 /** The query key of `app:getInfo`. */

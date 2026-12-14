@@ -13,5 +13,80 @@
       "restart": "Restart now",
       "onQuit": "Install when I quit"
     }
+  },
+  "menu": {
+    "file": "File",
+    "edit": "Edit",
+    "view": "View",
+    "go": "Go",
+    "window": "Window",
+    "help": "Help",
+    "about": "About Spendfold",
+    "services": "Services",
+    "hide": "Hide Spendfold",
+    "hideOthers": "Hide Others",
+    "showAll": "Show All",
+    "quit": "Quit Spendfold",
+    "closeWindow": "Close Window",
+    "undo": "Undo",
+    "redo": "Redo",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select All",
+    "commandPalette": "Command Palette…",
+    "toggleSidebar": "Toggle Sidebar",
+    "resetZoom": "Actual Size",
+    "zoomIn": "Zoom In",
+    "zoomOut": "Zoom Out",
+    "fullScreen": "Toggle Full Screen",
+    "reload": "Reload",
+    "toggleDevTools": "Toggle Developer Tools",
+    "openLogs": "Open Logs Folder",
+    "github": "Spendfold on GitHub"
+  },
+  "unsaved": {
+    "message": "You have unsaved changes",
+    "detail": "If you leave now, your changes will be lost.",
+    "leave": "Leave without saving",
+    "stay": "Stay"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "navigation": "Main navigation",
+    "breadcrumb": "Breadcrumb",
+    "search": "Search commands…",
+    "preferences": "Theme and language",
+    "dismiss": "Dismiss",
+    "goToDashboard": "Go to the dashboard",
+    "preferenceNotSaved": "The preference could not be saved",
+    "notifications": "Notifications"
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Type a command or search…",
+    "empty": "No results found.",
+    "hint": "Use the arrow keys to choose a command and Enter to run it.",
+    "theme": "Theme: {{theme}}",
+    "groups": {
+      "go": "Go to",
+      "view": "View"
+    }
+  },
+  "dashboard": {
+    "placeholder": "Your spending overview will appear here."
+  },
+  "about": {
+    "version": "Version {{version}}",
+    "license": "Spendfold is free software, released under the GNU Affero General Public License version 3.",
+    "source": "Source code on GitHub"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This screen does not exist."
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "reload": "Reload"
   }
 }

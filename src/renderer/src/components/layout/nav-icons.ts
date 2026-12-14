@@ -1,0 +1,10 @@
+import { InfoIcon, LayoutDashboardIcon } from "lucide-react";
+
+import type { NavRouteId } from "@shared/navigation.ts";
+import type { LucideIcon } from "lucide-react";
+
+/** The icon of each screen in the sidebar and the command palette. */
+export const NAV_ICONS: Readonly<Record<NavRouteId, LucideIcon>> = {
+  dashboard: LayoutDashboardIcon,
+  about: InfoIcon,
+};

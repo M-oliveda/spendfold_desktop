@@ -63,6 +63,18 @@ const APP_INFO = {
   regionalLocale: "en-US",
 } as const;
 
+const UI_PREFERENCES = {
+  theme: "system",
+  language: "en",
+  sidebarCollapsed: false,
+} as const;
+
+// The channels these tests do not exercise, so every handler set is complete.
+const OTHER_HANDLERS = {
+  "preferences:get": () => UI_PREFERENCES,
+  "preferences:update": () => UI_PREFERENCES,
+};
+
 const TRUSTED_FRAME = { origin: "app://spendfold" };
 const TRUSTED: IIpcInvokeEvent = { senderFrame: TRUSTED_FRAME };
 
@@ -98,6 +110,7 @@ function setup(
     handlers: {
       "app:getInfo": () => APP_INFO,
       "log:write": () => ({ accepted: true }),
+      ...OTHER_HANDLERS,
       ...overrides.handlers,
     },
     isTrustedSender: (frame) => frame === TRUSTED_FRAME,
@@ -217,6 +230,7 @@ describe("createIpcRouter", () => {
         handlers: {
           "app:getInfo": () => APP_INFO,
           "log:write": () => ({ accepted: true }),
+          ...OTHER_HANDLERS,
         },
         isTrustedSender: () => true,
         session: { current: () => null },
@@ -348,6 +362,7 @@ describe("createIpcRouter", () => {
       handlers: {
         "app:getInfo": () => APP_INFO,
         "log:write": () => ({ accepted: true }),
+        ...OTHER_HANDLERS,
       },
       isTrustedSender: () => true,
       session: { current: () => null },

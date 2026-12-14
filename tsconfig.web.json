@@ -5,7 +5,11 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "types": ["vite/client", "@testing-library/jest-dom/vitest"],
-    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.web.tsbuildinfo"
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.web.tsbuildinfo",
+    "paths": {
+      "@/*": ["./src/renderer/src/*"],
+      "@shared/*": ["./src/shared/*"]
+    }
   },
   "include": [
     "src/renderer/src/**/*.ts",

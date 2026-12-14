@@ -7,10 +7,20 @@ import type * as channels from "../shared/ipc/channels.ts";
 describe("createSpendfoldApi", () => {
   it("groups one method per channel by namespace, plus on", () => {
     const api = createSpendfoldApi(vi.fn(), vi.fn());
-    expect(Object.keys(api).sort()).toStrictEqual(["app", "log", "on"]);
+    expect(Object.keys(api).sort()).toStrictEqual([
+      "app",
+      "log",
+      "on",
+      "preferences",
+    ]);
     expect(Object.keys(api.app)).toStrictEqual(["getInfo"]);
     expect(Object.keys(api.log)).toStrictEqual(["write"]);
-    expect(Object.keys(api.on)).toStrictEqual(["sessionLocked"]);
+    expect(Object.keys(api.preferences)).toStrictEqual(["get", "update"]);
+    expect(Object.keys(api.on)).toStrictEqual([
+      "sessionLocked",
+      "preferencesChanged",
+      "menuCommand",
+    ]);
   });
 
   it("freezes the API and every group", () => {

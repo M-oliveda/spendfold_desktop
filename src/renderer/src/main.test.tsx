@@ -1,39 +1,33 @@
 import { act, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SpendfoldApi } from "../../shared/ipc/api.ts";
-import type { Result } from "../../shared/ipc/envelope.ts";
-import type { AppInfo } from "../../shared/schemas/app.ts";
-
-const APP_INFO: AppInfo = {
-  version: "0.1.0",
-  env: "local",
-  platform: "linux",
-  language: "es",
-  regionalLocale: "es-AR",
-};
-
-function fakeApi(result: Result<AppInfo>): SpendfoldApi {
-  return {
-    app: { getInfo: vi.fn(() => Promise.resolve(result)) },
-    log: { write: vi.fn() },
-    on: { sessionLocked: vi.fn() },
-  };
-}
+import {
+  createFakeApi,
+  stubColorScheme,
+  TEST_APP_INFO,
+  TEST_PREFERENCES,
+} from "./test/fake-api.ts";
 
 describe("main", () => {
   beforeEach(() => {
     vi.resetModules();
     document.body.innerHTML = "";
     document.documentElement.lang = "";
+    document.documentElement.className = "";
+    stubColorScheme(true);
   });
 
   afterEach(() => {
     document.body.innerHTML = "";
+    window.location.hash = "";
   });
 
-  it("mounts the app into #root in main's language", async () => {
-    vi.stubGlobal("spendfold", fakeApi({ ok: true, data: APP_INFO }));
+  it("mounts the app into #root in main's language and theme", async () => {
+    const fake = createFakeApi({
+      appInfo: { ...TEST_APP_INFO, language: "es" },
+      preferences: { ...TEST_PREFERENCES, language: "es" },
+    });
+    vi.stubGlobal("spendfold", fake.api);
     const root = document.createElement("div");
     root.id = "root";
     document.body.append(root);
@@ -44,10 +38,14 @@ describe("main", () => {
 
     expect(await screen.findByRole("main")).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("es");
+    expect(document.documentElement).toHaveClass("dark");
+    expect(
+      await screen.findByRole("heading", { name: "Panel" })
+    ).toBeInTheDocument();
   });
 
   it("falls back to English when main cannot answer", async () => {
-    vi.stubGlobal("spendfold", fakeApi({ ok: true, data: APP_INFO }));
+    vi.stubGlobal("spendfold", createFakeApi().api);
     const root = document.createElement("div");
     root.id = "root";
     document.body.append(root);
@@ -55,12 +53,16 @@ describe("main", () => {
     document.documentElement.lang = "";
     const container = document.createElement("div");
     document.body.append(container);
+    const failing = createFakeApi();
+    const failure = {
+      ok: false as const,
+      error: { code: "SPF-9001" as const },
+    };
+    vi.mocked(failing.api.app.getInfo).mockResolvedValue(failure);
+    vi.mocked(failing.api.preferences.get).mockResolvedValue(failure);
 
     await act(async () => {
-      await mountApp(
-        container,
-        fakeApi({ ok: false, error: { code: "SPF-9001" } })
-      );
+      await mountApp(container, failing.api);
     });
 
     expect(document.documentElement.lang).toBe("en");

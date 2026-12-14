@@ -31,8 +31,41 @@ export const preferencesSchema = z.object({
   theme: z.enum(THEMES).default("system"),
   /** Check for updates at startup (MASTERPLAN 2.4, 4.12); Settings in Phase 9. */
   updateCheck: z.boolean().default(true),
+  /** The sidebar is collapsed to icons (MASTERPLAN 4.6). */
+  sidebarCollapsed: z.boolean().default(false),
   window: windowStateSchema.optional(),
 });
 
 /** The app-wide preferences. */
 export type Preferences = z.infer<typeof preferencesSchema>;
+
+/** Validates a color theme. */
+export const themeSchema = z.enum(THEMES);
+
+/**
+ * The preferences the renderer reads (`preferences:get`) and is told about
+ * (`preferences:changed`). The language is always resolved: the saved one,
+ * else the OS language, else English. Window bounds and the update switch
+ * stay in main.
+ */
+export const uiPreferencesSchema = z.strictObject({
+  theme: themeSchema,
+  language: languageSchema,
+  sidebarCollapsed: z.boolean(),
+});
+
+/** The preferences the renderer reads. */
+export type UiPreferences = z.infer<typeof uiPreferencesSchema>;
+
+/**
+ * A change to the renderer-facing preferences (`preferences:update`): one or
+ * more fields, nothing else.
+ */
+export const preferencesUpdateSchema = uiPreferencesSchema
+  .partial()
+  .refine((patch) => Object.keys(patch).length > 0, {
+    error: "Nothing to update",
+  });
+
+/** A change to the renderer-facing preferences. */
+export type PreferencesUpdate = z.infer<typeof preferencesUpdateSchema>;

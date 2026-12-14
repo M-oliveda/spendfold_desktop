@@ -6,7 +6,12 @@
  * Names are `<namespace>:<method>`. The preload exposes a channel as
  * `window.spendfold.<namespace>.<method>(input)`.
  */
-export const IPC_CHANNELS = ["app:getInfo", "log:write"] as const;
+export const IPC_CHANNELS = [
+  "app:getInfo",
+  "log:write",
+  "preferences:get",
+  "preferences:update",
+] as const;
 
 /** A request channel (renderer → main, with a reply). */
 export type IpcChannel = (typeof IPC_CHANNELS)[number];
@@ -15,7 +20,11 @@ export type IpcChannel = (typeof IPC_CHANNELS)[number];
  * One-way event names (main → renderer). The preload exposes an event as
  * `window.spendfold.on.<namespace><Method>(listener)`.
  */
-export const IPC_EVENTS = ["session:locked"] as const;
+export const IPC_EVENTS = [
+  "session:locked",
+  "preferences:changed",
+  "menu:command",
+] as const;
 
 /** A one-way event (main → renderer). */
 export type IpcEvent = (typeof IPC_EVENTS)[number];

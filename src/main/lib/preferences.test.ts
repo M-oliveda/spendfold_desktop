@@ -45,7 +45,11 @@ describe("createPreferencesStore", () => {
   it("starts from the defaults when the file is missing, silently", () => {
     const logger = fakeLogger();
     const store = createPreferencesStore({ file: FILE, fs: fakeFs(), logger });
-    expect(store.get()).toStrictEqual({ theme: "system", updateCheck: true });
+    expect(store.get()).toStrictEqual({
+      theme: "system",
+      updateCheck: true,
+      sidebarCollapsed: false,
+    });
     expect(logger.warn).not.toHaveBeenCalled();
   });
 
@@ -60,6 +64,7 @@ describe("createPreferencesStore", () => {
       language: "fr",
       theme: "dark",
       updateCheck: true,
+      sidebarCollapsed: false,
     });
   });
 
@@ -67,7 +72,11 @@ describe("createPreferencesStore", () => {
     const logger = fakeLogger();
     const fs = fakeFs({ [FILE]: '{"theme":"neon"}' });
     const store = createPreferencesStore({ file: FILE, fs, logger });
-    expect(store.get()).toStrictEqual({ theme: "system", updateCheck: true });
+    expect(store.get()).toStrictEqual({
+      theme: "system",
+      updateCheck: true,
+      sidebarCollapsed: false,
+    });
     expect(logger.warn).toHaveBeenCalledWith(
       "preferences.json is invalid; using defaults"
     );
@@ -77,7 +86,11 @@ describe("createPreferencesStore", () => {
     const logger = fakeLogger();
     const fs = fakeFs({ [FILE]: "{oops" });
     const store = createPreferencesStore({ file: FILE, fs, logger });
-    expect(store.get()).toStrictEqual({ theme: "system", updateCheck: true });
+    expect(store.get()).toStrictEqual({
+      theme: "system",
+      updateCheck: true,
+      sidebarCollapsed: false,
+    });
     expect(logger.warn).toHaveBeenCalledWith(
       "preferences.json cannot be read; using defaults",
       expect.objectContaining({ error: expect.any(SyntaxError) as unknown })
@@ -109,6 +122,7 @@ describe("createPreferencesStore", () => {
       language: "es",
       theme: "system",
       updateCheck: true,
+      sidebarCollapsed: false,
     });
     expect(store.get()).toBe(next);
     expect(fs.mkdirSync).toHaveBeenCalledWith("/data", { recursive: true });
@@ -132,6 +146,10 @@ describe("createPreferencesStore", () => {
         window: { x: 0, y: 0, width: -1, height: 700, maximized: false },
       })
     ).toThrow();
-    expect(store.get()).toStrictEqual({ theme: "system", updateCheck: true });
+    expect(store.get()).toStrictEqual({
+      theme: "system",
+      updateCheck: true,
+      sidebarCollapsed: false,
+    });
   });
 });

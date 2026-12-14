@@ -1,3 +1,23 @@
 {
-  "appName": "Spendfold"
+  "appName": "Spendfold",
+  "nav": {
+    "dashboard": "Painel",
+    "about": "Sobre"
+  },
+  "navGroup": {
+    "help": "Ajuda"
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "pt": "Português"
+  }
 }
