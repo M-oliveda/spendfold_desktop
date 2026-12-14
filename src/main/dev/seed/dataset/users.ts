@@ -6,7 +6,6 @@ import { createInitialData } from "../../../features/setup/initial-data.ts";
 import { updateUser } from "../../../features/users/repository.ts";
 import { createUsersService } from "../../../features/users/service.ts";
 import { createLoginThrottle } from "../../../session/login-throttle.ts";
-import { createSessionStore } from "../../../session/session-store.ts";
 
 import type { Role } from "../../../../shared/roles.ts";
 import type { ISeedContext } from "../run-seed.ts";
@@ -91,37 +90,34 @@ export async function seedUsers(context: ISeedContext): Promise<void> {
     wipe(recovery.bytes);
   }
 
-  const session = createSessionStore({ onLock: () => undefined });
+  // `admin` stays signed in for the later steps; runSeed locks at the end.
+  const { session } = context;
   session.begin(created.user, created.handle, dek);
-  try {
-    const users = createUsersService({
-      keyringFile: files.keyringFile,
-      session,
-      throttle: createLoginThrottle(clock),
-      clock,
-      kdf: context.kdf,
+  const users = createUsersService({
+    keyringFile: files.keyringFile,
+    session,
+    throttle: createLoginThrottle(clock),
+    clock,
+    kdf: context.kdf,
+  });
+  for (const user of OTHER_USERS) {
+    const row = await users.create({
+      username: user.username,
+      displayName: user.displayName,
+      role: user.role,
+      temporaryPassword: options.password,
     });
-    for (const user of OTHER_USERS) {
-      const row = await users.create({
-        username: user.username,
-        displayName: user.displayName,
-        role: user.role,
-        temporaryPassword: options.password,
-      });
-      if (!user.mustChangePassword) {
-        updateUser(
-          session.db(),
-          row.id,
-          { mustChangePassword: false },
-          clock.now().toISOString()
-        );
-      }
-      if (!user.active) {
-        await users.setActive({ id: row.id, active: false });
-      }
+    if (!user.mustChangePassword) {
+      updateUser(
+        session.db(),
+        row.id,
+        { mustChangePassword: false },
+        clock.now().toISOString()
+      );
     }
-    context.count("users", 1 + OTHER_USERS.length);
-  } finally {
-    session.lock("manual");
+    if (!user.active) {
+      await users.setActive({ id: row.id, active: false });
+    }
   }
+  context.count("users", 1 + OTHER_USERS.length);
 }

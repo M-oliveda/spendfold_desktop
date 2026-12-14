@@ -138,7 +138,7 @@ docker compose run --rm dev npm run verify   # every check, in a container
 
 ### Sample data
 
-To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). It holds the encrypted database and keyring with five accounts: `admin`, `editor`, `viewer`, `newhire` (must change the password at the first sign-in) and `former` (inactive, cannot sign in); families, classes and expenses arrive with Phases 6 and 7. Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first (12 to 256 characters): every active seeded account uses it. The recovery key is not printed; sign in as `admin` and create a new one from Users to try the recovery flow.
+To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). It holds the encrypted database and keyring with five accounts: `admin`, `editor`, `viewer`, `newhire` (must change the password at the first sign-in) and `former` (inactive, cannot sign in), 8 families and 30 classes (including an unused family and class to try deleting, accented names and names at the length limits); expenses arrive with Phase 7. Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first (12 to 256 characters): every active seeded account uses it. The recovery key is not printed; sign in as `admin` and create a new one from Users to try the recovery flow.
 
 ```bash
 docker compose run --rm -e SPENDFOLD_DATA_DIR=/app/.local-data dev npm run db:seed   # add --reset to rebuild
