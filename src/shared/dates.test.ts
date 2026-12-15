@@ -4,6 +4,7 @@ import {
   appDateSchema,
   formatDateTime,
   formatIsoDate,
+  fromIsoDate,
   isIsoDate,
   isoDateSchema,
   MAX_DATE,
@@ -127,5 +128,13 @@ describe("periodRange", () => {
     ["last12Months", "2026-03-05", "2025-04-01", "2026-03-31"],
   ] as const)("%s seen from %s is %s to %s", (preset, today, from, to) => {
     expect(periodRange(preset, today)).toStrictEqual({ from, to });
+  });
+});
+
+describe("fromIsoDate", () => {
+  it("is the local midnight of the date, and toLocalIsoDate reverses it", () => {
+    const date = fromIsoDate("2026-02-28");
+    expect(date).toStrictEqual(new Date(2026, 1, 28));
+    expect(toLocalIsoDate(date)).toBe("2026-02-28");
   });
 });

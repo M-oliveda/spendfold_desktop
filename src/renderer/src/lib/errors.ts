@@ -27,6 +27,13 @@ const VALIDATION_MESSAGES = new Set([
   "invalid_recovery_key",
   "recoveryKeyGroupMismatch",
   "mustConfirm",
+  "chooseClass",
+  "amountInvalid",
+  "amountPositive",
+  "dateOutOfRange",
+  "receiptNumberTooLong",
+  "notesTooLong",
+  "rangeReversed",
 ]);
 
 /**

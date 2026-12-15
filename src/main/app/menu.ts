@@ -1,5 +1,6 @@
 import { SUPPORTED_LANGUAGES } from "../../shared/i18n/config.ts";
 import { navLabelKey, visibleRoutes } from "../../shared/navigation.ts";
+import { hasRole } from "../../shared/roles.ts";
 import { THEMES } from "../../shared/schemas/preferences.ts";
 import { EXTERNAL_URL_PREFIX } from "./security.ts";
 
@@ -36,6 +37,7 @@ export interface IMenuOptions {
 
 /** Menu item ids that end-to-end tests click (`getMenuItemById`). */
 export const MENU_IDS = {
+  newExpense: "new-expense",
   lock: "lock",
   commandPalette: "command-palette",
   toggleSidebar: "toggle-sidebar",
@@ -202,6 +204,17 @@ export function buildMenuTemplate(
   const fileMenu: MenuItemConstructorOptions = {
     label: translate("app:menu.file"),
     submenu: [
+      {
+        id: MENU_IDS.newExpense,
+        label: translate("app:menu.newExpense"),
+        accelerator: "CmdOrCtrl+N",
+        // Editors and admins only (MASTERPLAN 4.5); disabled while locked.
+        enabled: options.role !== undefined && hasRole(options.role, "EDITOR"),
+        click: () => {
+          options.sendCommand({ command: "newExpense" });
+        },
+      },
+      separator(),
       {
         id: MENU_IDS.lock,
         label: translate("app:menu.lock"),

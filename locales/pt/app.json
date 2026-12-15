@@ -44,7 +44,8 @@
     "reload": "Recarregar",
     "toggleDevTools": "Ferramentas de desenvolvedor",
     "openLogs": "Abrir pasta de registros",
-    "github": "Spendfold no GitHub"
+    "github": "Spendfold no GitHub",
+    "newExpense": "Nova despesa"
   },
   "unsaved": {
     "message": "Você tem alterações não salvas",
@@ -71,7 +72,8 @@
     "theme": "Tema: {{theme}}",
     "groups": {
       "go": "Ir para",
-      "view": "Exibir"
+      "view": "Exibir",
+      "create": "Criar"
     }
   },
   "dashboard": {
@@ -105,7 +107,14 @@
     "recoveryKeyGroupMismatch": "Isso não corresponde a esse grupo da chave de recuperação.",
     "mustConfirm": "Confirme que você guardou a chave de recuperação.",
     "invalid": "Este valor não é válido.",
-    "chooseFamily": "Escolha uma família."
+    "chooseFamily": "Escolha uma família.",
+    "chooseClass": "Escolha uma classe.",
+    "amountInvalid": "Digite um valor, sem mais casas decimais do que a moeda tem.",
+    "amountPositive": "O valor deve ser maior que zero.",
+    "dateOutOfRange": "Escolha uma data entre 1900 e 2999.",
+    "receiptNumberTooLong": "Use no máximo 64 caracteres.",
+    "notesTooLong": "Use no máximo 1000 caracteres.",
+    "rangeReversed": "O início não pode ser depois do fim."
   },
   "incomplete": {
     "title": "A pasta de dados precisa de atenção",
@@ -302,7 +311,27 @@
       "jpeg": "Imagem JPEG",
       "webp": "Imagem WebP",
       "pdf": "Documento PDF"
-    }
+    },
+    "title": "Anexos",
+    "none": "Nenhum anexo.",
+    "hint": "PNG, JPEG, WebP ou PDF, até {{size}} cada, no máximo {{count}} arquivos. Solte-os aqui ou escolha-os.",
+    "choose": "Escolher arquivos",
+    "full": "Esta despesa já tem o máximo de anexos.",
+    "new": "Novo",
+    "willBeRemoved": "Será removido",
+    "preview": "Visualizar {{name}}",
+    "previewDescription": "Uma visualização do arquivo anexado.",
+    "saveCopy": "Salvar uma cópia de {{name}}",
+    "copySaved": "A cópia foi salva.",
+    "remove": "Remover {{name}}",
+    "keep": "Manter {{name}}",
+    "rejected": "{{name}}: {{reason}}",
+    "loading": "Carregando o arquivo…",
+    "pdfPage": "Página {{page}} de {{count}}",
+    "pdfFailed": "Não é possível mostrar este PDF. Salve uma cópia para abri-lo em outro programa."
+  },
+  "date": {
+    "choose": "Escolha uma data"
   },
   "catalog": {
     "name": "Nome",
@@ -388,5 +417,100 @@
       "submit": "Excluir classe",
       "done": "{{name}} foi excluída."
     }
+  },
+  "expenses": {
+    "caption": "Despesas do período escolhido",
+    "loading": "Carregando despesas…",
+    "loadingOne": "Carregando a despesa…",
+    "empty": {
+      "title": "Nenhuma despesa neste período",
+      "description": "Adicione uma despesa ou escolha outro período.",
+      "readOnly": "Escolha outro período ou peça a um editor para adicionar despesas."
+    },
+    "noClasses": {
+      "title": "Adicione uma classe primeiro",
+      "description": "Cada despesa pertence a uma classe. Crie famílias e classes antes de adicionar despesas."
+    },
+    "create": {
+      "action": "Nova despesa",
+      "title": "Nova despesa",
+      "description": "Registre quanto foi gasto, quando e em quê.",
+      "submit": "Adicionar despesa",
+      "done": "A despesa foi adicionada."
+    },
+    "edit": {
+      "title": "Editar despesa",
+      "description": "Altere a despesa ou seus anexos.",
+      "submit": "Salvar alterações",
+      "done": "A despesa foi salva."
+    },
+    "view": {
+      "title": "Despesa",
+      "description": "A despesa e seus anexos."
+    },
+    "delete": {
+      "action": "Excluir",
+      "title": "Excluir esta despesa?",
+      "description_zero": "A despesa será excluída. Não é possível desfazer.",
+      "description_one": "A despesa e seu anexo serão excluídos. Não é possível desfazer.",
+      "description_other": "A despesa e seus anexos serão excluídos. Não é possível desfazer.",
+      "submit": "Excluir despesa",
+      "done": "A despesa foi excluída."
+    },
+    "fields": {
+      "date": "Data",
+      "family": "Família",
+      "class": "Classe",
+      "amount": "Valor",
+      "receiptNumber": "Número do comprovante",
+      "notes": "Observações",
+      "attachments": "Anexos"
+    },
+    "amountHint": "Digite do jeito que este computador escreve números, por exemplo {{example}}.",
+    "receiptNumberHint": "Opcional, até 64 caracteres.",
+    "notesHint": "Opcional, até 1000 caracteres.",
+    "classPicker": {
+      "placeholder": "Escolha uma classe",
+      "open": "Mostrar classes",
+      "clear": "Limpar a classe",
+      "noMatch": "Nenhuma classe corresponde."
+    },
+    "period": {
+      "label": "Período",
+      "thisMonth": "Este mês",
+      "lastMonth": "Mês passado",
+      "thisYear": "Este ano",
+      "last12Months": "Últimos 12 meses",
+      "custom": "Intervalo personalizado",
+      "from": "De",
+      "to": "Até"
+    },
+    "filters": {
+      "search": "Pesquisar comprovantes e observações",
+      "allClasses": "Todas as classes",
+      "amountMin": "Valor mínimo",
+      "amountMax": "Valor máximo",
+      "attachments": {
+        "any": "Com ou sem anexos",
+        "with": "Com anexos",
+        "without": "Sem anexos"
+      },
+      "clear": "Limpar filtros"
+    },
+    "summary": {
+      "label": "Totais",
+      "count": "Despesas",
+      "total": "Total",
+      "average": "Média",
+      "min": "Menor",
+      "max": "Maior"
+    },
+    "describe": "{{date}}, {{className}}, {{amount}}",
+    "open": "Abrir a despesa de {{expense}}",
+    "printColumn": "Impressão",
+    "hideFromPrint": "Ocultar na impressão: {{expense}}",
+    "hiddenCount_one": "{{formatted}} despesa oculta na impressão.",
+    "hiddenCount_other": "{{formatted}} despesas ocultas na impressão.",
+    "showAllInPrint": "Mostrar todas na impressão"
   }
 }

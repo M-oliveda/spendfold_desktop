@@ -44,7 +44,8 @@
     "reload": "Recharger",
     "toggleDevTools": "Outils de développement",
     "openLogs": "Ouvrir le dossier des journaux",
-    "github": "Spendfold sur GitHub"
+    "github": "Spendfold sur GitHub",
+    "newExpense": "Nouvelle dépense"
   },
   "unsaved": {
     "message": "Vous avez des modifications non enregistrées",
@@ -71,7 +72,8 @@
     "theme": "Thème : {{theme}}",
     "groups": {
       "go": "Aller à",
-      "view": "Affichage"
+      "view": "Affichage",
+      "create": "Créer"
     }
   },
   "dashboard": {
@@ -105,7 +107,14 @@
     "recoveryKeyGroupMismatch": "Cela ne correspond pas à ce groupe de la clé de récupération.",
     "mustConfirm": "Confirmez que vous avez conservé la clé de récupération.",
     "invalid": "Cette valeur n'est pas valide.",
-    "chooseFamily": "Choisissez une famille."
+    "chooseFamily": "Choisissez une famille.",
+    "chooseClass": "Choisissez une classe.",
+    "amountInvalid": "Saisissez un montant, sans plus de décimales que la devise n'en a.",
+    "amountPositive": "Le montant doit être supérieur à zéro.",
+    "dateOutOfRange": "Choisissez une date entre 1900 et 2999.",
+    "receiptNumberTooLong": "Utilisez 64 caractères au maximum.",
+    "notesTooLong": "Utilisez 1000 caractères au maximum.",
+    "rangeReversed": "Le début ne peut pas être après la fin."
   },
   "incomplete": {
     "title": "Le dossier de données nécessite votre attention",
@@ -302,7 +311,27 @@
       "jpeg": "Image JPEG",
       "webp": "Image WebP",
       "pdf": "Document PDF"
-    }
+    },
+    "title": "Pièces jointes",
+    "none": "Aucune pièce jointe.",
+    "hint": "PNG, JPEG, WebP ou PDF, {{size}} au maximum chacun, {{count}} fichiers au plus. Déposez-les ici ou choisissez-les.",
+    "choose": "Choisir des fichiers",
+    "full": "Cette dépense a déjà le nombre maximal de pièces jointes.",
+    "new": "Nouveau",
+    "willBeRemoved": "Sera retirée",
+    "preview": "Aperçu de {{name}}",
+    "previewDescription": "Un aperçu du fichier joint.",
+    "saveCopy": "Enregistrer une copie de {{name}}",
+    "copySaved": "La copie a été enregistrée.",
+    "remove": "Retirer {{name}}",
+    "keep": "Conserver {{name}}",
+    "rejected": "{{name}} : {{reason}}",
+    "loading": "Chargement du fichier…",
+    "pdfPage": "Page {{page}} sur {{count}}",
+    "pdfFailed": "Ce PDF ne peut pas être affiché. Enregistrez une copie pour l'ouvrir dans un autre programme."
+  },
+  "date": {
+    "choose": "Choisissez une date"
   },
   "catalog": {
     "name": "Nom",
@@ -388,5 +417,100 @@
       "submit": "Supprimer la classe",
       "done": "{{name}} a été supprimée."
     }
+  },
+  "expenses": {
+    "caption": "Dépenses de la période choisie",
+    "loading": "Chargement des dépenses…",
+    "loadingOne": "Chargement de la dépense…",
+    "empty": {
+      "title": "Aucune dépense sur cette période",
+      "description": "Ajoutez une dépense ou choisissez une autre période.",
+      "readOnly": "Choisissez une autre période ou demandez à un éditeur d'ajouter des dépenses."
+    },
+    "noClasses": {
+      "title": "Ajoutez d'abord une classe",
+      "description": "Chaque dépense appartient à une classe. Créez des familles et des classes avant d'ajouter des dépenses."
+    },
+    "create": {
+      "action": "Nouvelle dépense",
+      "title": "Nouvelle dépense",
+      "description": "Indiquez combien a été dépensé, quand et pour quoi.",
+      "submit": "Ajouter la dépense",
+      "done": "La dépense a été ajoutée."
+    },
+    "edit": {
+      "title": "Modifier la dépense",
+      "description": "Modifiez la dépense ou ses pièces jointes.",
+      "submit": "Enregistrer",
+      "done": "La dépense a été enregistrée."
+    },
+    "view": {
+      "title": "Dépense",
+      "description": "La dépense et ses pièces jointes."
+    },
+    "delete": {
+      "action": "Supprimer",
+      "title": "Supprimer cette dépense ?",
+      "description_zero": "La dépense sera supprimée. Cette action est irréversible.",
+      "description_one": "La dépense et sa pièce jointe seront supprimées. Cette action est irréversible.",
+      "description_other": "La dépense et ses pièces jointes seront supprimées. Cette action est irréversible.",
+      "submit": "Supprimer la dépense",
+      "done": "La dépense a été supprimée."
+    },
+    "fields": {
+      "date": "Date",
+      "family": "Famille",
+      "class": "Classe",
+      "amount": "Montant",
+      "receiptNumber": "Numéro de reçu",
+      "notes": "Notes",
+      "attachments": "Pièces jointes"
+    },
+    "amountHint": "Saisissez-le comme cet ordinateur écrit les nombres, par exemple {{example}}.",
+    "receiptNumberHint": "Facultatif, 64 caractères au maximum.",
+    "notesHint": "Facultatif, 1000 caractères au maximum.",
+    "classPicker": {
+      "placeholder": "Choisissez une classe",
+      "open": "Afficher les classes",
+      "clear": "Effacer la classe",
+      "noMatch": "Aucune classe ne correspond."
+    },
+    "period": {
+      "label": "Période",
+      "thisMonth": "Ce mois-ci",
+      "lastMonth": "Le mois dernier",
+      "thisYear": "Cette année",
+      "last12Months": "12 derniers mois",
+      "custom": "Période personnalisée",
+      "from": "Du",
+      "to": "Au"
+    },
+    "filters": {
+      "search": "Rechercher dans les reçus et les notes",
+      "allClasses": "Toutes les classes",
+      "amountMin": "Montant minimum",
+      "amountMax": "Montant maximum",
+      "attachments": {
+        "any": "Avec ou sans",
+        "with": "Avec pièces jointes",
+        "without": "Sans pièce jointe"
+      },
+      "clear": "Effacer les filtres"
+    },
+    "summary": {
+      "label": "Totaux",
+      "count": "Dépenses",
+      "total": "Total",
+      "average": "Moyenne",
+      "min": "Plus petite",
+      "max": "Plus grande"
+    },
+    "describe": "{{date}}, {{className}}, {{amount}}",
+    "open": "Ouvrir la dépense du {{expense}}",
+    "printColumn": "Impression",
+    "hideFromPrint": "Masquer à l'impression : {{expense}}",
+    "hiddenCount_one": "{{formatted}} dépense masquée à l'impression.",
+    "hiddenCount_other": "{{formatted}} dépenses masquées à l'impression.",
+    "showAllInPrint": "Tout afficher à l'impression"
   }
 }

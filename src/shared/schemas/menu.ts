@@ -10,6 +10,8 @@ import { z } from "../zod.ts";
 export const menuCommandSchema = z.discriminatedUnion("command", [
   z.strictObject({ command: z.literal("openCommandPalette") }),
   z.strictObject({ command: z.literal("toggleSidebar") }),
+  /** Opens the Expenses screen's side sheet for a new expense. */
+  z.strictObject({ command: z.literal("newExpense") }),
   z.strictObject({
     command: z.literal("navigate"),
     route: z.enum(NAV_ROUTE_IDS),

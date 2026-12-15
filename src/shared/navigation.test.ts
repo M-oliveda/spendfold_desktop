@@ -34,6 +34,7 @@ describe("navigation", () => {
       visibleRoutes(role).map((route) => route.id);
     expect(ids("ADMIN")).toStrictEqual([
       "dashboard",
+      "expenses",
       "families",
       "classes",
       "users",
@@ -41,6 +42,7 @@ describe("navigation", () => {
     ]);
     expect(ids("EDITOR")).toStrictEqual([
       "dashboard",
+      "expenses",
       "families",
       "classes",
       "about",

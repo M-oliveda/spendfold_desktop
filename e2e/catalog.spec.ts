@@ -2,68 +2,19 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { signIn } from "./fixtures/accounts.ts";
+import {
+  answerSaveDialog,
+  createClass,
+  createFamily,
+  open,
+  rowAction,
+} from "./fixtures/catalog.ts";
 import { expect, test } from "./fixtures/electron-app.ts";
 import { clickMenuItem, waitForShell } from "./fixtures/shell.ts";
-
-import type { ElectronApplication, Page } from "@playwright/test";
 
 // Families and classes (MASTERPLAN 4.6 `/families`, `/classes`; Phase 6).
 const TEMPORARY = "temporary password 1";
 const OWN = "my own viewer passphrase";
-
-async function open(page: Page, path: string, heading: string): Promise<void> {
-  await page.evaluate((hash) => {
-    window.location.hash = `#${hash}`;
-  }, path);
-  await page.getByRole("heading", { name: heading, level: 1 }).waitFor();
-}
-
-async function createFamily(page: Page, name: string): Promise<void> {
-  await page.getByRole("button", { name: "New family" }).click();
-  const dialog = page.getByRole("dialog", { name: "New family" });
-  await dialog.getByLabel("Name", { exact: true }).fill(name);
-  await dialog.getByRole("button", { name: "Create family" }).click();
-  await expect(dialog).toBeHidden();
-}
-
-async function createClass(
-  page: Page,
-  family: string,
-  name: string
-): Promise<void> {
-  await page.getByRole("button", { name: "New class" }).click();
-  const dialog = page.getByRole("dialog", { name: "New class" });
-  await dialog.getByRole("combobox", { name: "Family" }).click();
-  await page.getByRole("option", { name: family }).click();
-  await dialog.getByLabel("Name", { exact: true }).fill(name);
-  await dialog.getByRole("button", { name: "Create class" }).click();
-  await expect(dialog).toBeHidden();
-}
-
-async function rowAction(
-  page: Page,
-  name: string,
-  action: string
-): Promise<void> {
-  await page.getByRole("button", { name: `Actions for ${name}` }).click();
-  await page.getByRole("menuitem", { name: action }).click();
-}
-
-/**
- * Replaces the native save dialog in main with one that answers `path`:
- * Playwright cannot drive native dialogs. The app reads
- * `dialog.showSaveDialog` on every call (src/main/index.ts).
- */
-async function answerSaveDialog(
-  electronApp: ElectronApplication,
-  path: string
-): Promise<void> {
-  await electronApp.evaluate(({ dialog }, filePath) => {
-    Object.assign(dialog, {
-      showSaveDialog: () => Promise.resolve({ canceled: false, filePath }),
-    });
-  }, path);
-}
 
 test.describe("families and classes", () => {
   test("an admin builds, exports and cleans up the catalog", async ({

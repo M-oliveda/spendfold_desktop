@@ -2,6 +2,7 @@
   "appName": "Spendfold",
   "nav": {
     "dashboard": "Painel",
+    "expenses": "Despesas",
     "families": "Famílias",
     "classes": "Classes",
     "about": "Sobre",

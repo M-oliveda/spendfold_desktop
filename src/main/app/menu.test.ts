@@ -145,6 +145,7 @@ describe("buildMenuTemplate", () => {
     const goItems = go?.submenu as MenuItemConstructorOptions[];
     expect(goItems.map((item) => item.id)).toStrictEqual([
       MENU_IDS.go("dashboard"),
+      MENU_IDS.go("expenses"),
       MENU_IDS.go("families"),
       MENU_IDS.go("classes"),
     ]);
@@ -159,6 +160,7 @@ describe("buildMenuTemplate", () => {
     }
     expect(goItems("ADMIN").map((item) => item.id)).toStrictEqual([
       MENU_IDS.go("dashboard"),
+      MENU_IDS.go("expenses"),
       MENU_IDS.go("families"),
       MENU_IDS.go("classes"),
       MENU_IDS.go("users"),
@@ -167,6 +169,23 @@ describe("buildMenuTemplate", () => {
     expect(goItems(undefined).every((item) => item.enabled === false)).toBe(
       true
     );
+  });
+
+  it("starts a new expense from File with Ctrl/Cmd+N, for editors only", () => {
+    const opts = options();
+    const item = byId(buildMenuTemplate(opts), MENU_IDS.newExpense);
+    expect(item).toMatchObject({
+      label: "[app:menu.newExpense]",
+      accelerator: "CmdOrCtrl+N",
+      enabled: true,
+    });
+    click(item);
+    expect(opts.sendCommand).toHaveBeenCalledWith({ command: "newExpense" });
+    const enabled = (role: IMenuOptions["role"]): boolean | undefined =>
+      byId(buildMenuTemplate(options({ role })), MENU_IDS.newExpense).enabled;
+    expect(enabled("ADMIN")).toBe(true);
+    expect(enabled("VIEWER")).toBe(false);
+    expect(enabled(undefined)).toBe(false);
   });
 
   it("locks from File with Ctrl/Cmd+L, only while signed in", () => {

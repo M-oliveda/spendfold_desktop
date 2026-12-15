@@ -1,3 +1,4 @@
+import { createClass, createFamily, open } from "./fixtures/catalog.ts";
 import { expect, test } from "./fixtures/electron-app.ts";
 import {
   clickMenuItem,
@@ -5,12 +6,23 @@ import {
   waitForShell,
 } from "./fixtures/shell.ts";
 
+import type { SpendfoldApi } from "../src/shared/ipc/api.ts";
+import type { Page } from "@playwright/test";
+
 // Phase 4 visual snapshots of the shell, at the minimum window size and at
 // 1440 and 1920 px wide (AGENTS.md "Phase guardrails"), in both themes.
 // Fonts are bundled, but Chromium still renders text differently on each
 // OS, so the reference images are taken in the Linux e2e container only
 // (`docker compose --profile e2e run --rm e2e`, `--update-snapshots` to
 // refresh them).
+/** A family "Hogar" with the class "Luz", made through the UI. */
+async function makeCatalog(page: Page): Promise<void> {
+  await open(page, "/families", "Families");
+  await createFamily(page, "Hogar");
+  await open(page, "/classes", "Classes");
+  await createClass(page, "Hogar", "Luz");
+}
+
 const SIZES = [
   { width: 1024, height: 700 },
   { width: 1440, height: 900 },
@@ -37,6 +49,59 @@ test.describe("visual snapshots", () => {
           { animations: "disabled", caret: "hide" }
         );
       }
+    });
+  }
+
+  // Phase 7: the Expenses screen with rows, at the minimum window size. A
+  // custom December 2026 range keeps the image the same on every day.
+  for (const theme of ["light", "dark"] as const) {
+    test(`expenses in the ${theme} theme`, async ({
+      electronApp,
+      appWindow,
+    }) => {
+      await waitForShell(appWindow);
+      await makeCatalog(appWindow);
+      await appWindow.evaluate(async () => {
+        const api = (globalThis as unknown as { spendfold: SpendfoldApi })
+          .spendfold;
+        const options = await api.classes.options();
+        const classId = options.ok ? options.data[0]?.id : undefined;
+        if (classId === undefined) {
+          throw new Error("No class");
+        }
+        for (const [spentOn, amountMinor, receiptNumber] of [
+          ["2026-12-03", 4599, "F-104"],
+          ["2026-12-09", 125_000, null],
+          ["2026-12-14", 1890, "T-77"],
+        ] as const) {
+          await api.expenses.create({
+            classId,
+            spentOn,
+            amountMinor,
+            receiptNumber,
+            notes: null,
+          });
+        }
+      });
+      // The catalog's "created" toasts must be gone from the image.
+      await expect(appWindow.getByText("Luz was created.")).toBeHidden({
+        timeout: 15_000,
+      });
+      await clickMenuItem(electronApp, `theme-${theme}`);
+      await setContentSize(electronApp, 1024, 700);
+      await expect
+        .poll(() => appWindow.evaluate(() => window.innerWidth))
+        .toBe(1024);
+      await open(
+        appWindow,
+        "/expenses?period=custom&from=2026-12-01&to=2026-12-31",
+        "Expenses"
+      );
+      await appWindow.getByRole("region", { name: "Totals" }).waitFor();
+      await expect(appWindow).toHaveScreenshot(`expenses-${theme}-1024.png`, {
+        animations: "disabled",
+        caret: "hide",
+      });
     });
   }
 });

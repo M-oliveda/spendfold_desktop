@@ -8,6 +8,7 @@ import type { Page } from "@playwright/test";
 // MASTERPLAN 4.13 and 7: axe on every screen in both themes (WCAG 2.2 AA).
 const SCREENS = [
   { name: "dashboard", path: "/" },
+  { name: "expenses", path: "/expenses" },
   { name: "families", path: "/families" },
   { name: "classes", path: "/classes" },
   { name: "users", path: "/users" },

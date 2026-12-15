@@ -45,6 +45,18 @@ export function toLocalIsoDate(date: Date): string {
 }
 
 /**
+ * The local midnight of an ISO `YYYY-MM-DD` date, for date pickers, which
+ * work in local time (the inverse of {@link toLocalIsoDate}).
+ */
+export function fromIsoDate(iso: string): Date {
+  return new Date(
+    Number(iso.slice(0, 4)),
+    Number(iso.slice(5, 7)) - 1,
+    Number(iso.slice(8, 10))
+  );
+}
+
+/**
  * Formats an ISO 8601 timestamp (such as a last sign-in) in the OS regional
  * format (D13), as a medium date with a short time in the local time zone.
  */
@@ -95,17 +107,21 @@ export function formatIsoDate(
   }).format(new Date(`${iso}T00:00:00.000Z`));
 }
 
+/** A day of the week as React DayPicker counts it: 0 Sunday to 6 Saturday. */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
 /**
  * The first day of the week in the OS regional format, as React DayPicker
  * counts it: 0 for Sunday to 6 for Saturday (MASTERPLAN 4.7).
  */
-export function weekStart(regionalLocale: string): number {
+export function weekStart(regionalLocale: string): Weekday {
   // `getWeekInfo` (Intl Locale Info) is in V8 and Chromium, but not yet in
   // TypeScript's ES2024 library.
   const locale = new Intl.Locale(regionalLocale) as Intl.Locale & {
     getWeekInfo: () => { readonly firstDay: number };
   };
-  return locale.getWeekInfo().firstDay % 7;
+  // `firstDay` is 1 (Monday) to 7 (Sunday), so the remainder is a Weekday.
+  return (locale.getWeekInfo().firstDay % 7) as Weekday;
 }
 
 /** The periods the Expenses list offers (MASTERPLAN 4.6, D29). */

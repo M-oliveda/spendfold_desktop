@@ -2,6 +2,7 @@ import {
   LanguagesIcon,
   LockIcon,
   PanelLeftIcon,
+  PlusIcon,
   SunMoonIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -15,7 +16,8 @@ import { useLock, useSessionUser } from "@/features/auth/hooks.ts";
 import { formatShortcut } from "@/lib/shortcuts.ts";
 import { useUiStore } from "@/stores/ui.ts";
 import { SUPPORTED_LANGUAGES } from "@shared/i18n/config.ts";
-import { navLabelKey, visibleRoutes } from "@shared/navigation.ts";
+import { navLabelKey, navRoute, visibleRoutes } from "@shared/navigation.ts";
+import { hasRole } from "@shared/roles.ts";
 import { THEMES } from "@shared/schemas/preferences.ts";
 
 import { NAV_ICONS } from "./nav-icons.ts";
@@ -36,6 +38,8 @@ export function CommandPalette(): React.JSX.Element {
   const setOpen = useUiStore((state) => state.setCommandPaletteOpen);
   const user = useSessionUser();
   const lock = useLock();
+  const requestNewExpense = useUiStore((state) => state.requestNewExpense);
+  const canEdit = user !== undefined && hasRole(user.role, "EDITOR");
 
   const groups: ICommandGroup[] = [
     {
@@ -52,6 +56,27 @@ export function CommandPalette(): React.JSX.Element {
         };
       }),
     },
+    ...(canEdit
+      ? [
+          {
+            value: t("app:palette.groups.create"),
+            items: [
+              {
+                value: "new-expense",
+                label: t("app:expenses.create.action"),
+                icon: <PlusIcon aria-hidden="true" />,
+                ...(info === undefined
+                  ? {}
+                  : { shortcut: formatShortcut("n", info.platform) }),
+                onSelect: () => {
+                  requestNewExpense();
+                  void navigate(navRoute("expenses").path);
+                },
+              },
+            ],
+          },
+        ]
+      : []),
     {
       value: t("app:palette.groups.view"),
       items: [

@@ -25,6 +25,9 @@ export const FAMILIES_QUERY_KEY = ["families"] as const;
 /** The query keys of the classes channels (they show family names). */
 export const CLASSES_QUERY_KEY = ["classes"] as const;
 
+/** The query keys of the expenses channels (they show both names). */
+export const EXPENSES_QUERY_KEY = ["expenses"] as const;
+
 /** One page of families (`families:list`); the last page stays while the next loads. */
 export function useFamilies(
   query: FamilyListQuery
@@ -45,8 +48,8 @@ export function useFamilyOptions(): UseQueryResult<FamilyOption[]> {
 }
 
 /**
- * A catalog mutation. Families and classes show each other's names and
- * counts, so a change refreshes both lists.
+ * A catalog or expense mutation. Families, classes and expenses show each
+ * other's names and counts, so a change refreshes all three.
  */
 export function useCatalogMutation<TInput, TOutput>(
   call: (input: TInput) => Promise<TOutput>
@@ -57,6 +60,7 @@ export function useCatalogMutation<TInput, TOutput>(
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: FAMILIES_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: CLASSES_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: EXPENSES_QUERY_KEY });
     },
   });
 }
