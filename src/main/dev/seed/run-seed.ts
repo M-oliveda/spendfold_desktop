@@ -7,7 +7,9 @@ import { createFileTransport, createLogger } from "../../lib/logger.ts";
 import { resolveDataPaths } from "../../lib/paths.ts";
 import { createPreferencesStore } from "../../lib/preferences.ts";
 import { createSessionStore } from "../../session/session-store.ts";
+import { seedAttachments } from "./dataset/attachments.ts";
 import { seedCatalog } from "./dataset/catalog.ts";
+import { seedExpenses } from "./dataset/expenses.ts";
 import { seedUsers } from "./dataset/users.ts";
 import { clearSeedTarget, prepareSeedTarget, SEED_MANIFEST } from "./guards.ts";
 
@@ -18,7 +20,7 @@ import type { ISessionStore } from "../../session/session-store.ts";
 import type { ISeedOptions } from "./options.ts";
 
 /** Bumped when the dataset changes, so old folders can be told apart. */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 /** What a dataset step may use while the folder is being built. */
 export interface ISeedContext {
@@ -29,6 +31,11 @@ export interface ISeedContext {
   readonly logger: ILogger;
   /** Argon2id cost; tests lower it, the seed itself uses the app's. */
   readonly kdf: IKdfParams | undefined;
+  /**
+   * How much of the bulk data to write: 1 for the real seed (about 50,000
+   * expenses), less in tests (MASTERPLAN 8.1 "Tests"). Not a CLI option.
+   */
+  readonly scale: number;
   /** Adds to the row counts written to the manifest and the summary. */
   readonly count: (table: string, rows: number) => void;
   /**
@@ -47,7 +54,12 @@ export type SeedStep = (context: ISeedContext) => Promise<void>;
  * here. Users first: the setup service creates the folder itself and signs
  * `admin` in for the steps after it.
  */
-export const DATASET_STEPS: readonly SeedStep[] = [seedUsers, seedCatalog];
+export const DATASET_STEPS: readonly SeedStep[] = [
+  seedUsers,
+  seedCatalog,
+  seedExpenses,
+  seedAttachments,
+];
 
 /** What `runSeed` reports; it never holds the password or any key. */
 export interface ISeedSummary {
@@ -64,6 +76,8 @@ export interface ISeedDeps {
   readonly steps?: readonly SeedStep[];
   /** Argon2id cost of the seeded keyring entries; tests lower it. */
   readonly kdf?: IKdfParams;
+  /** The bulk data's scale (1 by default); tests lower it. */
+  readonly scale?: number;
   /** `fs.rename`; replaced in tests to simulate Windows lock errors. */
   readonly rename?: (from: string, to: string) => Promise<void>;
   /** Waits between rename attempts; replaced in tests. */
@@ -147,6 +161,7 @@ export async function runSeed(
       clock: deps.clock,
       logger,
       kdf: deps.kdf,
+      scale: deps.scale ?? 1,
       count: (table, rows) => {
         counts[table] = (counts[table] ?? 0) + rows;
       },
