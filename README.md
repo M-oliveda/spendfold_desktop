@@ -41,7 +41,7 @@ Spendfold is a full redesign of _SaGip_, a Windows Forms application the author 
 - **Printing, PDF and CSV** for lists and reports; a row can be hidden from a printout without deleting it.
 - **Accounts and roles** (`ADMIN`, `EDITOR`, `VIEWER`), auto-lock after inactivity, a recovery key, and an audit log for admins.
 - **One app-wide currency**, chosen at setup; amounts and dates follow your operating system's regional format.
-- **Manual backup:** export to a single `.spendfold` file and import it again.
+- **Manual backup:** export to a single `.spendfold` file and import it again; an import that fails puts the previous data back.
 - **Command palette** (`Ctrl/Cmd+K`), keyboard shortcuts, light, dark and system themes.
 
 Planned for `1.1.0`: monthly budgets per family with alerts, and Excel export.
@@ -111,6 +111,7 @@ Full steps, including Linux and checking the checksums: [`docs/runbooks/install-
 - The database is encrypted with SQLCipher. Its key is random, and it is stored only wrapped with a key derived from each user's password (Argon2id) and from the **recovery key** shown once at setup.
 - **Keep the recovery key safe.** If every password and the recovery key are lost, the data cannot be recovered by anyone.
 - Attachments are copied into the encrypted database; your original files are never moved.
+- A backup (`.spendfold`) holds the encrypted database and the wrapped keys, so it opens only with a password or the recovery key valid when it was made. After an import, the replaced files stay in the data folder as `*.previous` until the next import.
 - Spendfold makes no network requests except the update check, which can be turned off in Settings and sends no personal data. There is no telemetry or crash upload.
 - Logs stay on your computer (Help → **Open logs folder**) and never contain passwords, keys, amounts or notes.
 
@@ -138,7 +139,7 @@ docker compose run --rm dev npm run verify   # every check, in a container
 
 ### Sample data
 
-To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). It holds the encrypted database and keyring with five accounts: `admin`, `editor`, `viewer`, `newhire` (must change the password at the first sign-in) and `former` (inactive, cannot sign in), 8 families and 30 classes (including an unused family and class to try deleting, accented names and names at the length limits), about 50,000 expenses over the 24 months up to `--anchor` (with edge cases such as one minor unit, the largest amount and notes at the 1,000-character limit), and 40 expenses with PNG, JPEG, WebP and PDF attachments. Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first (12 to 256 characters): every active seeded account uses it. The recovery key is not printed; sign in as `admin` and create a new one from Users to try the recovery flow.
+To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). It holds the encrypted database and keyring with five accounts: `admin`, `editor`, `viewer`, `newhire` (must change the password at the first sign-in) and `former` (inactive, cannot sign in), 8 families and 30 classes (including an unused family and class to try deleting, accented names and names at the length limits), about 50,000 expenses over the 24 months up to `--anchor` (with edge cases such as one minor unit, the largest amount and notes at the 1,000-character limit), and 40 expenses with PNG, JPEG, WebP and PDF attachments, and settings (report title "Spendfold sample data", auto-lock after 15 minutes, update check on). Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first (12 to 256 characters): every active seeded account uses it. The recovery key is not printed; sign in as `admin` and create a new one from Users to try the recovery flow.
 
 ```bash
 docker compose run --rm -e SPENDFOLD_DATA_DIR=/app/.local-data dev npm run db:seed   # add --reset to rebuild
@@ -282,7 +283,7 @@ The app needs **no secrets** at runtime. Copy `.env.example` to `.env` for local
 
 - Builds are not code-signed, so Windows and macOS warn on first launch, and macOS cannot update itself; the app links to the new release instead.
 - If every password and the recovery key are lost, the data cannot be recovered. This is by design.
-- Backups are manual (Settings → Export); there are no automatic backups.
+- Backups are manual (Settings → Backup → Export backup); there are no automatic backups. A backup must be smaller than 4 GiB, and it can be imported only with the username and password of an active administrator in it.
 - One currency for the whole app. It can be changed only while no expenses exist.
 - Keeping the data folder in a synced folder (OneDrive, iCloud Drive) is supported but not recommended; never open the same database from two computers at once.
 - SaGip `.db` files cannot be imported.
