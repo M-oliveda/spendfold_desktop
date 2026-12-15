@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { CURRENCIES } from "./currencies.ts";
 import {
   averageMinor,
   formatAmount,
@@ -22,15 +21,8 @@ describe("fractionDigits", () => {
     expect(fractionDigits(currency)).toBe(places);
   });
 
-  // Stored amounts mean minor units of these decimals. If an Electron or
-  // Node upgrade changes one (CLDR data), this fails instead of silently
-  // changing every stored amount (owner decision, Phase 7; ADR 0004).
-  it("keeps every currency's decimals stable", () => {
-    expect(
-      Object.fromEntries(
-        CURRENCIES.map((currency) => [currency, fractionDigits(currency)])
-      )
-    ).toMatchSnapshot();
+  it("refuses a currency without pinned decimals", () => {
+    expect(() => fractionDigits("XYZ")).toThrow(RangeError);
   });
 });
 
@@ -112,6 +104,12 @@ describe("formatMoney", () => {
     expect(formatMoney(123_456, "USD", "en-US")).toBe("$1,234.56");
     expect(formatMoney(123_456, "EUR", "de-DE")).toBe("1.234,56 €");
     expect(formatMoney(1234, "JPY", "en-US")).toBe("¥1,234");
+  });
+
+  it("uses the pinned decimals even where the runtime's ICU differs", () => {
+    // Electron 45's ICU gives RSD no decimals; the pinned table gives 2.
+    expect(formatMoney(123_456, "RSD", "en-US")).toBe("RSD\u00A01,234.56");
+    expect(formatAmount(123_456, "RSD", "en-US")).toBe("1,234.56");
   });
 
   it("is exact beyond 2^53 minor units", () => {

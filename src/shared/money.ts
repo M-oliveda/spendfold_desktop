@@ -1,3 +1,5 @@
+import { CURRENCY_DECIMALS } from "./currencies.ts";
+
 // Money (MASTERPLAN 4.7, D12, ADR 0004): amounts are integers in the
 // app-wide currency's minor unit (cents for USD, yen for JPY). They are
 // parsed and formatted through strings and BigInt, never through floating
@@ -11,18 +13,19 @@ export type MinorAmount = number | bigint | string;
 
 /**
  * The number of decimals of `currency`'s minor unit (2 for USD, 0 for JPY,
- * 3 for BHD), from `Intl` (CLDR). A test snapshots every currency's value,
- * so a runtime upgrade that changes one fails CI instead of silently
- * changing what stored amounts mean (owner decision, Phase 7).
+ * 3 for BHD), from the pinned table (`CURRENCY_DECIMALS`, ADR 0004), never
+ * from the runtime's ICU, so an upgrade cannot change what stored amounts
+ * mean.
+ *
+ * @throws RangeError for a currency without pinned decimals; currencies are
+ *   validated by `currencySchema` before they reach here.
  */
 export function fractionDigits(currency: string): number {
-  // The decimals `Intl` writes for 1 unit ("1.00", "1"), which is the
-  // currency's default fraction digits.
-  return new Intl.NumberFormat("en", { style: "currency", currency })
-    .formatToParts(1)
-    .filter((part) => part.type === "fraction")
-    .map((part) => part.value)
-    .join("").length;
+  const digits = CURRENCY_DECIMALS[currency];
+  if (digits === undefined) {
+    throw new RangeError(`No pinned decimals for ${currency}`);
+  }
+  return digits;
 }
 
 /**
@@ -200,9 +203,13 @@ export function formatMoney(
   currency: string,
   locale: string
 ): string {
+  const places = fractionDigits(currency);
+  // The pinned decimals, not ICU's own, so display matches storage.
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
+    minimumFractionDigits: places,
+    maximumFractionDigits: places,
   }).format(toDecimalString(minor, currency) as Intl.StringNumericLiteral);
 }
 
