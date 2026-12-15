@@ -1,6 +1,8 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
+import { showToast } from "@/components/ui/toast.tsx";
 import { useUiStore } from "@/stores/ui.ts";
 import { navRoute } from "@shared/navigation.ts";
 
@@ -12,6 +14,7 @@ import { navRoute } from "@shared/navigation.ts";
  */
 export function useMenuCommands(toggleSidebar: () => void): void {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const setCommandPaletteOpen = useUiStore(
     (state) => state.setCommandPaletteOpen
   );
@@ -34,8 +37,18 @@ export function useMenuCommands(toggleSidebar: () => void): void {
           case "navigate":
             void navigate(navRoute(payload.route).path);
             break;
+          case "print": {
+            // Read at call time: the screen shown registers its handler.
+            const print = useUiStore.getState().printHandler;
+            if (print === undefined) {
+              showToast({ type: "info", title: t("app:print.nothing") });
+            } else {
+              print();
+            }
+            break;
+          }
         }
       }),
-    [navigate, setCommandPaletteOpen, requestNewExpense, toggleSidebar]
+    [navigate, setCommandPaletteOpen, requestNewExpense, toggleSidebar, t]
   );
 }

@@ -1,4 +1,5 @@
 import {
+  ChartColumnIcon,
   FolderTreeIcon,
   ReceiptIcon,
   InfoIcon,
@@ -16,6 +17,7 @@ export const NAV_ICONS: Readonly<Record<NavRouteId, LucideIcon>> = {
   expenses: ReceiptIcon,
   families: FolderTreeIcon,
   classes: TagsIcon,
+  reports: ChartColumnIcon,
   users: UsersIcon,
   about: InfoIcon,
 };

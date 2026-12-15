@@ -3,6 +3,7 @@ import {
   LockIcon,
   PanelLeftIcon,
   PlusIcon,
+  PrinterIcon,
   SunMoonIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -39,6 +40,7 @@ export function CommandPalette(): React.JSX.Element {
   const user = useSessionUser();
   const lock = useLock();
   const requestNewExpense = useUiStore((state) => state.requestNewExpense);
+  const printHandler = useUiStore((state) => state.printHandler);
   const canEdit = user !== undefined && hasRole(user.role, "EDITOR");
 
   const groups: ICommandGroup[] = [
@@ -80,6 +82,20 @@ export function CommandPalette(): React.JSX.Element {
     {
       value: t("app:palette.groups.view"),
       items: [
+        // Only on a screen that prints (Expenses, Reports).
+        ...(printHandler === undefined
+          ? []
+          : [
+              {
+                value: "print",
+                label: t("app:print.print"),
+                icon: <PrinterIcon aria-hidden="true" />,
+                ...(info === undefined
+                  ? {}
+                  : { shortcut: formatShortcut("p", info.platform) }),
+                onSelect: printHandler,
+              },
+            ]),
         {
           value: "toggle-sidebar",
           label: t("app:menu.toggleSidebar"),

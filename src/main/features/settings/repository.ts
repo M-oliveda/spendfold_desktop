@@ -48,6 +48,23 @@ export function readAutoLockMinutes(db: DbExecutor): number | null {
 }
 
 /**
+ * The title printed at the top of reports (MASTERPLAN 4.8).
+ *
+ * @throws Error when the settings row is missing, like {@link readCurrency}.
+ */
+export function readReportTitle(db: DbExecutor): string {
+  const row = db
+    .select({ title: settings.reportTitle })
+    .from(settings)
+    .where(eq(settings.id, SETTINGS_ID))
+    .get();
+  if (row === undefined) {
+    throw new Error("The settings row is missing");
+  }
+  return row.title;
+}
+
+/**
  * The app-wide currency (D12).
  *
  * @throws Error when the settings row is missing: setup always writes it,

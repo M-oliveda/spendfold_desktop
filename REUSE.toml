@@ -30,6 +30,7 @@ path = [
   "src/renderer/src/components/ui/button.tsx",
   "src/renderer/src/components/ui/calendar.tsx",
   "src/renderer/src/components/ui/card.tsx",
+  "src/renderer/src/components/ui/chart.tsx",
   "src/renderer/src/components/ui/checkbox.tsx",
   "src/renderer/src/components/ui/combobox.tsx",
   "src/renderer/src/components/ui/dialog.tsx",

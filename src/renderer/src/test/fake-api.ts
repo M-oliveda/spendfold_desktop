@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 
+import { addMonths, monthKeys } from "@shared/dates.ts";
 import {
   CROCKFORD_BASE32,
   formatRecoveryKey,
@@ -10,6 +11,7 @@ import type { SpendfoldApi } from "@shared/ipc/api.ts";
 import type { EventPayload } from "@shared/ipc/contract.ts";
 import type { AppInfo } from "@shared/schemas/app.ts";
 import type { SessionState, SessionUser } from "@shared/schemas/auth.ts";
+import type { Dashboard } from "@shared/schemas/dashboard.ts";
 import type { PageSize } from "@shared/schemas/paging.ts";
 import type { UiPreferences } from "@shared/schemas/preferences.ts";
 
@@ -54,6 +56,30 @@ export const TEST_RECOVERY_KEY = formatRecoveryKey(
 
 const ok = <T>(data: T): Promise<{ ok: true; data: T }> =>
   Promise.resolve({ ok: true as const, data });
+
+/** A dashboard of a data folder without expenses, seen from `today`. */
+export function emptyDashboard(today: string): Dashboard {
+  const zero = (from: string, to: string): Dashboard["month"] => ({
+    from,
+    to,
+    count: 0,
+    totalMinor: "0",
+  });
+  return {
+    hasExpenses: false,
+    month: zero(addMonths(today, 0), today),
+    previousToDate: zero(addMonths(today, -1), addMonths(today, -1)),
+    previousMonth: zero(addMonths(today, -1), addMonths(today, -1)),
+    changeBasisPoints: null,
+    topFamilies: [],
+    topClasses: [],
+    trend: monthKeys(addMonths(today, -11), today).map((month) => ({
+      month,
+      totalMinor: "0",
+    })),
+    recent: [],
+  };
+}
 
 /** A fake `window.spendfold` whose events tests can fire. */
 export interface IFakeApi {
@@ -230,6 +256,29 @@ export function createFakeApi(
     },
     settings: {
       get: vi.fn(() => ok({ currency: "USD" })),
+    },
+    dashboard: {
+      get: vi.fn((query: { today: string }) => ok(emptyDashboard(query.today))),
+    },
+    reports: {
+      get: vi.fn(
+        (query: { groupBy?: "family" | "class" | "month" | undefined }) =>
+          ok({
+            groupBy: query.groupBy ?? "family",
+            rows: [],
+            summary: {
+              count: 0,
+              totalMinor: "0",
+              minMinor: null,
+              maxMinor: null,
+            },
+          })
+      ),
+      exportCsv: vi.fn(() => ok({ saved: true })),
+    },
+    print: {
+      expenses: vi.fn(() => ok({ done: true })),
+      report: vi.fn(() => ok({ done: true })),
     },
     on: {
       sessionLocked: vi.fn(sessionLocked.subscribe),

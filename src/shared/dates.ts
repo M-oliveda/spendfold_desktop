@@ -179,3 +179,45 @@ export function periodRange(preset: PeriodPreset, today: string): IDateRange {
       };
   }
 }
+
+/** The first day of the month `offset` months from the month of `iso`. */
+export function addMonths(iso: string, offset: number): string {
+  return isoOf(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) + offset, 1);
+}
+
+/** The last day of the month of an ISO date. */
+export function monthEnd(iso: string): string {
+  return isoOf(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) + 1, 0);
+}
+
+/**
+ * Every month from the month of `from` to the month of `to`, both
+ * included, as `YYYY-MM`.
+ */
+export function monthKeys(from: string, to: string): string[] {
+  const keys: string[] = [];
+  for (
+    let month = addMonths(from, 0);
+    month.slice(0, 7) <= to.slice(0, 7);
+    month = addMonths(month, 1)
+  ) {
+    keys.push(month.slice(0, 7));
+  }
+  return keys;
+}
+
+/**
+ * Formats a `YYYY-MM` month in the OS regional format (D13), such as
+ * `Dec 2026` (`short`) or `December 2026` (`long`).
+ */
+export function formatMonth(
+  month: string,
+  regionalLocale: string,
+  style: "short" | "long" = "short"
+): string {
+  return new Intl.DateTimeFormat(regionalLocale, {
+    year: "numeric",
+    month: style,
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00.000Z`));
+}

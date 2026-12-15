@@ -9,6 +9,7 @@ import { DashboardPage } from "@/features/dashboard/dashboard-page.tsx";
 import { ExpensesPage } from "@/features/expenses/expenses-page.tsx";
 import { FamiliesPage } from "@/features/families/families-page.tsx";
 import { AboutPage } from "@/features/help/about-page.tsx";
+import { ReportsPage } from "@/features/reports/reports-page.tsx";
 import { SetupPage } from "@/features/setup/setup-page.tsx";
 import { UsersPage } from "@/features/users/users-page.tsx";
 
@@ -24,6 +25,7 @@ const DASHBOARD: IRouteHandle = { crumb: "dashboard" };
 const EXPENSES: IRouteHandle = { crumb: "expenses" };
 const FAMILIES: IRouteHandle = { crumb: "families" };
 const CLASSES: IRouteHandle = { crumb: "classes" };
+const REPORTS: IRouteHandle = { crumb: "reports" };
 const USERS: IRouteHandle = { crumb: "users" };
 const ABOUT: IRouteHandle = { crumb: "about" };
 
@@ -50,6 +52,7 @@ export function createAppRouter(): DataRouter {
             { path: "expenses", element: <ExpensesPage />, handle: EXPENSES },
             { path: "families", element: <FamiliesPage />, handle: FAMILIES },
             { path: "classes", element: <ClassesPage />, handle: CLASSES },
+            { path: "reports", element: <ReportsPage />, handle: REPORTS },
             {
               path: "users",
               element: (

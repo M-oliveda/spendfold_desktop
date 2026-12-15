@@ -13,6 +13,7 @@ export const NAV_ROUTES = [
   { id: "expenses", path: "/expenses", group: "main", minRole: "VIEWER" },
   { id: "families", path: "/families", group: "main", minRole: "VIEWER" },
   { id: "classes", path: "/classes", group: "main", minRole: "VIEWER" },
+  { id: "reports", path: "/reports", group: "main", minRole: "VIEWER" },
   { id: "users", path: "/users", group: "admin", minRole: "ADMIN" },
   { id: "about", path: "/help/about", group: "help", minRole: "VIEWER" },
 ] as const satisfies readonly {

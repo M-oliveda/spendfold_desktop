@@ -324,6 +324,40 @@ describe("ExpensesPage", () => {
     expect(screen.queryByText(/hidden from print/u)).toBeNull();
   });
 
+  it("prints the list without the rows hidden from print", async () => {
+    const user = userEvent.setup();
+    const fake = withExpenses();
+    renderApp("/expenses", fake);
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Hide from print: Dec 5, 2026, Luz, $1,234.56",
+      })
+    );
+    await user.click(screen.getByRole("button", { name: "Print…" }));
+    const dialog = await screen.findByRole("dialog", { name: "Print" });
+    expect(
+      within(dialog).getByRole("radio", { name: "Landscape" })
+    ).toBeChecked();
+    await user.click(within(dialog).getByRole("radio", { name: "Portrait" }));
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    expect(fake.api.print.expenses).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: "2026-12-01",
+        to: "2026-12-31",
+        action: "print",
+        orientation: "portrait",
+        hiddenIds: [LUZ.id],
+      })
+    );
+  });
+
+  it("has nothing to print while the list is empty", async () => {
+    renderApp("/expenses", withExpenses([]));
+    expect(
+      await screen.findByRole("button", { name: "Print…" })
+    ).toBeDisabled();
+  });
+
   it("opens the side sheet for a new expense and for a row", async () => {
     const user = userEvent.setup();
     renderApp("/expenses", withExpenses());
@@ -347,9 +381,7 @@ describe("ExpensesPage", () => {
     const fake = withExpenses();
     const { emitMenuCommand } = fake;
     renderApp("/", fake);
-    await screen.findByText("Dashboard", {
-      selector: "[data-slot=empty-title]",
-    });
+    await screen.findByRole("heading", { level: 1, name: "Dashboard" });
     act(() => {
       emitMenuCommand({ command: "newExpense" });
     });
@@ -371,9 +403,7 @@ describe("ExpensesPage", () => {
     const fake = withExpenses();
     const user = userEvent.setup();
     renderApp("/", fake);
-    await screen.findByText("Dashboard", {
-      selector: "[data-slot=empty-title]",
-    });
+    await screen.findByRole("heading", { level: 1, name: "Dashboard" });
     act(() => {
       fake.emitMenuCommand({ command: "openCommandPalette" });
     });

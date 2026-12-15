@@ -148,6 +148,7 @@ describe("buildMenuTemplate", () => {
       MENU_IDS.go("expenses"),
       MENU_IDS.go("families"),
       MENU_IDS.go("classes"),
+      MENU_IDS.go("reports"),
     ]);
   });
 
@@ -163,6 +164,7 @@ describe("buildMenuTemplate", () => {
       MENU_IDS.go("expenses"),
       MENU_IDS.go("families"),
       MENU_IDS.go("classes"),
+      MENU_IDS.go("reports"),
       MENU_IDS.go("users"),
     ]);
     expect(goItems("ADMIN").every((item) => item.enabled)).toBe(true);
@@ -186,6 +188,22 @@ describe("buildMenuTemplate", () => {
     expect(enabled("ADMIN")).toBe(true);
     expect(enabled("VIEWER")).toBe(false);
     expect(enabled(undefined)).toBe(false);
+  });
+
+  it("prints from File with Ctrl/Cmd+P, for every role while signed in", () => {
+    const opts = options({ role: "VIEWER" });
+    const item = byId(buildMenuTemplate(opts), MENU_IDS.print);
+    expect(item).toMatchObject({
+      label: "[app:menu.print]",
+      accelerator: "CmdOrCtrl+P",
+      enabled: true,
+    });
+    click(item);
+    expect(opts.sendCommand).toHaveBeenCalledWith({ command: "print" });
+    expect(
+      byId(buildMenuTemplate(options({ role: undefined })), MENU_IDS.print)
+        .enabled
+    ).toBe(false);
   });
 
   it("locks from File with Ctrl/Cmd+L, only while signed in", () => {

@@ -12,23 +12,26 @@ describe("createSenderGuard", () => {
   it("trusts the main window's top frame on app://spendfold", () => {
     const guard = createSenderGuard({
       getMainFrame: () => mainFrame,
+      getPrintFrame: () => undefined,
       devOrigin: undefined,
     });
-    expect(guard(mainFrame)).toBe(true);
+    expect(guard(mainFrame, "main")).toBe(true);
   });
 
   it("rejects a null frame, another frame, or no window yet", () => {
     const guard = createSenderGuard({
       getMainFrame: () => mainFrame,
+      getPrintFrame: () => undefined,
       devOrigin: undefined,
     });
-    expect(guard(null)).toBe(false);
-    expect(guard({ origin: APP_ORIGIN })).toBe(false);
+    expect(guard(null, "main")).toBe(false);
+    expect(guard({ origin: APP_ORIGIN }, "main")).toBe(false);
     expect(
       createSenderGuard({
         getMainFrame: () => undefined,
+        getPrintFrame: () => undefined,
         devOrigin: undefined,
-      })(mainFrame)
+      })(mainFrame, "main")
     ).toBe(false);
   });
 
@@ -36,23 +39,52 @@ describe("createSenderGuard", () => {
     const frame = { origin: "https://evil.example" };
     const guard = createSenderGuard({
       getMainFrame: () => frame,
+      getPrintFrame: () => undefined,
       devOrigin: undefined,
     });
-    expect(guard(frame)).toBe(false);
+    expect(guard(frame, "main")).toBe(false);
   });
 
   it("trusts the dev server origin only when one is given", () => {
     const frame = { origin: "http://localhost:5173" };
     const withDev = createSenderGuard({
       getMainFrame: () => frame,
+      getPrintFrame: () => undefined,
       devOrigin: "http://localhost:5173",
     });
     const packaged = createSenderGuard({
       getMainFrame: () => frame,
+      getPrintFrame: () => undefined,
       devOrigin: undefined,
     });
-    expect(withDev(frame)).toBe(true);
-    expect(packaged(frame)).toBe(false);
+    expect(withDev(frame, "main")).toBe(true);
+    expect(packaged(frame, "main")).toBe(false);
+  });
+});
+
+describe("createSenderGuard with a print window", () => {
+  const mainFrame = { origin: APP_ORIGIN };
+  const printFrame = { origin: APP_ORIGIN };
+
+  it("keeps each window to its own channels", () => {
+    const guard = createSenderGuard({
+      getMainFrame: () => mainFrame,
+      getPrintFrame: () => printFrame,
+      devOrigin: undefined,
+    });
+    expect(guard(printFrame, "print")).toBe(true);
+    expect(guard(mainFrame, "main")).toBe(true);
+    expect(guard(printFrame, "main")).toBe(false);
+    expect(guard(mainFrame, "print")).toBe(false);
+  });
+
+  it("rejects print calls when no printout is being prepared", () => {
+    const guard = createSenderGuard({
+      getMainFrame: () => mainFrame,
+      getPrintFrame: () => undefined,
+      devOrigin: undefined,
+    });
+    expect(guard(printFrame, "print")).toBe(false);
   });
 });
 

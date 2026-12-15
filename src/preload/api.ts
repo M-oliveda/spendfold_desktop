@@ -2,10 +2,11 @@ import {
   eventMethodName,
   IPC_CHANNELS,
   IPC_EVENTS,
+  PRINT_VIEW_CHANNELS,
   splitChannel,
 } from "../shared/ipc/channels.ts";
 
-import type { SpendfoldApi } from "../shared/ipc/api.ts";
+import type { SpendfoldApi, SpendfoldPrintApi } from "../shared/ipc/api.ts";
 
 /** Sends one request to main: `ipcRenderer.invoke`, injected for tests. */
 export type InvokeTransport = (
@@ -54,4 +55,19 @@ export function createSpendfoldApi(
   }
   // Built from the same names the type is derived from (src/shared/ipc).
   return Object.freeze(api) as unknown as SpendfoldApi;
+}
+
+/**
+ * Builds `window.spendfoldPrint` for the hidden print window (MASTERPLAN
+ * 4.8): one frozen method per `printout:*` channel and nothing else, so
+ * the print page cannot reach the main window's channels (and the router
+ * refuses them from it anyway).
+ */
+export function createPrintApi(invoke: InvokeTransport): SpendfoldPrintApi {
+  const api: Record<string, unknown> = {};
+  for (const channel of PRINT_VIEW_CHANNELS) {
+    api[splitChannel(channel).method] = () => invoke(channel, undefined);
+  }
+  // Built from the same names the type is derived from (src/shared/ipc).
+  return Object.freeze(api) as unknown as SpendfoldPrintApi;
 }

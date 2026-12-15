@@ -37,6 +37,7 @@ describe("navigation", () => {
       "expenses",
       "families",
       "classes",
+      "reports",
       "users",
       "about",
     ]);
@@ -45,6 +46,7 @@ describe("navigation", () => {
       "expenses",
       "families",
       "classes",
+      "reports",
       "about",
     ]);
     expect(ids(undefined)).toStrictEqual(ids("VIEWER"));

@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { IPC_CHANNELS } from "../../shared/ipc/channels.ts";
+import { CONTRACT_CHANNELS } from "../../shared/ipc/channels.ts";
 import { ipcContract } from "../../shared/ipc/contract.ts";
 import { z } from "../../shared/zod.ts";
 import { AppError } from "../lib/app-error.ts";
 import { createIpcRouter } from "./router.ts";
 
-import type { IpcChannel } from "../../shared/ipc/channels.ts";
+import type { ContractChannel } from "../../shared/ipc/channels.ts";
 import type { IChannelSpec } from "../../shared/ipc/contract.ts";
 import type { ILogger, LogMeta } from "../lib/logger.ts";
 import type { ISession } from "../session/session-reader.ts";
@@ -113,9 +113,17 @@ const OTHER_HANDLERS = {
   "attachments:get": unused,
   "attachments:saveCopy": unused,
   "settings:get": unused,
+  "dashboard:get": unused,
+  "reports:get": unused,
+  "reports:exportCsv": unused,
+  "print:expenses": unused,
+  "print:report": unused,
+  "printout:getModel": unused,
+  "printout:rendered": () => null,
 };
 
 const TRUSTED_FRAME = { origin: "app://spendfold" };
+const PRINT_FRAME = { origin: "app://spendfold" };
 const TRUSTED: IIpcInvokeEvent = { senderFrame: TRUSTED_FRAME };
 
 function setup(
@@ -127,7 +135,7 @@ function setup(
   } = {}
 ): {
   call: (
-    channel: IpcChannel,
+    channel: ContractChannel,
     input?: unknown,
     event?: IIpcInvokeEvent
   ) => Promise<unknown>;
@@ -157,7 +165,8 @@ function setup(
       ...OTHER_HANDLERS,
       ...overrides.handlers,
     },
-    isTrustedSender: (frame) => frame === TRUSTED_FRAME,
+    isTrustedSender: (frame, sender) =>
+      frame === (sender === "print" ? PRINT_FRAME : TRUSTED_FRAME),
     session: { current: () => overrides.session ?? null },
     logger,
     clock: { now: () => new Date((tick += 5)) },
@@ -165,7 +174,7 @@ function setup(
     createId: () => "id-1",
   });
   const call = async (
-    channel: IpcChannel,
+    channel: ContractChannel,
     input?: unknown,
     event: IIpcInvokeEvent = TRUSTED
   ): Promise<unknown> => {
@@ -182,7 +191,7 @@ describe("createIpcRouter", () => {
   it("registers exactly the contract channels", () => {
     const { ipcMain } = setup();
     expect([...ipcMain.listeners.keys()].sort()).toStrictEqual(
-      [...IPC_CHANNELS].sort()
+      [...CONTRACT_CHANNELS].sort()
     );
   });
 
@@ -190,7 +199,9 @@ describe("createIpcRouter", () => {
     const { ipcMain, dispose } = setup();
     dispose();
     expect(ipcMain.listeners.size).toBe(0);
-    expect(ipcMain.removeHandler).toHaveBeenCalledTimes(IPC_CHANNELS.length);
+    expect(ipcMain.removeHandler).toHaveBeenCalledTimes(
+      CONTRACT_CHANNELS.length
+    );
   });
 
   it("returns the handler's data in an ok envelope", async () => {
@@ -237,6 +248,25 @@ describe("createIpcRouter", () => {
       ]);
       expect(logger.lines[1]?.meta.outcome).toBe("SPF-3003");
     });
+
+    it("keeps the print window to its own channels", async () => {
+      const session: ISession = {
+        userId: 1,
+        role: "VIEWER",
+        mustChangePassword: false,
+      };
+      const { call } = setup({ session });
+      const fromPrint = { senderFrame: PRINT_FRAME };
+      await expect(
+        call("printout:rendered", undefined, fromPrint)
+      ).resolves.toStrictEqual({ ok: true, data: null });
+      await expect(
+        call("printout:rendered", undefined, TRUSTED)
+      ).resolves.toStrictEqual({ ok: false, error: { code: "SPF-3003" } });
+      await expect(
+        call("app:getInfo", undefined, fromPrint)
+      ).resolves.toStrictEqual({ ok: false, error: { code: "SPF-3003" } });
+    });
   });
 
   describe("input validation (step 3)", () => {
@@ -260,7 +290,7 @@ describe("createIpcRouter", () => {
 
     it("turns symbol path parts into strings", async () => {
       const symbol = Symbol("field");
-      const contract: Readonly<Record<IpcChannel, IChannelSpec>> = {
+      const contract: Readonly<Record<ContractChannel, IChannelSpec>> = {
         ...ipcContract,
         "log:write": {
           ...ipcContract["log:write"],

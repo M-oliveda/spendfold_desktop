@@ -1,14 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import AxeBuilder from "@axe-core/playwright";
-
 import {
   answerSaveDialog,
   createClass,
   createFamily,
   open,
 } from "./fixtures/catalog.ts";
+import { axeViolations, watchCsp } from "./fixtures/checks.ts";
 import { expect, test } from "./fixtures/electron-app.ts";
 import { clickMenuItem, waitForShell } from "./fixtures/shell.ts";
 
@@ -55,32 +54,6 @@ function todayIso(): string {
   const now = new Date();
   const pad = (value: number): string => String(value).padStart(2, "0");
   return `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
-async function axeViolations(page: Page): Promise<unknown[]> {
-  const results = await new AxeBuilder({ page })
-    .setLegacyMode(true)
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  return results.violations.map((violation) => ({
-    id: violation.id,
-    nodes: violation.nodes.map((node) => node.target),
-  }));
-}
-
-/** Collects CSP violations the page reports from now on. */
-async function watchCsp(page: Page): Promise<() => Promise<string[]>> {
-  await page.evaluate(() => {
-    const found: string[] = [];
-    Object.assign(window, { cspViolations: found });
-    document.addEventListener("securitypolicyviolation", (event) => {
-      found.push(`${event.violatedDirective} ${event.blockedURI}`);
-    });
-  });
-  return () =>
-    page.evaluate(
-      () => (window as unknown as { cspViolations: string[] }).cspViolations
-    );
 }
 
 /** A family "Hogar" with the class "Luz", made through the UI. */

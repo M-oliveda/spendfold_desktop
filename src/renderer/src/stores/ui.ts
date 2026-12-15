@@ -11,6 +11,12 @@ export interface IUiState {
   readonly newExpenseRequested: boolean;
   readonly requestNewExpense: () => void;
   readonly clearNewExpenseRequest: () => void;
+  /**
+   * Opens the print options of the screen shown, when it can print
+   * (Expenses, Reports): File → Print… and the palette call it.
+   */
+  readonly printHandler: (() => void) | undefined;
+  readonly setPrintHandler: (handler: (() => void) | undefined) => void;
 }
 
 /** The shell's UI state. */
@@ -25,5 +31,9 @@ export const useUiStore = create<IUiState>()((set) => ({
   },
   clearNewExpenseRequest: () => {
     set({ newExpenseRequested: false });
+  },
+  printHandler: undefined,
+  setPrintHandler: (handler) => {
+    set({ printHandler: handler });
   },
 }));
