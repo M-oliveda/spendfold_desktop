@@ -1,9 +1,11 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import {
+  CONTRACT_CHANNELS,
   eventMethodName,
   IPC_CHANNELS,
   IPC_EVENTS,
+  PRINT_VIEW_CHANNELS,
   splitChannel,
 } from "./channels.ts";
 import { ipcContract, ipcEvents } from "./contract.ts";
@@ -16,8 +18,17 @@ import type { Result } from "./envelope.ts";
 describe("IPC contract", () => {
   it("declares exactly the channels in channels.ts", () => {
     expect(Object.keys(ipcContract).sort()).toStrictEqual(
-      [...IPC_CHANNELS].sort()
+      [...CONTRACT_CHANNELS].sort()
     );
+  });
+
+  it("gives only the print window's channels the print sender", () => {
+    for (const channel of PRINT_VIEW_CHANNELS) {
+      expect(ipcContract[channel]).toHaveProperty("sender", "print");
+    }
+    for (const channel of IPC_CHANNELS) {
+      expect(ipcContract[channel]).not.toHaveProperty("sender");
+    }
   });
 
   it("declares exactly the events in channels.ts", () => {
@@ -25,7 +36,7 @@ describe("IPC contract", () => {
   });
 
   it("uses well-formed, unique names", () => {
-    const names = [...IPC_CHANNELS, ...IPC_EVENTS];
+    const names = [...CONTRACT_CHANNELS, ...IPC_EVENTS];
     expect(new Set(names).size).toBe(names.length);
     for (const name of names) {
       expect(name).toMatch(/^[a-z]+:[a-z][A-Za-z]*$/u);
@@ -33,7 +44,7 @@ describe("IPC contract", () => {
   });
 
   it("gives every channel an access level", () => {
-    for (const channel of IPC_CHANNELS) {
+    for (const channel of CONTRACT_CHANNELS) {
       expect(["PUBLIC", "VIEWER", "EDITOR", "ADMIN"]).toContain(
         ipcContract[channel].access
       );

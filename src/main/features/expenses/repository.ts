@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, notInArray, sql } from "drizzle-orm";
 
 import { attachments, classes, expenses, families } from "../../db/schema.ts";
 import { containsText, qualified } from "../catalog/search.ts";
+import { combineSums, partialSums } from "./sums.ts";
 
 import type {
   AttachmentFilter,
@@ -68,6 +69,8 @@ export interface IExpenseFilter {
   readonly search?: string | undefined;
   readonly sort: ExpenseSort;
   readonly direction: SortDirection;
+  /** Expenses left out, such as the ones hidden from print (D30). */
+  readonly excludeIds?: readonly number[] | undefined;
 }
 
 const ATTACHMENT_CONDITIONS: Readonly<
@@ -78,7 +81,11 @@ const ATTACHMENT_CONDITIONS: Readonly<
   without: sql`NOT ${HAS_ATTACHMENT}`,
 };
 
-function where(filter: IExpenseFilter): SQL | undefined {
+/**
+ * The conditions of `filter`. Queries that use it join `classes` (the
+ * family filter reads the class's family).
+ */
+export function expenseWhere(filter: IExpenseFilter): SQL | undefined {
   const optional = <T>(
     value: T | undefined,
     condition: (present: T) => SQL | undefined
@@ -93,6 +100,9 @@ function where(filter: IExpenseFilter): SQL | undefined {
     ATTACHMENT_CONDITIONS[filter.attachments],
     optional(filter.search, (text) =>
       containsText([expenses.receiptNumber, expenses.notes], text)
+    ),
+    optional(filter.excludeIds, (ids) =>
+      ids.length === 0 ? undefined : notInArray(expenses.id, [...ids])
     )
   );
 }
@@ -113,22 +123,16 @@ export function listExpenses(
     .from(expenses)
     .innerJoin(classes, eq(expenses.classId, classes.id))
     .innerJoin(families, eq(classes.familyId, families.id))
-    .where(where(filter))
+    .where(expenseWhere(filter))
     .orderBy(order(SORT_COLUMNS[filter.sort]), order(expenses.id));
   return window === undefined
     ? query.all()
     : query.limit(window.limit).offset(window.offset).all();
 }
 
-/** 10^6 and 10^12, the parts the total is added up in. */
-const MILLION = 1_000_000n;
-
 /**
  * The count, total, minimum and maximum of every expense matching
- * `filter`. One sum of amounts up to 10^15 can pass SQLite's 64-bit
- * integers (`SUM` then fails) and 2^53 (beyond exact JavaScript numbers),
- * so the amounts are added in three parts of at most six digits each
- * (exact for billions of rows) and combined as a BigInt (ADR 0004).
+ * `filter`, with the exact sum of `sums.ts`.
  */
 export function summarizeExpenses(
   db: DbExecutor,
@@ -139,23 +143,18 @@ export function summarizeExpenses(
   return db
     .select({
       count: sql<number>`count(*)`.mapWith(Number),
-      high: sql<number>`coalesce(sum(${amount} / 1000000000000), 0)`,
-      middle: sql<number>`coalesce(sum((${amount} / 1000000) % 1000000), 0)`,
-      low: sql<number>`coalesce(sum(${amount} % 1000000), 0)`,
+      ...partialSums(amount),
       minMinor: sql<number | null>`min(${amount})`,
       maxMinor: sql<number | null>`max(${amount})`,
     })
     .from(expenses)
     .innerJoin(classes, eq(expenses.classId, classes.id))
-    .where(where(filter))
+    .where(expenseWhere(filter))
     .all()
     .reduce<ExpenseSummary>(
-      (_empty, { count, high, middle, low, minMinor, maxMinor }) => ({
+      (_empty, { count, minMinor, maxMinor, ...sums }) => ({
         count,
-        totalMinor: (
-          (BigInt(high) * MILLION + BigInt(middle)) * MILLION +
-          BigInt(low)
-        ).toString(),
+        totalMinor: combineSums(sums),
         minMinor,
         maxMinor,
       }),

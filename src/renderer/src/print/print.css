@@ -1,0 +1,125 @@
+/* The printout (MASTERPLAN 4.8): black on white whatever the app's theme,
+   the bundled font, and page numbers in the bottom margin through CSS page
+   margin boxes, which Chromium prints in both the system dialog and
+   printToPDF (Phase 8 spike). Paper size and orientation come from main
+   (`pageSize`, `landscape`); this file sets only the margins. Every
+   response of app:// carries a CSP without 'unsafe-inline', so all CSS
+   lives in this file. */
+@import "@fontsource-variable/space-grotesk";
+
+@page {
+  margin: 16mm 14mm 18mm;
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: "Space Grotesk Variable", sans-serif;
+    font-size: 8pt;
+    color: #000;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color: #000;
+  background: #fff;
+  font-family: "Space Grotesk Variable", sans-serif;
+  font-size: 10pt;
+  line-height: 1.35;
+}
+
+body {
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 16pt;
+  font-weight: 600;
+}
+
+.heading {
+  margin: 2pt 0 6pt;
+  font-size: 12pt;
+  font-weight: 500;
+}
+
+.details {
+  margin: 0 0 10pt;
+  padding: 0;
+  list-style: none;
+  font-size: 9pt;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The header row repeats on every page. */
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+th,
+td {
+  padding: 3pt 5pt;
+  border-bottom: 0.5pt solid #999;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  border-bottom: 1pt solid #000;
+  font-weight: 600;
+}
+
+.end {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4pt 16pt;
+  margin: 10pt 0 0;
+  break-inside: avoid;
+}
+
+.summary div {
+  display: flex;
+  gap: 4pt;
+}
+
+.summary dt {
+  font-weight: 600;
+}
+
+.summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.note,
+.empty {
+  margin: 8pt 0 0;
+  font-size: 9pt;
+}

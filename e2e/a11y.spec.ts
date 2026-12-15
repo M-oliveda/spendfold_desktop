@@ -1,9 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
-
+import { axeViolations } from "./fixtures/checks.ts";
 import { expect, test } from "./fixtures/electron-app.ts";
 import { clickMenuItem, waitForShell } from "./fixtures/shell.ts";
-
-import type { Page } from "@playwright/test";
 
 // MASTERPLAN 4.13 and 7: axe on every screen in both themes (WCAG 2.2 AA).
 const SCREENS = [
@@ -11,25 +8,13 @@ const SCREENS = [
   { name: "expenses", path: "/expenses" },
   { name: "families", path: "/families" },
   { name: "classes", path: "/classes" },
+  { name: "reports", path: "/reports" },
   { name: "users", path: "/users" },
   { name: "about", path: "/help/about" },
   { name: "not found", path: "/missing" },
 ] as const;
 
 const THEMES = ["light", "dark"] as const;
-
-async function axeViolations(page: Page): Promise<unknown[]> {
-  // Legacy mode runs axe inside the page: the default opens a helper page,
-  // which Electron does not support (Target.createTarget).
-  const results = await new AxeBuilder({ page })
-    .setLegacyMode(true)
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  return results.violations.map((violation) => ({
-    id: violation.id,
-    nodes: violation.nodes.map((node) => node.target),
-  }));
-}
 
 test.describe("accessibility", () => {
   for (const theme of THEMES) {

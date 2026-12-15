@@ -104,4 +104,53 @@ test.describe("visual snapshots", () => {
       });
     });
   }
+
+  // Phase 8: a report by family with its chart, at the minimum window size,
+  // on a fixed December 2026 range.
+  for (const theme of ["light", "dark"] as const) {
+    test(`reports in the ${theme} theme`, async ({
+      electronApp,
+      appWindow,
+    }) => {
+      await waitForShell(appWindow);
+      await makeCatalog(appWindow);
+      await open(appWindow, "/families", "Families");
+      await createFamily(appWindow, "Ocio");
+      await open(appWindow, "/classes", "Classes");
+      await createClass(appWindow, "Ocio", "Cine");
+      await appWindow.evaluate(async () => {
+        const api = (globalThis as unknown as { spendfold: SpendfoldApi })
+          .spendfold;
+        const options = await api.classes.options();
+        const ids = options.ok ? options.data.map((option) => option.id) : [];
+        for (const [index, amountMinor] of [125_000, 4599, 1890].entries()) {
+          await api.expenses.create({
+            classId: ids[index % ids.length] ?? 0,
+            spentOn: "2026-12-10",
+            amountMinor,
+          });
+        }
+      });
+      await expect(appWindow.getByText("Cine was created.")).toBeHidden({
+        timeout: 15_000,
+      });
+      await clickMenuItem(electronApp, `theme-${theme}`);
+      await setContentSize(electronApp, 1024, 700);
+      await expect
+        .poll(() => appWindow.evaluate(() => window.innerWidth))
+        .toBe(1024);
+      await open(
+        appWindow,
+        "/reports?period=custom&from=2026-12-01&to=2026-12-31",
+        "Reports"
+      );
+      await appWindow
+        .getByRole("table", { name: "Totals by family" })
+        .waitFor();
+      await expect(appWindow).toHaveScreenshot(`reports-${theme}-1024.png`, {
+        animations: "disabled",
+        caret: "hide",
+      });
+    });
+  }
 });

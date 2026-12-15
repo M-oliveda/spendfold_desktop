@@ -215,6 +215,8 @@ Router rules (in this order) for every `ipcMain.handle`:
 
 One-way events (main → renderer) are also in the contract: `session:locked`, `update:available`, `menu:command`.
 
+**Two windows (Phase 8, owner decision):** each channel names the window that may call it (`sender`, the main window by default). The hidden print window (section 4.8) has its own preload, which exposes only `window.spendfoldPrint` with the `printout:*` channels; the sender check (step 1) compares the caller's frame with that window's, so the main window cannot call `printout:*` and the print window cannot call anything else (ADR 0006).
+
 ### 4.3 Data model (Drizzle, `src/main/db/schema.ts`)
 
 Tables are `snake_case`, plural; models are PascalCase; enums are UPPERCASE strings. Migrations are generated with `drizzle-kit generate` (no database connection needed), committed under `drizzle/`, shipped in the app resources and applied at runtime with Drizzle's `migrate()` right after unlock.
@@ -295,7 +297,7 @@ Layout: origin-ui sidebar (collapsible), header with breadcrumbs and the command
 
 ### 4.8 Printing, PDF and exports
 
-- Reports render in a dedicated, hidden, sandboxed `print` window (`src/renderer/print.html`, same CSP) that receives a validated report model over IPC. Layout: report title from Settings, period, generation date, table, summary footer (count, total, min, max, average), page numbers; A4 or Letter from locale; portrait or landscape chosen by the user.
+- Reports render in a dedicated, hidden, sandboxed `print` window (`src/renderer/print.html`, same `webPreferences` and CSP, its own preload `src/preload/print.ts`) that receives a validated report model over IPC. The page sends only its filters (`print:expenses`, `print:report`); main reads the rows and totals itself and formats every text in the app's language and the OS regional format, so the print page only lays it out (`printout:getModel`) and says when it is ready (`printout:rendered`). Layout: report title from Settings, period and filters, generation date, table (header repeated on every page), summary footer (count, total, min, max, average), page numbers as `n / N` through CSS `@page` margin boxes, which Chromium prints in both the system dialog and `printToPDF` (Phase 8 spike); A4 or Letter from the regional format (`src/shared/paper.ts`, the CLDR Letter regions); portrait or landscape chosen by the user in a dialog (landscape first for Expenses, portrait for reports). Tables only: charts stay on screen. One printout at a time (`SPF-4007`), at most 5,000 rows (`SPF-2009`, use CSV instead), and locking cancels it.
 - **Print:** `webContents.print({ silent: false })` (system dialog). **PDF:** `webContents.printToPDF` → native save dialog → written by main.
 - Rows marked "hide from print" are left out of that printout and its totals (the footer says "N rows hidden").
 - **CSV:** RFC 4180, UTF-8 with BOM (Excel-friendly), formula-injection guard (cells starting with `= + - @` are prefixed with `'`).
@@ -373,7 +375,8 @@ spendfold_desktop/
 │   │   ├── dev/seed/                # development seed dataset and builders (D34, section 8.1); not imported by the app
 │   │   └── lib/                     # logger, paths, errors, clock
 │   ├── preload/
-│   │   └── index.ts                 # contextBridge API built from the contract
+│   │   ├── index.ts                 # contextBridge API built from the contract
+│   │   └── print.ts                 # the print window's API (printout:* only)
 │   ├── shared/                      # no Node or DOM imports
 │   │   ├── ipc/contract.ts
 │   │   ├── schemas/                 # Zod: family, class, expense, user, settings, report, backup
@@ -430,7 +433,7 @@ Initial ADRs (`docs/adr/`):
 
 ## 7. Testing strategy
 
-Pyramid from the charter. **100% statements, branches, functions and lines** (Vitest thresholds, as in `moliveda_web`), with file-level exclusions listed and justified in `vitest.config.ts` (Electron bootstrap glue that only end-to-end tests can reach: `src/main/index.ts`, `app/window.ts`, `app/menu.ts`; the updater's policy and controller in `updater/` are fully tested, and its Electron wiring lives in `index.ts`).
+Pyramid from the charter. **100% statements, branches, functions and lines** (Vitest thresholds, as in `moliveda_web`), with file-level exclusions listed and justified in `vitest.config.ts` (Electron bootstrap glue that only end-to-end tests can reach: `src/main/index.ts`, `app/window.ts`, `print/print-window.ts`; the updater's policy and controller in `updater/` are fully tested, and its Electron wiring lives in `index.ts`).
 
 | Level          | Scope                                                                                                                                                                                                                                                                                                                                      | Tooling                                                                                                                                 |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -682,7 +685,9 @@ Owner decisions (2026-12-14, the plan's recommendations, Q5 revised): PDF previe
 
 ### Phase 8: Dashboard, reports, print and PDF
 
-- [ ] Dashboard (F1), reports (F2), print window, PDF, CSV for reports.
+- [x] Dashboard (F1), reports (F2), print window, PDF, CSV for reports.
+
+Owner decisions (2026-12-15, the plan's recommendations): the hidden print window has its own preload and calls only its own channels, checked by a per-channel `sender` in the contract and the router (section 4.2, ADR 0006), and main builds the printout from the page's filters; printouts hold the table and its totals, not the charts, and the dashboard does not print; a printout holds at most 5,000 rows; the dashboard compares this month so far with the previous month up to the same day, and also shows the whole previous month; it lists the month's five largest families and classes (each opens Expenses filtered to it), a 12-month trend with the current month, and the eight latest expenses dated today or earlier; reports take a period, a grouping and an optional family, list families and classes largest first and months in order with empty months, and cover at most 120 months by month; charts are one-color bars (`chart-1`), horizontal for families and classes (the ten largest; the table has them all) and columns for months, never pies; paper follows the regional format and the user chooses the orientation; File → Print… (`CmdOrCtrl+P`) and the palette open the print options of the screen shown, and other screens say they have nothing to print; page numbers come from CSS `@page` margin boxes; `src/main/print/print-window.ts` is excluded from coverage as Electron glue. New error codes: `SPF-2009` (printout too large), `SPF-4006` (print failed) and `SPF-4007` (another printout running); a PDF that cannot be written reuses `SPF-4001`. New dependencies: Recharts 3.11.3 and its peer `react-is` 19.3.1. Found while building: origin-ui's chart writes series colors into a `<style>` element, which the CSP blocks, so `components/ui/chart.tsx` leaves it out and series take the `--color-chart-1` token directly; sandboxed preloads cannot share chunks, so electron-vite builds the two preloads with `isolatedEntries` (ADR 0005); the print channels use the namespace `printout` because channel namespaces are lowercase; `src/main/index.ts` reached the 500-line limit, so the data features' wiring moved to the tested `src/main/app/compose-handlers.ts`; on the seeded folder (50,082 expenses, Docker on macOS arm64) the dashboard answers in about 15 ms, a 24-month report in about 31 ms, and the model of one month's printout (2,090 rows) takes about 110 ms; 5,000 rows make a 193-page PDF in about 0.25 s (spike, macOS arm64). Printing through the system dialog cannot be driven by Playwright and is checked by hand on each OS; PDFs, which use the same window, are checked end to end.
 
 ### Phase 9: Settings and backup
 

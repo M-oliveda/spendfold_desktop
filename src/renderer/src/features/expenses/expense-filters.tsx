@@ -1,20 +1,12 @@
 import { FilterXIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { PeriodField } from "@/components/data/period-field.tsx";
 import { SearchField } from "@/components/data/search-field.tsx";
-import { DateField } from "@/components/form/date-field.tsx";
+import { ChoiceSelect } from "@/components/form/choice-select.tsx";
 import { MoneyField } from "@/components/form/money-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Field, FieldLabel } from "@/components/ui/field.tsx";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  onSelectValue,
-} from "@/components/ui/select.tsx";
 import {
   ALL_FAMILIES,
   FamilySelect,
@@ -24,65 +16,12 @@ import { formatAmount, toMinor } from "@shared/money.ts";
 import { ATTACHMENT_FILTERS } from "@shared/schemas/expense.ts";
 
 import { ClassCombobox, NO_CLASS } from "./class-combobox.tsx";
-import { PERIOD_CHOICES, resolvePeriod } from "./zod.ts";
+import { resolvePeriod } from "./zod.ts";
 
 import type { ExpenseUrlQuery } from "./zod.ts";
 import type { IListParams } from "@/hooks/use-list-params.ts";
 import type { ClassOption } from "@shared/schemas/class.ts";
 import type { FamilyOption } from "@shared/schemas/family.ts";
-
-/** A choice of a filter select: its value and translated label. */
-interface IChoice<Value extends string> {
-  readonly value: Value;
-  readonly label: string;
-}
-
-/** A labelled select of fixed choices. */
-function ChoiceSelect<Value extends string>({
-  label,
-  items,
-  value,
-  onChange,
-}: {
-  readonly label: string;
-  readonly items: readonly IChoice<Value>[];
-  readonly value: Value;
-  readonly onChange: (value: Value) => void;
-}): React.JSX.Element {
-  const id = useId();
-  return (
-    <Field>
-      <FieldLabel
-        id={`${id}-label`}
-        htmlFor={`${id}-trigger`}
-      >
-        {label}
-      </FieldLabel>
-      <Select
-        items={items}
-        value={value}
-        onValueChange={onSelectValue(onChange)}
-      >
-        <SelectTrigger
-          id={`${id}-trigger`}
-          aria-labelledby={`${id}-label`}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {items.map((item) => (
-            <SelectItem
-              key={item.value}
-              value={item.value}
-            >
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </Field>
-  );
-}
 
 /**
  * A bound of the amount filter: typed like any amount, applied when the
@@ -185,44 +124,11 @@ export function ExpenseFilters({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3">
-        <div className="w-full sm:w-48">
-          <ChoiceSelect
-            label={t("app:expenses.period.label")}
-            items={PERIOD_CHOICES.map((choice) => ({
-              value: choice,
-              label: t(`app:expenses.period.${choice}`),
-            }))}
-            value={query.period}
-            onChange={(period) => {
-              update(
-                period === "custom"
-                  ? { period, ...range }
-                  : { period, from: undefined, to: undefined }
-              );
-            }}
-          />
-        </div>
-        {query.period === "custom" ? (
-          <>
-            <DateField
-              label={t("app:expenses.period.from")}
-              value={range.from}
-              className="w-full sm:w-48"
-              onChange={(from) => {
-                // A start after the end moves the end along.
-                update({ from, to: from > range.to ? from : range.to });
-              }}
-            />
-            <DateField
-              label={t("app:expenses.period.to")}
-              value={range.to}
-              className="w-full sm:w-48"
-              onChange={(to) => {
-                update({ to, from: to < range.from ? to : range.from });
-              }}
-            />
-          </>
-        ) : null}
+        <PeriodField
+          query={query}
+          range={range}
+          onChange={update}
+        />
         <SearchField
           label={t("app:expenses.filters.search")}
           value={query.search ?? ""}

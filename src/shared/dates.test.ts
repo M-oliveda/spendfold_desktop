@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addMonths,
   appDateSchema,
   formatDateTime,
   formatIsoDate,
+  formatMonth,
   fromIsoDate,
   isIsoDate,
   isoDateSchema,
   MAX_DATE,
   MIN_DATE,
+  monthEnd,
+  monthKeys,
   periodRange,
   toLocalIsoDate,
   toRegionalLocale,
@@ -136,5 +140,34 @@ describe("fromIsoDate", () => {
     const date = fromIsoDate("2026-02-28");
     expect(date).toStrictEqual(new Date(2026, 1, 28));
     expect(toLocalIsoDate(date)).toBe("2026-02-28");
+  });
+});
+
+describe("month helpers", () => {
+  it("moves by whole months from any day", () => {
+    expect(addMonths("2026-12-15", 0)).toBe("2026-12-01");
+    expect(addMonths("2026-01-31", -1)).toBe("2025-12-01");
+    expect(addMonths("2026-11-30", 3)).toBe("2027-02-01");
+  });
+
+  it("finds the last day of a month, leap years included", () => {
+    expect(monthEnd("2024-02-10")).toBe("2024-02-29");
+    expect(monthEnd("2026-02-10")).toBe("2026-02-28");
+    expect(monthEnd("2026-12-01")).toBe("2026-12-31");
+  });
+
+  it("lists every month a range touches", () => {
+    expect(monthKeys("2026-11-30", "2027-01-01")).toStrictEqual([
+      "2026-11",
+      "2026-12",
+      "2027-01",
+    ]);
+    expect(monthKeys("2026-12-31", "2026-12-01")).toStrictEqual(["2026-12"]);
+    expect(monthKeys("2027-01-01", "2026-12-31")).toStrictEqual([]);
+  });
+
+  it("formats a month in the regional format", () => {
+    expect(formatMonth("2026-12", "en-US")).toBe("Dec 2026");
+    expect(formatMonth("2026-01", "es-ES", "long")).toBe("enero de 2026");
   });
 });

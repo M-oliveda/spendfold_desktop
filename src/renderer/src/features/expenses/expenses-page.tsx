@@ -11,6 +11,7 @@ import {
   ListLoading,
 } from "@/components/data/list-states.tsx";
 import { TablePagination } from "@/components/data/table-pagination.tsx";
+import { PrintActions } from "@/components/print/print-actions.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { useSessionUser } from "@/features/auth/hooks.ts";
 import { useFamilyOptions } from "@/features/families/hooks.ts";
@@ -25,7 +26,12 @@ import { hasRole } from "@shared/roles.ts";
 import { useExpenseColumns } from "./expense-columns.tsx";
 import { ExpenseFilters } from "./expense-filters.tsx";
 import { ExpenseSheet } from "./expense-sheet.tsx";
-import { useClassOptions, useExpenses, useExportExpenses } from "./hooks.ts";
+import {
+  useClassOptions,
+  useExpenses,
+  useExportExpenses,
+  usePrintExpenses,
+} from "./hooks.ts";
 import { SummaryBar } from "./summary-bar.tsx";
 import {
   EXPENSE_NUMERIC_PARAMS,
@@ -88,6 +94,9 @@ export function ExpensesPage(): React.JSX.Element {
   const classes = useClassOptions();
   const families = useFamilyOptions();
   const exporter = useExportExpenses();
+  const exportInput = toExportInput(query, today);
+  const hiddenIds = usePrintSelectionStore((state) => state.hidden);
+  const printer = usePrintExpenses(exportInput, hiddenIds);
   const [sheet, setSheet] = useState<SheetMode | undefined>();
   const newRequested = useUiStore((state) => state.newExpenseRequested);
   const clearNewRequest = useUiStore((state) => state.clearNewExpenseRequest);
@@ -210,9 +219,14 @@ export function ExpensesPage(): React.JSX.Element {
           {t("common:nav.expenses")}
         </h1>
         <div className="flex flex-wrap gap-2">
+          <PrintActions
+            printer={printer}
+            defaultOrientation="landscape"
+            disabled={expenses.data === undefined || expenses.data.total === 0}
+          />
           <ExportCsvButton
             exporter={exporter}
-            input={toExportInput(query, today)}
+            input={exportInput}
           />
           {canEdit ? (
             <Button

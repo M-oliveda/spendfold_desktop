@@ -38,6 +38,7 @@ export interface IMenuOptions {
 /** Menu item ids that end-to-end tests click (`getMenuItemById`). */
 export const MENU_IDS = {
   newExpense: "new-expense",
+  print: "print",
   lock: "lock",
   commandPalette: "command-palette",
   toggleSidebar: "toggle-sidebar",
@@ -212,6 +213,16 @@ export function buildMenuTemplate(
         enabled: options.role !== undefined && hasRole(options.role, "EDITOR"),
         click: () => {
           options.sendCommand({ command: "newExpense" });
+        },
+      },
+      {
+        id: MENU_IDS.print,
+        label: translate("app:menu.print"),
+        accelerator: "CmdOrCtrl+P",
+        // Every role prints; the screen shown says when it has nothing to.
+        enabled: options.role !== undefined,
+        click: () => {
+          options.sendCommand({ command: "print" });
         },
       },
       separator(),

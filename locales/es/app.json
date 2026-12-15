@@ -45,7 +45,8 @@
     "toggleDevTools": "Herramientas de desarrollo",
     "openLogs": "Abrir carpeta de registros",
     "github": "Spendfold en GitHub",
-    "newExpense": "Nuevo gasto"
+    "newExpense": "Nuevo gasto",
+    "print": "Imprimir…"
   },
   "unsaved": {
     "message": "Tienes cambios sin guardar",
@@ -77,7 +78,44 @@
     }
   },
   "dashboard": {
-    "placeholder": "Aquí aparecerá el resumen de tus gastos."
+    "loading": "Cargando el panel…",
+    "empty": {
+      "title": "Aún no hay gastos",
+      "description": "Añada su primer gasto para ver aquí sus gastos.",
+      "readOnly": "Sus gastos aparecerán aquí cuando se añadan."
+    },
+    "range": "{{from}} – {{to}}",
+    "count_one": "{{formatted}} gasto",
+    "count_other": "{{formatted}} gastos",
+    "month": {
+      "title": "Este mes hasta hoy"
+    },
+    "previousToDate": {
+      "title": "Mes anterior, mismos días"
+    },
+    "previousMonth": {
+      "title": "Todo el mes anterior"
+    },
+    "change": {
+      "up": "{{percent}} más este mes",
+      "down": "{{percent}} menos este mes",
+      "same": "Igual que el mes anterior",
+      "none": "No hubo gastos en los mismos días del mes anterior para comparar."
+    },
+    "trend": {
+      "title": "Últimos 12 meses",
+      "description": "Total gastado cada mes.",
+      "chart": "Total gastado cada mes de {{from}} a {{to}}"
+    },
+    "topFamilies": "Familias con más gasto este mes",
+    "topClasses": "Clases con más gasto este mes",
+    "nothingThisMonth": "Aún no hay gastos este mes.",
+    "recent": {
+      "title": "Gastos recientes",
+      "empty": "No hay gastos hasta hoy.",
+      "item": "{{className}} · {{familyName}}",
+      "all": "Todos los gastos"
+    }
   },
   "about": {
     "version": "Versión {{version}}",
@@ -114,7 +152,8 @@
     "dateOutOfRange": "Elige una fecha entre 1900 y 2999.",
     "receiptNumberTooLong": "Usa como máximo 64 caracteres.",
     "notesTooLong": "Usa como máximo 1000 caracteres.",
-    "rangeReversed": "El inicio no puede ser posterior al final."
+    "rangeReversed": "El inicio no puede ser posterior al final.",
+    "reportTooManyMonths": "Un informe por mes abarca como máximo {{count}} meses. Elija un periodo más corto."
   },
   "incomplete": {
     "title": "La carpeta de datos necesita atención",
@@ -301,7 +340,10 @@
       "currency": "Moneda",
       "receiptNumber": "Número de comprobante",
       "notes": "Notas",
-      "attachments": "Adjuntos"
+      "attachments": "Adjuntos",
+      "month": "Mes",
+      "count": "Gastos",
+      "share": "Porcentaje"
     }
   },
   "attachments": {
@@ -512,5 +554,76 @@
     "hiddenCount_one": "{{formatted}} gasto oculto al imprimir.",
     "hiddenCount_other": "{{formatted}} gastos ocultos al imprimir.",
     "showAllInPrint": "Mostrar todos al imprimir"
+  },
+  "reports": {
+    "loading": "Cargando el informe…",
+    "empty": {
+      "title": "Nada que informar",
+      "description": "No hay gastos en este periodo. Elija otro periodo u otra familia."
+    },
+    "caption": {
+      "family": "Totales por familia",
+      "class": "Totales por clase",
+      "month": "Totales por mes"
+    },
+    "groupBy": {
+      "label": "Agrupar por",
+      "family": "Familia",
+      "class": "Clase",
+      "month": "Mes"
+    },
+    "chart": {
+      "family": "Gráfico de barras de las familias con más gasto. La tabla de abajo las muestra todas.",
+      "class": "Gráfico de barras de las clases con más gasto. La tabla de abajo las muestra todas.",
+      "month": "Gráfico de barras del total de cada mes. La tabla de abajo muestra los importes."
+    },
+    "total": "Total"
+  },
+  "print": {
+    "print": "Imprimir…",
+    "pdf": "Guardar como PDF…",
+    "pdfSaved": "Se guardó el archivo PDF.",
+    "nothing": "Esta pantalla no tiene nada que imprimir.",
+    "saveTitle": "Guardar como PDF",
+    "fileType": "Documento PDF",
+    "dialog": {
+      "title": {
+        "print": "Imprimir",
+        "pdf": "Guardar como PDF"
+      },
+      "description": "Elija la orientación del papel. El tamaño del papel sigue el formato de su región.",
+      "orientation": "Orientación",
+      "portrait": "Vertical",
+      "landscape": "Horizontal",
+      "confirm": {
+        "print": "Continuar",
+        "pdf": "Elegir dónde guardar"
+      }
+    },
+    "heading": {
+      "expenses": "Gastos",
+      "family": "Informe por familia",
+      "class": "Informe por clase",
+      "month": "Informe por mes"
+    },
+    "period": "Periodo: {{from}} – {{to}}",
+    "generated": "Generado el {{date}}",
+    "filters": {
+      "family": "Familia: {{name}}",
+      "class": "Clase: {{name}}",
+      "amountMin": "Importe desde {{amount}}",
+      "amountMax": "Importe hasta {{amount}}",
+      "attachments": {
+        "with": "Solo gastos con adjuntos",
+        "without": "Solo gastos sin adjuntos"
+      },
+      "search": "Texto: {{text}}"
+    },
+    "hidden_one": "{{formatted}} gasto oculto al imprimir.",
+    "hidden_other": "{{formatted}} gastos ocultos al imprimir.",
+    "empty": "Ningún gasto coincide."
+  },
+  "chart": {
+    "value": "{{label}}: {{value}}"
   }
 }

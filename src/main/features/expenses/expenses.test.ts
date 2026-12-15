@@ -15,6 +15,7 @@ import {
   pngBytes,
 } from "../../test/expenses.ts";
 import { createSettingsHandlers } from "../settings/handlers.ts";
+import { readReportTitle } from "../settings/repository.ts";
 import { createExpensesHandlers } from "./handlers.ts";
 import { insertExpenses } from "./repository.ts";
 
@@ -500,7 +501,11 @@ describe("settings", () => {
         CALL_CONTEXT
       )
     ).toStrictEqual({ currency: "USD" });
+    expect(readReportTitle(w.world.session.db())).toBe("Spendfold");
     w.world.session.db().delete(settings).run();
     expect(() => w.settings.get()).toThrow("The settings row is missing");
+    expect(() => readReportTitle(w.world.session.db())).toThrow(
+      "The settings row is missing"
+    );
   });
 });

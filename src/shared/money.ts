@@ -1,4 +1,5 @@
 import { CURRENCY_DECIMALS } from "./currencies.ts";
+import { divideHalfEven } from "./ratios.ts";
 
 // Money (MASTERPLAN 4.7, D12, ADR 0004): amounts are integers in the
 // app-wide currency's minor unit (cents for USD, yen for JPY). They are
@@ -240,12 +241,5 @@ export function averageMinor(total: MinorAmount, count: number): bigint {
   if (!Number.isInteger(count) || count < 1) {
     throw new RangeError("count must be a positive integer");
   }
-  const sum = BigInt(total);
-  const divisor = BigInt(count);
-  const quotient = sum / divisor;
-  const twice = (sum % divisor) * 2n;
-  if (twice > divisor || (twice === divisor && quotient % 2n !== 0n)) {
-    return quotient + 1n;
-  }
-  return quotient;
+  return divideHalfEven(BigInt(total), BigInt(count));
 }

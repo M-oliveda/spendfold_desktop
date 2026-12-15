@@ -1,9 +1,5 @@
-import {
-  appDateSchema,
-  isoDateSchema,
-  PERIOD_PRESETS,
-  periodRange,
-} from "@shared/dates.ts";
+import { PERIOD_CHOICES, resolvePeriod } from "@/lib/period.ts";
+import { appDateSchema, isoDateSchema } from "@shared/dates.ts";
 import { MAX_AMOUNT_MINOR, toMinor } from "@shared/money.ts";
 import {
   ATTACHMENT_FILTERS,
@@ -28,12 +24,6 @@ import type {
 // Form and address schemas of the Expenses screen (deviation V8): the
 // shared schemas, extended with what only the screen knows (the period
 // preset, the amount as typed).
-
-/** The period choices: the presets, or a range the user picks. */
-export const PERIOD_CHOICES = [...PERIOD_PRESETS, "custom"] as const;
-
-/** A period choice. */
-export type PeriodChoice = (typeof PERIOD_CHOICES)[number];
 
 const amountBound = z.int().min(0).max(MAX_AMOUNT_MINOR).optional();
 
@@ -81,16 +71,7 @@ export const EXPENSE_NUMERIC_PARAMS = [
   "amountMax",
 ] as const;
 
-/** The dates a choice covers: a preset seen from `today`, or the range. */
-export function resolvePeriod(
-  query: ExpenseUrlQuery,
-  today: string
-): { readonly from: string; readonly to: string } {
-  // The schema guarantees both dates for "custom".
-  return query.period === "custom"
-    ? { from: query.from ?? today, to: query.to ?? today }
-    : periodRange(query.period, today);
-}
+export { resolvePeriod };
 
 /** The `expenses:exportCsv` input of the list as shown: every page. */
 export function toExportInput(

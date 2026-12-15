@@ -1,16 +1,17 @@
 import { randomUUID } from "node:crypto";
 
 import { ERROR_CODES } from "../../shared/errors.ts";
-import { IPC_CHANNELS } from "../../shared/ipc/channels.ts";
+import { CONTRACT_CHANNELS } from "../../shared/ipc/channels.ts";
 import { fail, ok } from "../../shared/ipc/envelope.ts";
 import { hasRole } from "../../shared/roles.ts";
 import { toErrorData } from "../lib/app-error.ts";
 
-import type { IpcChannel } from "../../shared/ipc/channels.ts";
+import type { ContractChannel } from "../../shared/ipc/channels.ts";
 import type {
   ChannelOutput,
   IChannelSpec,
   IpcContract,
+  Sender,
 } from "../../shared/ipc/contract.ts";
 import type { IValidationIssue, Result } from "../../shared/ipc/envelope.ts";
 import type { z } from "../../shared/zod.ts";
@@ -44,20 +45,29 @@ export interface ICallContext {
 }
 
 /** Serves one channel with its already-validated input. */
-export type ChannelHandler<C extends IpcChannel> = (
+export type ChannelHandler<C extends ContractChannel> = (
   input: z.output<IpcContract[C]["input"]>,
   context: ICallContext
 ) => ChannelOutput<C> | Promise<ChannelOutput<C>>;
 
 /** One handler per contract channel; a missing one fails to compile. */
-export type ChannelHandlers = { readonly [C in IpcChannel]: ChannelHandler<C> };
+export type ChannelHandlers = {
+  readonly [C in ContractChannel]: ChannelHandler<C>;
+};
 
 /** What {@link createIpcRouter} needs. */
 export interface IIpcRouterOptions {
   readonly ipcMain: IIpcMain;
-  readonly contract: Readonly<Record<IpcChannel, IChannelSpec>>;
+  readonly contract: Readonly<Record<ContractChannel, IChannelSpec>>;
   readonly handlers: ChannelHandlers;
-  readonly isTrustedSender: (frame: ISenderFrame | null) => boolean;
+  /**
+   * Whether `frame` is the window the channel belongs to (the main window,
+   * or the print window for `sender: "print"` channels).
+   */
+  readonly isTrustedSender: (
+    frame: ISenderFrame | null,
+    sender: Sender
+  ) => boolean;
   readonly session: ISessionReader;
   readonly logger: ILogger;
   readonly clock: IClock;
@@ -97,18 +107,18 @@ export function createIpcRouter(options: IIpcRouterOptions): IIpcRouter {
   const createId = options.createId ?? randomUUID;
 
   async function call(
-    channel: IpcChannel,
+    channel: ContractChannel,
     event: IIpcInvokeEvent,
     rawInput: unknown,
     correlationId: string,
     logger: ILogger
   ): Promise<Result<unknown>> {
-    if (!options.isTrustedSender(event.senderFrame)) {
+    const spec = options.contract[channel];
+    if (!options.isTrustedSender(event.senderFrame, spec.sender ?? "main")) {
       logger.warn("ipc sender rejected");
       return fail({ code: ERROR_CODES.SENDER_REJECTED });
     }
 
-    const spec = options.contract[channel];
     const input = spec.input.safeParse(rawInput);
     if (!input.success) {
       return fail({
@@ -164,7 +174,7 @@ export function createIpcRouter(options: IIpcRouterOptions): IIpcRouter {
     return ok(data);
   }
 
-  for (const channel of IPC_CHANNELS) {
+  for (const channel of CONTRACT_CHANNELS) {
     options.ipcMain.handle(channel, async (event, rawInput) => {
       const correlationId = createId();
       const logger = options.logger.child({ channel, correlationId });
@@ -186,7 +196,7 @@ export function createIpcRouter(options: IIpcRouterOptions): IIpcRouter {
 
   return {
     dispose: () => {
-      for (const channel of IPC_CHANNELS) {
+      for (const channel of CONTRACT_CHANNELS) {
         options.ipcMain.removeHandler(channel);
       }
     },

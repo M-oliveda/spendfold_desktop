@@ -12,6 +12,7 @@ import {
 } from "@/features/families/hooks.ts";
 import { unwrap } from "@/lib/ipc.ts";
 
+import type { IPrintRequest } from "@/components/print/print-actions.tsx";
 import type {
   AttachmentContent,
   AttachmentIdInput,
@@ -27,6 +28,7 @@ import type {
   IExpensePage,
 } from "@shared/schemas/expense.ts";
 import type { ExportResult } from "@shared/schemas/paging.ts";
+import type { PrintResult } from "@shared/schemas/print.ts";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 
 /** One page of expenses with the totals; the last page stays while the next loads. */
@@ -127,5 +129,25 @@ export function useSaveAttachmentCopy(): UseMutationResult<
   return useMutation({
     mutationFn: (input: AttachmentIdInput) =>
       unwrap(window.spendfold.attachments.saveCopy(input)),
+  });
+}
+
+/**
+ * `print:expenses`: prints, or saves as PDF, the list as shown (every
+ * page), without the expenses hidden from print (D30).
+ */
+export function usePrintExpenses(
+  input: ExpenseExportInput,
+  hiddenIds: ReadonlySet<number>
+): UseMutationResult<PrintResult, Error, IPrintRequest> {
+  return useMutation({
+    mutationFn: (request: IPrintRequest) =>
+      unwrap(
+        window.spendfold.print.expenses({
+          ...input,
+          ...request,
+          hiddenIds: [...hiddenIds],
+        })
+      ),
   });
 }

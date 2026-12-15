@@ -45,7 +45,8 @@
     "toggleDevTools": "Outils de développement",
     "openLogs": "Ouvrir le dossier des journaux",
     "github": "Spendfold sur GitHub",
-    "newExpense": "Nouvelle dépense"
+    "newExpense": "Nouvelle dépense",
+    "print": "Imprimer…"
   },
   "unsaved": {
     "message": "Vous avez des modifications non enregistrées",
@@ -77,7 +78,44 @@
     }
   },
   "dashboard": {
-    "placeholder": "Le résumé de vos dépenses apparaîtra ici."
+    "loading": "Chargement du tableau de bord…",
+    "empty": {
+      "title": "Aucune dépense pour l'instant",
+      "description": "Ajoutez votre première dépense pour voir vos dépenses ici.",
+      "readOnly": "Vos dépenses apparaîtront ici dès qu'elles seront ajoutées."
+    },
+    "range": "{{from}} – {{to}}",
+    "count_one": "{{formatted}} dépense",
+    "count_other": "{{formatted}} dépenses",
+    "month": {
+      "title": "Ce mois-ci jusqu'à aujourd'hui"
+    },
+    "previousToDate": {
+      "title": "Mois dernier, mêmes jours"
+    },
+    "previousMonth": {
+      "title": "Tout le mois dernier"
+    },
+    "change": {
+      "up": "{{percent}} de plus ce mois-ci",
+      "down": "{{percent}} de moins ce mois-ci",
+      "same": "Comme le mois dernier",
+      "none": "Aucune dépense les mêmes jours du mois dernier pour comparer."
+    },
+    "trend": {
+      "title": "12 derniers mois",
+      "description": "Total dépensé chaque mois.",
+      "chart": "Total dépensé chaque mois de {{from}} à {{to}}"
+    },
+    "topFamilies": "Familles les plus dépensières ce mois-ci",
+    "topClasses": "Classes les plus dépensières ce mois-ci",
+    "nothingThisMonth": "Aucune dépense ce mois-ci pour l'instant.",
+    "recent": {
+      "title": "Dépenses récentes",
+      "empty": "Aucune dépense jusqu'à aujourd'hui.",
+      "item": "{{className}} · {{familyName}}",
+      "all": "Toutes les dépenses"
+    }
   },
   "about": {
     "version": "Version {{version}}",
@@ -114,7 +152,8 @@
     "dateOutOfRange": "Choisissez une date entre 1900 et 2999.",
     "receiptNumberTooLong": "Utilisez 64 caractères au maximum.",
     "notesTooLong": "Utilisez 1000 caractères au maximum.",
-    "rangeReversed": "Le début ne peut pas être après la fin."
+    "rangeReversed": "Le début ne peut pas être après la fin.",
+    "reportTooManyMonths": "Un rapport par mois couvre au plus {{count}} mois. Choisissez une période plus courte."
   },
   "incomplete": {
     "title": "Le dossier de données nécessite votre attention",
@@ -301,7 +340,10 @@
       "currency": "Devise",
       "receiptNumber": "Numéro de reçu",
       "notes": "Notes",
-      "attachments": "Pièces jointes"
+      "attachments": "Pièces jointes",
+      "month": "Mois",
+      "count": "Dépenses",
+      "share": "Part"
     }
   },
   "attachments": {
@@ -512,5 +554,76 @@
     "hiddenCount_one": "{{formatted}} dépense masquée à l'impression.",
     "hiddenCount_other": "{{formatted}} dépenses masquées à l'impression.",
     "showAllInPrint": "Tout afficher à l'impression"
+  },
+  "reports": {
+    "loading": "Chargement du rapport…",
+    "empty": {
+      "title": "Rien à signaler",
+      "description": "Aucune dépense sur cette période. Choisissez une autre période ou une autre famille."
+    },
+    "caption": {
+      "family": "Totaux par famille",
+      "class": "Totaux par classe",
+      "month": "Totaux par mois"
+    },
+    "groupBy": {
+      "label": "Regrouper par",
+      "family": "Famille",
+      "class": "Classe",
+      "month": "Mois"
+    },
+    "chart": {
+      "family": "Graphique à barres des familles les plus dépensières. Le tableau ci-dessous les liste toutes.",
+      "class": "Graphique à barres des classes les plus dépensières. Le tableau ci-dessous les liste toutes.",
+      "month": "Graphique à barres du total de chaque mois. Le tableau ci-dessous donne les montants."
+    },
+    "total": "Total"
+  },
+  "print": {
+    "print": "Imprimer…",
+    "pdf": "Enregistrer en PDF…",
+    "pdfSaved": "Le fichier PDF a été enregistré.",
+    "nothing": "Cet écran n'a rien à imprimer.",
+    "saveTitle": "Enregistrer en PDF",
+    "fileType": "Document PDF",
+    "dialog": {
+      "title": {
+        "print": "Imprimer",
+        "pdf": "Enregistrer en PDF"
+      },
+      "description": "Choisissez l'orientation du papier. Le format du papier suit celui de votre région.",
+      "orientation": "Orientation",
+      "portrait": "Portrait",
+      "landscape": "Paysage",
+      "confirm": {
+        "print": "Continuer",
+        "pdf": "Choisir l'emplacement"
+      }
+    },
+    "heading": {
+      "expenses": "Dépenses",
+      "family": "Rapport par famille",
+      "class": "Rapport par classe",
+      "month": "Rapport par mois"
+    },
+    "period": "Période : {{from}} – {{to}}",
+    "generated": "Généré le {{date}}",
+    "filters": {
+      "family": "Famille : {{name}}",
+      "class": "Classe : {{name}}",
+      "amountMin": "Montant à partir de {{amount}}",
+      "amountMax": "Montant jusqu'à {{amount}}",
+      "attachments": {
+        "with": "Seulement les dépenses avec pièces jointes",
+        "without": "Seulement les dépenses sans pièces jointes"
+      },
+      "search": "Texte : {{text}}"
+    },
+    "hidden_one": "{{formatted}} dépense masquée à l'impression.",
+    "hidden_other": "{{formatted}} dépenses masquées à l'impression.",
+    "empty": "Aucune dépense ne correspond."
+  },
+  "chart": {
+    "value": "{{label}} : {{value}}"
   }
 }

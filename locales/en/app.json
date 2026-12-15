@@ -45,7 +45,8 @@
     "toggleDevTools": "Toggle Developer Tools",
     "openLogs": "Open Logs Folder",
     "github": "Spendfold on GitHub",
-    "newExpense": "New Expense"
+    "newExpense": "New Expense",
+    "print": "Print…"
   },
   "unsaved": {
     "message": "You have unsaved changes",
@@ -77,7 +78,44 @@
     }
   },
   "dashboard": {
-    "placeholder": "Your spending overview will appear here."
+    "loading": "Loading the dashboard…",
+    "empty": {
+      "title": "No expenses yet",
+      "description": "Add your first expense to see your spending here.",
+      "readOnly": "Your spending will appear here once expenses are added."
+    },
+    "range": "{{from}} – {{to}}",
+    "count_one": "{{formatted}} expense",
+    "count_other": "{{formatted}} expenses",
+    "month": {
+      "title": "This month so far"
+    },
+    "previousToDate": {
+      "title": "Last month, same days"
+    },
+    "previousMonth": {
+      "title": "All of last month"
+    },
+    "change": {
+      "up": "{{percent}} more this month",
+      "down": "{{percent}} less this month",
+      "same": "The same as last month",
+      "none": "Nothing spent in the same days of last month to compare with."
+    },
+    "trend": {
+      "title": "Last 12 months",
+      "description": "Total spent each month.",
+      "chart": "Total spent each month from {{from}} to {{to}}"
+    },
+    "topFamilies": "Largest families this month",
+    "topClasses": "Largest classes this month",
+    "nothingThisMonth": "Nothing spent this month yet.",
+    "recent": {
+      "title": "Recent expenses",
+      "empty": "No expenses up to today.",
+      "item": "{{className}} · {{familyName}}",
+      "all": "All expenses"
+    }
   },
   "about": {
     "version": "Version {{version}}",
@@ -114,7 +152,8 @@
     "dateOutOfRange": "Choose a date from 1900 to 2999.",
     "receiptNumberTooLong": "Use at most 64 characters.",
     "notesTooLong": "Use at most 1000 characters.",
-    "rangeReversed": "The start must not come after the end."
+    "rangeReversed": "The start must not come after the end.",
+    "reportTooManyMonths": "A report by month covers at most {{count}} months. Choose a shorter period."
   },
   "incomplete": {
     "title": "The data folder needs attention",
@@ -301,7 +340,10 @@
       "currency": "Currency",
       "receiptNumber": "Receipt number",
       "notes": "Notes",
-      "attachments": "Attachments"
+      "attachments": "Attachments",
+      "month": "Month",
+      "count": "Expenses",
+      "share": "Share"
     }
   },
   "attachments": {
@@ -512,5 +554,76 @@
     "hiddenCount_one": "{{formatted}} expense hidden from print.",
     "hiddenCount_other": "{{formatted}} expenses hidden from print.",
     "showAllInPrint": "Show all in print"
+  },
+  "reports": {
+    "loading": "Loading the report…",
+    "empty": {
+      "title": "Nothing to report",
+      "description": "No expenses in this period. Choose another period or family."
+    },
+    "caption": {
+      "family": "Totals by family",
+      "class": "Totals by class",
+      "month": "Totals by month"
+    },
+    "groupBy": {
+      "label": "Group by",
+      "family": "Family",
+      "class": "Class",
+      "month": "Month"
+    },
+    "chart": {
+      "family": "Bar chart of the largest families. The table below lists them all.",
+      "class": "Bar chart of the largest classes. The table below lists them all.",
+      "month": "Bar chart of the total of each month. The table below lists the amounts."
+    },
+    "total": "Total"
+  },
+  "print": {
+    "print": "Print…",
+    "pdf": "Save as PDF…",
+    "pdfSaved": "The PDF file was saved.",
+    "nothing": "This screen has nothing to print.",
+    "saveTitle": "Save as PDF",
+    "fileType": "PDF document",
+    "dialog": {
+      "title": {
+        "print": "Print",
+        "pdf": "Save as PDF"
+      },
+      "description": "Choose the paper orientation. The paper size follows your region's format.",
+      "orientation": "Orientation",
+      "portrait": "Portrait",
+      "landscape": "Landscape",
+      "confirm": {
+        "print": "Continue",
+        "pdf": "Choose where to save"
+      }
+    },
+    "heading": {
+      "expenses": "Expenses",
+      "family": "Report by family",
+      "class": "Report by class",
+      "month": "Report by month"
+    },
+    "period": "Period: {{from}} – {{to}}",
+    "generated": "Generated on {{date}}",
+    "filters": {
+      "family": "Family: {{name}}",
+      "class": "Class: {{name}}",
+      "amountMin": "Amount from {{amount}}",
+      "amountMax": "Amount up to {{amount}}",
+      "attachments": {
+        "with": "Only expenses with attachments",
+        "without": "Only expenses without attachments"
+      },
+      "search": "Text: {{text}}"
+    },
+    "hidden_one": "{{formatted}} expense hidden from print.",
+    "hidden_other": "{{formatted}} expenses hidden from print.",
+    "empty": "No expenses match."
+  },
+  "chart": {
+    "value": "{{label}}: {{value}}"
   }
 }

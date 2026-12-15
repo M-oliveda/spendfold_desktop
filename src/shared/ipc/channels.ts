@@ -47,10 +47,35 @@ export const IPC_CHANNELS = [
   "attachments:saveCopy",
   "settings:get",
   "clipboard:writeRecoveryKey",
+  "dashboard:get",
+  "reports:get",
+  "reports:exportCsv",
+  "print:expenses",
+  "print:report",
 ] as const;
 
-/** A request channel (renderer → main, with a reply). */
+/** A request channel of the main window (renderer → main, with a reply). */
 export type IpcChannel = (typeof IPC_CHANNELS)[number];
+
+/**
+ * The channels of the hidden print window (MASTERPLAN 4.8), which has its
+ * own preload (`window.spendfoldPrint`). The router accepts them only from
+ * the print window, and the main window's channels only from the main
+ * window (owner decision, Phase 8, ADR 0006).
+ */
+export const PRINT_VIEW_CHANNELS = [
+  "printout:getModel",
+  "printout:rendered",
+] as const;
+
+/** A request channel of the print window. */
+export type PrintViewChannel = (typeof PRINT_VIEW_CHANNELS)[number];
+
+/** Every request channel the router serves. */
+export const CONTRACT_CHANNELS = [...IPC_CHANNELS, ...PRINT_VIEW_CHANNELS];
+
+/** Every request channel the router serves. */
+export type ContractChannel = IpcChannel | PrintViewChannel;
 
 /**
  * One-way event names (main → renderer). The preload exposes an event as

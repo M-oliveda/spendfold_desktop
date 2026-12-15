@@ -30,6 +30,13 @@ export const CSV_FILE_TYPE: ISaveFileType = {
   extensions: ["csv"],
 };
 
+/** PDF printouts (MASTERPLAN 4.8). */
+export const PDF_FILE_TYPE: ISaveFileType = {
+  titleKey: "app:print.saveTitle",
+  nameKey: "app:print.fileType",
+  extensions: ["pdf"],
+};
+
 /** Asks where to save a file; resolves `undefined` when cancelled. */
 export type ChooseSavePath = (
   defaultName: string,

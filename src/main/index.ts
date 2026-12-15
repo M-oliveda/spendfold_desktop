@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import {
@@ -17,8 +18,10 @@ import {
 // on first read, which startUpdater does only when the policy allows.
 import electronUpdater from "electron-updater";
 
+import { toRegionalLocale } from "../shared/dates.ts";
 import { ipcContract } from "../shared/ipc/contract.ts";
 import { PLATFORMS } from "../shared/schemas/app.ts";
+import { createDataHandlers } from "./app/compose-handlers.ts";
 import { buildMenuTemplate } from "./app/menu.ts";
 import { logProcessFailures, quitOnSignals } from "./app/process-events.ts";
 import { handleAppProtocol, registerAppScheme } from "./app/protocol.ts";
@@ -37,26 +40,16 @@ import {
 import { openDatabase } from "./db/client.ts";
 import { createAppHandlers } from "./features/app/handlers.ts";
 import { createAppService } from "./features/app/service.ts";
-import { createAttachmentsHandlers } from "./features/attachments/handlers.ts";
-import { createAttachmentsService } from "./features/attachments/service.ts";
 import { createAuthHandlers } from "./features/auth/handlers.ts";
 import { createAuthService } from "./features/auth/service.ts";
-import { createClassesHandlers } from "./features/classes/handlers.ts";
-import { createClassesService } from "./features/classes/service.ts";
 import { createClipboardHandlers } from "./features/clipboard/handlers.ts";
 import { createClipboardService } from "./features/clipboard/service.ts";
-import { createExpensesHandlers } from "./features/expenses/handlers.ts";
-import { createExpensesService } from "./features/expenses/service.ts";
 import { createCsvExporter } from "./features/export/service.ts";
-import { createFamiliesHandlers } from "./features/families/handlers.ts";
-import { createFamiliesService } from "./features/families/service.ts";
 import { createLogHandlers } from "./features/log/handlers.ts";
 import { createLogService } from "./features/log/service.ts";
 import { createPreferencesHandlers } from "./features/preferences/handlers.ts";
 import { createPreferencesService } from "./features/preferences/service.ts";
-import { createSettingsHandlers } from "./features/settings/handlers.ts";
 import { readAutoLockMinutes } from "./features/settings/repository.ts";
-import { createSettingsService } from "./features/settings/service.ts";
 import { createSetupHandlers } from "./features/setup/handlers.ts";
 import { createSetupService } from "./features/setup/service.ts";
 import { createUsersHandlers } from "./features/users/handlers.ts";
@@ -79,6 +72,8 @@ import {
 import { checkNativeModules } from "./lib/native-check.ts";
 import { resolveDataPaths, resolveMigrationsFolder } from "./lib/paths.ts";
 import { createPreferencesStore } from "./lib/preferences.ts";
+import { createPrintJobs } from "./print/print-job.ts";
+import { openPrintWindow, printPageUrl } from "./print/print-window.ts";
 import { createAutoLock } from "./session/auto-lock.ts";
 import { createLoginThrottle } from "./session/login-throttle.ts";
 import { lockOnPowerEvents } from "./session/power-events.ts";
@@ -264,6 +259,7 @@ async function start(): Promise<void> {
   const sessionStore = createSessionStore({
     onLock: (reason) => {
       autoLock.stop();
+      printJobs.cancel();
       logger.info("session locked", { reason });
       events.emit("session:locked", { reason });
       installMenu(preferencesService.get());
@@ -304,6 +300,13 @@ async function start(): Promise<void> {
     t,
   });
   const exporter = createCsvExporter({ choosePath, t });
+  // Printouts and PDFs (MASTERPLAN 4.8) are laid out in a hidden window.
+  const printJobs = createPrintJobs({
+    openWindow: () => openPrintWindow(printPageUrl(devServerUrl), logger),
+    choosePath,
+    write: (path, data) => writeFile(path, data),
+    logger,
+  });
 
   // The router is registered before the window exists (the page calls it as
   // soon as it loads), so the guard reads the window through its ref.
@@ -357,27 +360,24 @@ async function start(): Promise<void> {
           clock: SYSTEM_CLOCK,
         })
       ),
-      ...createFamiliesHandlers(
-        createFamiliesService({ session: sessionStore, clock: SYSTEM_CLOCK }),
-        exporter
-      ),
-      ...createClassesHandlers(
-        createClassesService({ session: sessionStore, clock: SYSTEM_CLOCK }),
-        exporter
-      ),
-      ...createExpensesHandlers(
-        createExpensesService({ session: sessionStore, clock: SYSTEM_CLOCK }),
-        exporter
-      ),
-      ...createAttachmentsHandlers(
-        createAttachmentsService({ session: sessionStore, choosePath })
-      ),
-      ...createSettingsHandlers(
-        createSettingsService({ session: sessionStore })
-      ),
+      ...createDataHandlers({
+        session: sessionStore,
+        clock: SYSTEM_CLOCK,
+        exporter,
+        choosePath,
+        printJobs,
+        translate: (key, values) => i18n.t(key, { ...values }),
+        language: () => preferencesService.get().language,
+        regionalLocale: () =>
+          toRegionalLocale(
+            app.getSystemLocale(),
+            preferencesService.get().language
+          ),
+      }),
     },
     isTrustedSender: createSenderGuard({
       getMainFrame: () => mainWindow.current?.webContents.mainFrame,
+      getPrintFrame: () => printJobs.frame(),
       devOrigin,
     }),
     session: sessionStore,

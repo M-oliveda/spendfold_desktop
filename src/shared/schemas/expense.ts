@@ -80,7 +80,8 @@ export const ATTACHMENT_FILTERS = ["any", "with", "without"] as const;
 /** An attachment filter. */
 export type AttachmentFilter = (typeof ATTACHMENT_FILTERS)[number];
 
-const expenseFilterFields = {
+/** The filters and sort an Expenses list, export or printout share. */
+export const expenseFilterFields = {
   /** First day of the period, included. */
   from: isoDateSchema,
   /** Last day of the period, included. */
@@ -97,7 +98,7 @@ const expenseFilterFields = {
 };
 
 /** A filter's ranges must not be reversed. */
-function rangesInOrder(filter: {
+export function rangesInOrder(filter: {
   readonly from: string;
   readonly to: string;
   readonly amountMin?: number | undefined;

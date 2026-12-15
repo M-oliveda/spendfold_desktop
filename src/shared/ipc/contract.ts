@@ -21,6 +21,7 @@ import {
   classRowSchema,
   classUpdateSchema,
 } from "../schemas/class.ts";
+import { dashboardQuerySchema, dashboardSchema } from "../schemas/dashboard.ts";
 import {
   expenseCreateSchema,
   expenseDetailSchema,
@@ -47,6 +48,13 @@ import {
   preferencesUpdateSchema,
   uiPreferencesSchema,
 } from "../schemas/preferences.ts";
+import {
+  printExpensesSchema,
+  printModelSchema,
+  printReportSchema,
+  printResultSchema,
+} from "../schemas/print.ts";
+import { reportQuerySchema, reportSchema } from "../schemas/report.ts";
 import { settingsViewSchema } from "../schemas/settings.ts";
 import { setupCompleteSchema, setupPrepareSchema } from "../schemas/setup.ts";
 import {
@@ -62,7 +70,7 @@ import {
 import { z } from "../zod.ts";
 
 import type { Role } from "../roles.ts";
-import type { IpcChannel, IpcEvent } from "./channels.ts";
+import type { ContractChannel, IpcEvent } from "./channels.ts";
 
 /**
  * Who may call a channel: `PUBLIC` works while the session is locked (app
@@ -71,11 +79,20 @@ import type { IpcChannel, IpcEvent } from "./channels.ts";
  */
 export type Access = "PUBLIC" | Role;
 
+/**
+ * Which window may call a channel: the main window, or the hidden print
+ * window (MASTERPLAN 4.8). The router checks the sender's frame against
+ * that window (owner decision, Phase 8, ADR 0006).
+ */
+export type Sender = "main" | "print";
+
 /** One request channel: what it accepts, what it returns, who may call it. */
 export interface IChannelSpec {
   readonly input: z.ZodType;
   readonly output: z.ZodType;
   readonly access: Access;
+  /** The window that may call it; the main window when left out. */
+  readonly sender?: Sender;
   /**
    * Still allowed while the signed-in account must change its temporary
    * password; every other non-`PUBLIC` channel then answers
@@ -319,7 +336,50 @@ export const ipcContract = {
     output: z.null(),
     access: "PUBLIC",
   },
-} as const satisfies Readonly<Record<IpcChannel, IChannelSpec>>;
+  // Dashboard, reports, printing and PDF (MASTERPLAN 4.6, 4.8): every role.
+  "dashboard:get": {
+    input: dashboardQuerySchema,
+    output: dashboardSchema,
+    access: "VIEWER",
+  },
+  "reports:get": {
+    input: reportQuerySchema,
+    output: reportSchema,
+    access: "VIEWER",
+  },
+  "reports:exportCsv": {
+    input: reportQuerySchema,
+    output: exportResultSchema,
+    access: "VIEWER",
+  },
+  /** Prints, or saves as PDF, the Expenses list without its hidden rows. */
+  "print:expenses": {
+    input: printExpensesSchema,
+    output: printResultSchema,
+    access: "VIEWER",
+  },
+  "print:report": {
+    input: printReportSchema,
+    output: printResultSchema,
+    access: "VIEWER",
+  },
+  // The hidden print window's own channels: only it may call them, and
+  // only while a printout is being prepared for this session.
+  /** The printout the window shows. */
+  "printout:getModel": {
+    input: z.undefined(),
+    output: printModelSchema,
+    access: "VIEWER",
+    sender: "print",
+  },
+  /** The page has laid the printout out; main may print it now. */
+  "printout:rendered": {
+    input: z.undefined(),
+    output: z.null(),
+    access: "VIEWER",
+    sender: "print",
+  },
+} as const satisfies Readonly<Record<ContractChannel, IChannelSpec>>;
 
 /** Every one-way event (main → renderer). */
 export const ipcEvents = {
@@ -333,12 +393,12 @@ export const ipcEvents = {
 export type IpcContract = typeof ipcContract;
 
 /** What the renderer sends on a channel (before parsing and defaults). */
-export type ChannelInput<C extends IpcChannel> = z.input<
+export type ChannelInput<C extends ContractChannel> = z.input<
   IpcContract[C]["input"]
 >;
 
 /** What a channel's service returns, after validation. */
-export type ChannelOutput<C extends IpcChannel> = z.output<
+export type ChannelOutput<C extends ContractChannel> = z.output<
   IpcContract[C]["output"]
 >;
 

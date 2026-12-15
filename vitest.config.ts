@@ -59,6 +59,9 @@ export default defineConfig({
         // end-to-end tests in e2e/ launch the app and exercise these files.
         "src/main/index.ts",
         "src/main/app/window.ts",
+        // The hidden print window (owner decision, Phase 8): BrowserWindow,
+        // print and printToPDF; its logic is in src/main/print/print-job.ts.
+        "src/main/print/print-window.ts",
       ],
       reporter: ["text", "html", "lcov", "json-summary"],
       thresholds: {

@@ -1,17 +1,19 @@
 import type {
+  ContractChannel,
   EventMethodOf,
   IpcChannel,
   IpcEvent,
   MethodOf,
   NamespaceOf,
+  PrintViewChannel,
 } from "./channels.ts";
 import type { ChannelInput, ChannelOutput, EventPayload } from "./contract.ts";
 import type { Result } from "./envelope.ts";
 
 /** Calls one channel. Channels without input take no argument. */
-export type InvokeFunction<C extends IpcChannel> = [ChannelInput<C>] extends [
-  undefined,
-]
+export type InvokeFunction<C extends ContractChannel> = [
+  ChannelInput<C>,
+] extends [undefined]
   ? () => Promise<Result<ChannelOutput<C>>>
   : (input: ChannelInput<C>) => Promise<Result<ChannelOutput<C>>>;
 
@@ -21,9 +23,12 @@ export type SubscribeFunction<E extends IpcEvent> = (
 ) => () => void;
 
 /** The channels of one namespace, by method name. */
-export type NamespaceApi<Space extends string> = {
+export type NamespaceApi<
+  Space extends string,
+  Channel extends ContractChannel = IpcChannel,
+> = {
   readonly [
-    C in IpcChannel as NamespaceOf<C> extends Space ? MethodOf<C> : never
+    C in Channel as NamespaceOf<C> extends Space ? MethodOf<C> : never
   ]: InvokeFunction<C>;
 };
 
@@ -39,3 +44,9 @@ export type EventsApi = {
 export type SpendfoldApi = {
   readonly [Space in NamespaceOf<IpcChannel>]: NamespaceApi<Space>;
 } & { readonly on: EventsApi };
+
+/**
+ * `window.spendfoldPrint`, the print window's API (MASTERPLAN 4.8): only
+ * the `printout:*` channels, by method name.
+ */
+export type SpendfoldPrintApi = NamespaceApi<"printout", PrintViewChannel>;
