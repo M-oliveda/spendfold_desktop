@@ -25,6 +25,10 @@
   "SPF-3009": "Você não pode fazer isso com sua própria conta.",
   "SPF-3010": "Muitas tentativas. Aguarde alguns segundos e tente novamente.",
   "SPF-4001": "Não foi possível salvar o arquivo. Verifique se a pasta existe e se você pode gravar nela.",
+  "SPF-4002": "Este tipo de arquivo não pode ser anexado. Anexe uma imagem PNG, JPEG ou WebP, ou um PDF.",
+  "SPF-4003": "Este arquivo é maior do que um anexo pode ser. Anexe um arquivo menor.",
+  "SPF-4004": "Uma despesa não pode ter mais anexos. Remova um primeiro.",
+  "SPF-4005": "Este arquivo já está anexado a esta despesa.",
   "SPF-9001": "Ocorreu um erro inesperado. Tente novamente e, se continuar acontecendo, verifique os registros.",
   "unknown": "Algo deu errado (código {{code}})."
 }

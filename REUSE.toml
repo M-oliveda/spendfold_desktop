@@ -19,7 +19,8 @@ SPDX-License-Identifier = "MIT"
 
 # origin-ui 1.3.1 components and helpers, copied and adapted for Electron
 # (Phase 4; the form, dialog, select, table and status components in
-# Phase 5). globals.css also holds the rules of shadcn's tailwind.css.
+# Phase 5; the sheet, popover, calendar, combobox and input group in
+# Phase 7). globals.css also holds the rules of shadcn's tailwind.css.
 [[annotations]]
 path = [
   "src/renderer/src/components/ui/alert-dialog.tsx",
@@ -27,19 +28,24 @@ path = [
   "src/renderer/src/components/ui/badge.tsx",
   "src/renderer/src/components/ui/breadcrumb.tsx",
   "src/renderer/src/components/ui/button.tsx",
+  "src/renderer/src/components/ui/calendar.tsx",
   "src/renderer/src/components/ui/card.tsx",
   "src/renderer/src/components/ui/checkbox.tsx",
+  "src/renderer/src/components/ui/combobox.tsx",
   "src/renderer/src/components/ui/dialog.tsx",
   "src/renderer/src/components/ui/dropdown-menu.tsx",
   "src/renderer/src/components/ui/empty.tsx",
   "src/renderer/src/components/ui/field.tsx",
   "src/renderer/src/components/ui/input.tsx",
+  "src/renderer/src/components/ui/input-group.tsx",
   "src/renderer/src/components/ui/kbd.tsx",
   "src/renderer/src/components/ui/label.tsx",
+  "src/renderer/src/components/ui/popover.tsx",
   "src/renderer/src/components/ui/progress.tsx",
   "src/renderer/src/components/ui/radio-group.tsx",
   "src/renderer/src/components/ui/select.tsx",
   "src/renderer/src/components/ui/separator.tsx",
+  "src/renderer/src/components/ui/sheet.tsx",
   "src/renderer/src/components/ui/sidebar.tsx",
   "src/renderer/src/components/ui/spinner.tsx",
   "src/renderer/src/components/ui/table.tsx",

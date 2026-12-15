@@ -99,10 +99,20 @@ const OTHER_HANDLERS = {
   "families:delete": unused,
   "families:exportCsv": unused,
   "classes:list": unused,
+  "classes:options": unused,
   "classes:create": unused,
   "classes:update": unused,
   "classes:delete": unused,
   "classes:exportCsv": unused,
+  "expenses:list": unused,
+  "expenses:get": unused,
+  "expenses:create": unused,
+  "expenses:update": unused,
+  "expenses:delete": unused,
+  "expenses:exportCsv": unused,
+  "attachments:get": unused,
+  "attachments:saveCopy": unused,
+  "settings:get": unused,
 };
 
 const TRUSTED_FRAME = { origin: "app://spendfold" };

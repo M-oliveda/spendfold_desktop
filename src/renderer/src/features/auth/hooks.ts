@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { PREFERENCES_QUERY_KEY } from "@/app/preferences.ts";
 import { APP_INFO_QUERY_KEY } from "@/app/use-app-info.ts";
 import { unwrap } from "@/lib/ipc.ts";
+import { usePrintSelectionStore } from "@/stores/print-selection.ts";
 import { useSessionUiStore } from "@/stores/session.ts";
 
 import type {
@@ -68,6 +69,8 @@ export function applyLocked(
     status: "locked",
   });
   useSessionUiStore.getState().setLocked(reason);
+  // "Hide from print" is a per-session choice (owner decision, Phase 7).
+  usePrintSelectionStore.getState().clear();
 }
 
 /** Marks the session as signed in. */

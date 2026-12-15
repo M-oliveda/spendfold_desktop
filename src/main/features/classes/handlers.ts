@@ -9,6 +9,7 @@ export function createClassesHandlers(
 ): Pick<
   ChannelHandlers,
   | "classes:list"
+  | "classes:options"
   | "classes:create"
   | "classes:update"
   | "classes:delete"
@@ -16,6 +17,7 @@ export function createClassesHandlers(
 > {
   return {
     "classes:list": (input) => service.list(input),
+    "classes:options": () => service.options(),
     "classes:create": (input) => service.create(input),
     "classes:update": (input) => service.update(input),
     "classes:delete": (input) => service.delete(input),

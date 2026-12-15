@@ -193,10 +193,43 @@ export function createFakeApi(
             pageSize: query.pageSize ?? 25,
           })
       ),
+      options: vi.fn(() => ok([])),
       create: vi.fn(() => Promise.reject(new Error("not stubbed"))),
       update: vi.fn(() => Promise.reject(new Error("not stubbed"))),
       delete: vi.fn(() => ok(null)),
       exportCsv: vi.fn(() => ok({ saved: true })),
+    },
+    expenses: {
+      list: vi.fn(
+        (query: {
+          page?: number | undefined;
+          pageSize?: PageSize | undefined;
+        }) =>
+          ok({
+            rows: [],
+            total: 0,
+            page: query.page ?? 1,
+            pageSize: query.pageSize ?? 25,
+            summary: {
+              count: 0,
+              totalMinor: "0",
+              minMinor: null,
+              maxMinor: null,
+            },
+          })
+      ),
+      get: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      create: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      update: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      delete: vi.fn(() => ok(null)),
+      exportCsv: vi.fn(() => ok({ saved: true })),
+    },
+    attachments: {
+      get: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      saveCopy: vi.fn(() => ok({ saved: true })),
+    },
+    settings: {
+      get: vi.fn(() => ok({ currency: "USD" })),
     },
     on: {
       sessionLocked: vi.fn(sessionLocked.subscribe),

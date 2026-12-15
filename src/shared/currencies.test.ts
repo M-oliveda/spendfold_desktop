@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   COMMON_CURRENCIES,
   CURRENCIES,
+  CURRENCY_DECIMALS,
   currencySchema,
   orderCurrencies,
 } from "./currencies.ts";
@@ -33,6 +34,25 @@ describe("CURRENCIES", () => {
     expect(CURRENCIES.slice(0, COMMON_CURRENCIES.length)).toStrictEqual([
       ...COMMON_CURRENCIES,
     ]);
+  });
+});
+
+describe("CURRENCY_DECIMALS", () => {
+  // A currency added to or removed from the runtime fails here, so its
+  // decimals are always chosen on purpose (owner decision, Phase 7).
+  it("pins the decimals of exactly the currencies the runtime knows", () => {
+    expect(Object.keys(CURRENCY_DECIMALS).sort()).toStrictEqual(
+      [...Intl.supportedValuesOf("currency")].sort()
+    );
+  });
+
+  it("pins whole numbers of decimals and cannot be changed", () => {
+    expect(
+      Object.values(CURRENCY_DECIMALS).every(
+        (digits) => Number.isInteger(digits) && digits >= 0 && digits <= 4
+      )
+    ).toBe(true);
+    expect(Object.isFrozen(CURRENCY_DECIMALS)).toBe(true);
   });
 });
 

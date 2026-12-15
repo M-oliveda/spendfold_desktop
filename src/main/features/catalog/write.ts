@@ -13,8 +13,9 @@ import type {
 } from "../../session/session-store.ts";
 import type { AuditAction, AuditEntity } from "../audit/repository.ts";
 
-// What the families and classes services share: a write in one transaction
-// with its audit event (F5), the uniqueness check (D11) and export names.
+// What the families, classes and expenses services share: a write in one
+// transaction with its audit event (F5), the uniqueness check (D11) and
+// export names.
 
 /** What {@link createCatalogWriter} needs. */
 export interface ICatalogWriterDeps {
@@ -31,11 +32,11 @@ export interface ICatalogWriterDeps {
 export interface ICatalogWriter {
   /**
    * Runs `change` in one transaction with an audit event about the id it
-   * returns, then returns that id.
+   * returns, then returns that id. `actorId` is the signed-in account.
    */
   write: (
     action: AuditAction,
-    change: (tx: StoreExecutor, now: string) => number
+    change: (tx: StoreExecutor, now: string, actorId: number) => number
   ) => number;
 }
 
@@ -50,7 +51,7 @@ export function createCatalogWriter(deps: ICatalogWriterDeps): ICatalogWriter {
       return withConstraintErrors(deps.constraintErrors, () =>
         deps.session.db().transaction((tx) => {
           const now = deps.clock.now().toISOString();
-          const id = change(tx, now);
+          const id = change(tx, now, actor.id);
           recordAudit(tx, {
             userId: actor.id,
             action,

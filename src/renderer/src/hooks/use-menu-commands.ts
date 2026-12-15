@@ -15,6 +15,7 @@ export function useMenuCommands(toggleSidebar: () => void): void {
   const setCommandPaletteOpen = useUiStore(
     (state) => state.setCommandPaletteOpen
   );
+  const requestNewExpense = useUiStore((state) => state.requestNewExpense);
 
   useEffect(
     () =>
@@ -26,11 +27,15 @@ export function useMenuCommands(toggleSidebar: () => void): void {
           case "toggleSidebar":
             toggleSidebar();
             break;
+          case "newExpense":
+            requestNewExpense();
+            void navigate(navRoute("expenses").path);
+            break;
           case "navigate":
             void navigate(navRoute(payload.route).path);
             break;
         }
       }),
-    [navigate, setCommandPaletteOpen, toggleSidebar]
+    [navigate, setCommandPaletteOpen, requestNewExpense, toggleSidebar]
   );
 }

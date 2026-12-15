@@ -12,6 +12,7 @@ import {
   insertClass,
   listClasses,
   listClassNames,
+  listClassOptions,
   updateClass,
 } from "./repository.ts";
 
@@ -19,6 +20,7 @@ import type {
   classCreateSchema,
   classExportSchema,
   classListQuerySchema,
+  ClassOption,
   ClassRow,
   classUpdateSchema,
 } from "../../../shared/schemas/class.ts";
@@ -46,6 +48,8 @@ export interface IClassesServiceDeps {
  */
 export interface IClassesService {
   list: (query: Output<typeof classListQuerySchema>) => IPage<ClassRow>;
+  /** Every class with its family, for pickers and filters. */
+  options: () => ClassOption[];
   create: (input: Output<typeof classCreateSchema>) => ClassRow;
   /** A new family moves the class and its expenses (owner decision). */
   update: (input: Output<typeof classUpdateSchema>) => ClassRow;
@@ -86,6 +90,8 @@ export function createClassesService(
       });
       return { rows, total, page: query.page, pageSize: query.pageSize };
     },
+
+    options: () => listClassOptions(db()),
 
     create: (input) =>
       read(

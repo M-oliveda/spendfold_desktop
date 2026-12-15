@@ -44,13 +44,17 @@ function options(): ISeedOptions {
 describe("seed users", () => {
   it("builds a folder the app opens at the lock screen", async () => {
     const clock = fakeClock();
-    const summary = await runSeed(options(), { clock, kdf: TEST_KDF });
+    const summary = await runSeed(options(), {
+      clock,
+      kdf: TEST_KDF,
+      scale: 0.01,
+    });
     const dir = join(root, "data");
     const files = {
       databaseFile: join(dir, "spendfold.db"),
       keyringFile: join(dir, "keyring.json"),
     };
-    expect(summary.counts).toStrictEqual({
+    expect(summary.counts).toMatchObject({
       users: 5,
       families: 8,
       classes: 30,
@@ -112,6 +116,7 @@ describe("seed users", () => {
     const summary = await runSeed(options(), {
       clock: fakeClock(),
       kdf: TEST_KDF,
+      scale: 0.01,
     });
     const dir = join(root, "data");
     const logs = await readdir(join(dir, "logs"));

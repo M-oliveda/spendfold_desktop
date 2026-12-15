@@ -44,7 +44,8 @@
     "reload": "Reload",
     "toggleDevTools": "Toggle Developer Tools",
     "openLogs": "Open Logs Folder",
-    "github": "Spendfold on GitHub"
+    "github": "Spendfold on GitHub",
+    "newExpense": "New Expense"
   },
   "unsaved": {
     "message": "You have unsaved changes",
@@ -71,7 +72,8 @@
     "theme": "Theme: {{theme}}",
     "groups": {
       "go": "Go to",
-      "view": "View"
+      "view": "View",
+      "create": "Create"
     }
   },
   "dashboard": {
@@ -105,7 +107,14 @@
     "recoveryKeyGroupMismatch": "This doesn't match that group of the recovery key.",
     "mustConfirm": "Confirm that you have stored the recovery key.",
     "invalid": "This value isn't valid.",
-    "chooseFamily": "Choose a family."
+    "chooseFamily": "Choose a family.",
+    "chooseClass": "Choose a class.",
+    "amountInvalid": "Type an amount, with no more decimals than the currency has.",
+    "amountPositive": "The amount must be more than zero.",
+    "dateOutOfRange": "Choose a date from 1900 to 2999.",
+    "receiptNumberTooLong": "Use at most 64 characters.",
+    "notesTooLong": "Use at most 1000 characters.",
+    "rangeReversed": "The start must not come after the end."
   },
   "incomplete": {
     "title": "The data folder needs attention",
@@ -285,8 +294,44 @@
       "description": "Description",
       "family": "Family",
       "classes": "Classes",
-      "expenses": "Expenses"
+      "expenses": "Expenses",
+      "date": "Date",
+      "class": "Class",
+      "amount": "Amount",
+      "currency": "Currency",
+      "receiptNumber": "Receipt number",
+      "notes": "Notes",
+      "attachments": "Attachments"
     }
+  },
+  "attachments": {
+    "saveTitle": "Save a copy of the attachment",
+    "fileTypes": {
+      "png": "PNG image",
+      "jpeg": "JPEG image",
+      "webp": "WebP image",
+      "pdf": "PDF document"
+    },
+    "title": "Attachments",
+    "none": "No attachments.",
+    "hint": "PNG, JPEG, WebP or PDF, up to {{size}} each, at most {{count}} files. Drop them here or choose them.",
+    "choose": "Choose files",
+    "full": "This expense has as many attachments as it can.",
+    "new": "New",
+    "willBeRemoved": "Will be removed",
+    "preview": "Preview {{name}}",
+    "previewDescription": "A preview of the attached file.",
+    "saveCopy": "Save a copy of {{name}}",
+    "copySaved": "The copy was saved.",
+    "remove": "Remove {{name}}",
+    "keep": "Keep {{name}}",
+    "rejected": "{{name}}: {{reason}}",
+    "loading": "Loading the file…",
+    "pdfPage": "Page {{page}} of {{count}}",
+    "pdfFailed": "This PDF can't be shown. Save a copy to open it in another program."
+  },
+  "date": {
+    "choose": "Choose a date"
   },
   "catalog": {
     "name": "Name",
@@ -372,5 +417,100 @@
       "submit": "Delete class",
       "done": "{{name}} was deleted."
     }
+  },
+  "expenses": {
+    "caption": "Expenses in the chosen period",
+    "loading": "Loading expenses…",
+    "loadingOne": "Loading the expense…",
+    "empty": {
+      "title": "No expenses in this period",
+      "description": "Add an expense, or choose another period.",
+      "readOnly": "Choose another period, or ask an editor to add expenses."
+    },
+    "noClasses": {
+      "title": "Add a class first",
+      "description": "Every expense belongs to a class. Create families and classes before adding expenses."
+    },
+    "create": {
+      "action": "New expense",
+      "title": "New expense",
+      "description": "Record what was spent, when, and on what.",
+      "submit": "Add expense",
+      "done": "The expense was added."
+    },
+    "edit": {
+      "title": "Edit expense",
+      "description": "Change the expense or its attachments.",
+      "submit": "Save changes",
+      "done": "The expense was saved."
+    },
+    "view": {
+      "title": "Expense",
+      "description": "The expense and its attachments."
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete this expense?",
+      "description_zero": "The expense will be deleted. This can't be undone.",
+      "description_one": "The expense and its attachment will be deleted. This can't be undone.",
+      "description_other": "The expense and its attachments will be deleted. This can't be undone.",
+      "submit": "Delete expense",
+      "done": "The expense was deleted."
+    },
+    "fields": {
+      "date": "Date",
+      "family": "Family",
+      "class": "Class",
+      "amount": "Amount",
+      "receiptNumber": "Receipt number",
+      "notes": "Notes",
+      "attachments": "Attachments"
+    },
+    "amountHint": "Type it the way this computer writes numbers, such as {{example}}.",
+    "receiptNumberHint": "Optional, up to 64 characters.",
+    "notesHint": "Optional, up to 1000 characters.",
+    "classPicker": {
+      "placeholder": "Choose a class",
+      "open": "Show classes",
+      "clear": "Clear the class",
+      "noMatch": "No class matches."
+    },
+    "period": {
+      "label": "Period",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year",
+      "last12Months": "Last 12 months",
+      "custom": "Custom range",
+      "from": "From",
+      "to": "To"
+    },
+    "filters": {
+      "search": "Search receipt numbers and notes",
+      "allClasses": "All classes",
+      "amountMin": "Minimum amount",
+      "amountMax": "Maximum amount",
+      "attachments": {
+        "any": "With or without",
+        "with": "With attachments",
+        "without": "Without attachments"
+      },
+      "clear": "Clear filters"
+    },
+    "summary": {
+      "label": "Totals",
+      "count": "Expenses",
+      "total": "Total",
+      "average": "Average",
+      "min": "Smallest",
+      "max": "Largest"
+    },
+    "describe": "{{date}}, {{className}}, {{amount}}",
+    "open": "Open the expense of {{expense}}",
+    "printColumn": "Print",
+    "hideFromPrint": "Hide from print: {{expense}}",
+    "hiddenCount_one": "{{formatted}} expense hidden from print.",
+    "hiddenCount_other": "{{formatted}} expenses hidden from print.",
+    "showAllInPrint": "Show all in print"
   }
 }

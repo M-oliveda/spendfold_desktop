@@ -9,6 +9,9 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+import { MAX_ATTACHMENT_BYTES } from "../../shared/attachments.ts";
+import { MAX_AMOUNT_MINOR } from "../../shared/money.ts";
+
 // The data model of MASTERPLAN 4.3 (Phase 2 spike; owner decision: the full
 // 1.0.0 schema in the first migration). Tables are snake_case and plural.
 // Timestamps are ISO 8601 UTC strings written by the app's injected clock;
@@ -19,14 +22,13 @@ import {
 /** Account roles (MASTERPLAN 4.5); mirrors `ROLES` in src/shared/roles.ts. */
 const ROLE_CHECK = sql`'ADMIN', 'EDITOR', 'VIEWER'`;
 
-/** Attachment types (MASTERPLAN 2.4), checked by file signature on upload. */
+/**
+ * Attachment types (MASTERPLAN 2.4), checked by file signature on upload;
+ * mirrors `ATTACHMENT_MIME_TYPES` in src/shared/attachments.ts. The limits
+ * (`MAX_ATTACHMENT_BYTES`, `MAX_AMOUNT_MINOR`) live in src/shared/ too, so
+ * the renderer, the services and these CHECKs use the same numbers.
+ */
 const MIME_CHECK = sql`'image/png', 'image/jpeg', 'image/webp', 'application/pdf'`;
-
-/** Largest attachment, in bytes (MASTERPLAN 2.4: 10 MB). */
-export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
-
-/** Largest amount in minor units (MASTERPLAN 4.3: 10^15). */
-export const MAX_AMOUNT_MINOR = 1_000_000_000_000_000;
 
 const timestamps = {
   createdAt: text("created_at").notNull(),

@@ -25,6 +25,10 @@
   "SPF-3009": "You can't do this to your own account.",
   "SPF-3010": "Too many attempts. Wait a few seconds and try again.",
   "SPF-4001": "The file could not be saved. Check that the folder exists and that you can write to it.",
+  "SPF-4002": "This type of file can't be attached. Attach a PNG, JPEG or WebP image, or a PDF.",
+  "SPF-4003": "This file is larger than an attachment may be. Attach a smaller file.",
+  "SPF-4004": "An expense can't have more attachments. Remove one first.",
+  "SPF-4005": "This file is already attached to this expense.",
   "SPF-9001": "Something unexpected went wrong. Try again, and if it keeps happening, check the logs.",
   "unknown": "Something went wrong (code {{code}})."
 }

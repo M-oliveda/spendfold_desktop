@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createCsvSavePathChooser } from "../../app/save-dialog.ts";
+import { CSV_FILE_TYPE, createSavePathChooser } from "../../app/save-dialog.ts";
 import { CSV_BOM } from "../../lib/csv.ts";
 import { createCsvExporter } from "./service.ts";
 
@@ -36,7 +36,7 @@ describe("createCsvExporter", () => {
     });
 
     await expect(exporter.save(FILE)).resolves.toStrictEqual({ saved: true });
-    expect(choosePath).toHaveBeenCalledWith(FILE.defaultName);
+    expect(choosePath).toHaveBeenCalledWith(FILE.defaultName, CSV_FILE_TYPE);
     expect(await readFile(path, "utf8")).toBe(`${CSV_BOM}Nombre\r\nHogar\r\n`);
   });
 
@@ -62,16 +62,16 @@ describe("createCsvExporter", () => {
   });
 });
 
-describe("createCsvSavePathChooser", () => {
+describe("createSavePathChooser", () => {
   const t = (key: string): string => `t(${key})`;
 
   it("suggests the file in Documents, filtered to CSV", async () => {
     const show = vi.fn((_options: ISaveDialogOptions) =>
       Promise.resolve({ canceled: false, filePath: "/chosen.csv" })
     );
-    const choose = createCsvSavePathChooser({ show, defaultDir: dir, t });
+    const choose = createSavePathChooser({ show, defaultDir: dir, t });
 
-    await expect(choose("a.csv")).resolves.toBe("/chosen.csv");
+    await expect(choose("a.csv", CSV_FILE_TYPE)).resolves.toBe("/chosen.csv");
     expect(show).toHaveBeenCalledWith({
       title: "t(app:csv.saveTitle)",
       defaultPath: join(dir, "a.csv"),
@@ -84,7 +84,10 @@ describe("createCsvSavePathChooser", () => {
     const show = vi.fn((_options: ISaveDialogOptions) =>
       Promise.resolve({ canceled: false, filePath: "/x.csv" })
     );
-    await createCsvSavePathChooser({ show, defaultDir: undefined, t })("a.csv");
+    await createSavePathChooser({ show, defaultDir: undefined, t })(
+      "a.csv",
+      CSV_FILE_TYPE
+    );
     expect(show.mock.calls[0]?.[0].defaultPath).toBe("a.csv");
   });
 
@@ -92,11 +95,11 @@ describe("createCsvSavePathChooser", () => {
     [{ canceled: true, filePath: "/ignored.csv" }],
     [{ canceled: false, filePath: "" }],
   ])("resolves undefined for %j", async (result) => {
-    const choose = createCsvSavePathChooser({
+    const choose = createSavePathChooser({
       show: () => Promise.resolve(result),
       defaultDir: dir,
       t,
     });
-    await expect(choose("a.csv")).resolves.toBeUndefined();
+    await expect(choose("a.csv", CSV_FILE_TYPE)).resolves.toBeUndefined();
   });
 });

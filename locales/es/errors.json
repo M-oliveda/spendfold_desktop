@@ -25,6 +25,10 @@
   "SPF-3009": "No puedes hacer esto con tu propia cuenta.",
   "SPF-3010": "Demasiados intentos. Espera unos segundos e inténtalo de nuevo.",
   "SPF-4001": "No se pudo guardar el archivo. Comprueba que la carpeta exista y que puedas escribir en ella.",
+  "SPF-4002": "Este tipo de archivo no se puede adjuntar. Adjunta una imagen PNG, JPEG o WebP, o un PDF.",
+  "SPF-4003": "Este archivo supera el tamaño permitido para un adjunto. Adjunta un archivo más pequeño.",
+  "SPF-4004": "Un gasto no puede tener más adjuntos. Quita uno primero.",
+  "SPF-4005": "Este archivo ya está adjunto a este gasto.",
   "SPF-9001": "Ocurrió un error inesperado. Inténtalo de nuevo y, si sigue pasando, revisa los registros.",
   "unknown": "Algo salió mal (código {{code}})."
 }

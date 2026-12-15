@@ -44,7 +44,8 @@
     "reload": "Recargar",
     "toggleDevTools": "Herramientas de desarrollo",
     "openLogs": "Abrir carpeta de registros",
-    "github": "Spendfold en GitHub"
+    "github": "Spendfold en GitHub",
+    "newExpense": "Nuevo gasto"
   },
   "unsaved": {
     "message": "Tienes cambios sin guardar",
@@ -71,7 +72,8 @@
     "theme": "Tema: {{theme}}",
     "groups": {
       "go": "Ir a",
-      "view": "Ver"
+      "view": "Ver",
+      "create": "Crear"
     }
   },
   "dashboard": {
@@ -105,7 +107,14 @@
     "recoveryKeyGroupMismatch": "No coincide con ese grupo de la clave de recuperación.",
     "mustConfirm": "Confirma que guardaste la clave de recuperación.",
     "invalid": "Este valor no es válido.",
-    "chooseFamily": "Elige una familia."
+    "chooseFamily": "Elige una familia.",
+    "chooseClass": "Elige una clase.",
+    "amountInvalid": "Escribe un importe, sin más decimales de los que tiene la moneda.",
+    "amountPositive": "El importe debe ser mayor que cero.",
+    "dateOutOfRange": "Elige una fecha entre 1900 y 2999.",
+    "receiptNumberTooLong": "Usa como máximo 64 caracteres.",
+    "notesTooLong": "Usa como máximo 1000 caracteres.",
+    "rangeReversed": "El inicio no puede ser posterior al final."
   },
   "incomplete": {
     "title": "La carpeta de datos necesita atención",
@@ -285,8 +294,44 @@
       "description": "Descripción",
       "family": "Familia",
       "classes": "Clases",
-      "expenses": "Gastos"
+      "expenses": "Gastos",
+      "date": "Fecha",
+      "class": "Clase",
+      "amount": "Importe",
+      "currency": "Moneda",
+      "receiptNumber": "Número de comprobante",
+      "notes": "Notas",
+      "attachments": "Adjuntos"
     }
+  },
+  "attachments": {
+    "saveTitle": "Guardar una copia del adjunto",
+    "fileTypes": {
+      "png": "Imagen PNG",
+      "jpeg": "Imagen JPEG",
+      "webp": "Imagen WebP",
+      "pdf": "Documento PDF"
+    },
+    "title": "Adjuntos",
+    "none": "Sin adjuntos.",
+    "hint": "PNG, JPEG, WebP o PDF, hasta {{size}} cada uno, como máximo {{count}} archivos. Suéltalos aquí o elígelos.",
+    "choose": "Elegir archivos",
+    "full": "Este gasto ya tiene todos los adjuntos que admite.",
+    "new": "Nuevo",
+    "willBeRemoved": "Se quitará",
+    "preview": "Ver {{name}}",
+    "previewDescription": "Una vista previa del archivo adjunto.",
+    "saveCopy": "Guardar una copia de {{name}}",
+    "copySaved": "Se guardó la copia.",
+    "remove": "Quitar {{name}}",
+    "keep": "Conservar {{name}}",
+    "rejected": "{{name}}: {{reason}}",
+    "loading": "Cargando el archivo…",
+    "pdfPage": "Página {{page}} de {{count}}",
+    "pdfFailed": "No se puede mostrar este PDF. Guarda una copia para abrirlo en otro programa."
+  },
+  "date": {
+    "choose": "Elige una fecha"
   },
   "catalog": {
     "name": "Nombre",
@@ -372,5 +417,100 @@
       "submit": "Eliminar clase",
       "done": "Se eliminó {{name}}."
     }
+  },
+  "expenses": {
+    "caption": "Gastos del período elegido",
+    "loading": "Cargando gastos…",
+    "loadingOne": "Cargando el gasto…",
+    "empty": {
+      "title": "No hay gastos en este período",
+      "description": "Agrega un gasto o elige otro período.",
+      "readOnly": "Elige otro período o pide a un editor que agregue gastos."
+    },
+    "noClasses": {
+      "title": "Primero agrega una clase",
+      "description": "Cada gasto pertenece a una clase. Crea familias y clases antes de agregar gastos."
+    },
+    "create": {
+      "action": "Nuevo gasto",
+      "title": "Nuevo gasto",
+      "description": "Registra cuánto se gastó, cuándo y en qué.",
+      "submit": "Agregar gasto",
+      "done": "Se agregó el gasto."
+    },
+    "edit": {
+      "title": "Editar gasto",
+      "description": "Cambia el gasto o sus adjuntos.",
+      "submit": "Guardar cambios",
+      "done": "Se guardó el gasto."
+    },
+    "view": {
+      "title": "Gasto",
+      "description": "El gasto y sus adjuntos."
+    },
+    "delete": {
+      "action": "Eliminar",
+      "title": "¿Eliminar este gasto?",
+      "description_zero": "Se eliminará el gasto. No se puede deshacer.",
+      "description_one": "Se eliminarán el gasto y su adjunto. No se puede deshacer.",
+      "description_other": "Se eliminarán el gasto y sus adjuntos. No se puede deshacer.",
+      "submit": "Eliminar gasto",
+      "done": "Se eliminó el gasto."
+    },
+    "fields": {
+      "date": "Fecha",
+      "family": "Familia",
+      "class": "Clase",
+      "amount": "Importe",
+      "receiptNumber": "Número de comprobante",
+      "notes": "Notas",
+      "attachments": "Adjuntos"
+    },
+    "amountHint": "Escríbelo como este equipo escribe los números, por ejemplo {{example}}.",
+    "receiptNumberHint": "Opcional, hasta 64 caracteres.",
+    "notesHint": "Opcional, hasta 1000 caracteres.",
+    "classPicker": {
+      "placeholder": "Elige una clase",
+      "open": "Mostrar clases",
+      "clear": "Quitar la clase",
+      "noMatch": "Ninguna clase coincide."
+    },
+    "period": {
+      "label": "Período",
+      "thisMonth": "Este mes",
+      "lastMonth": "Mes pasado",
+      "thisYear": "Este año",
+      "last12Months": "Últimos 12 meses",
+      "custom": "Rango personalizado",
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "filters": {
+      "search": "Buscar en comprobantes y notas",
+      "allClasses": "Todas las clases",
+      "amountMin": "Importe mínimo",
+      "amountMax": "Importe máximo",
+      "attachments": {
+        "any": "Con o sin adjuntos",
+        "with": "Con adjuntos",
+        "without": "Sin adjuntos"
+      },
+      "clear": "Quitar filtros"
+    },
+    "summary": {
+      "label": "Totales",
+      "count": "Gastos",
+      "total": "Total",
+      "average": "Promedio",
+      "min": "Menor",
+      "max": "Mayor"
+    },
+    "describe": "{{date}}, {{className}}, {{amount}}",
+    "open": "Abrir el gasto del {{expense}}",
+    "printColumn": "Impresión",
+    "hideFromPrint": "Ocultar al imprimir: {{expense}}",
+    "hiddenCount_one": "{{formatted}} gasto oculto al imprimir.",
+    "hiddenCount_other": "{{formatted}} gastos ocultos al imprimir.",
+    "showAllInPrint": "Mostrar todos al imprimir"
   }
 }

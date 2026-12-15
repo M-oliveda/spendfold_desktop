@@ -45,7 +45,7 @@ beforeAll(async () => {
       currency: "USD",
       anchor: "2026-12-10",
     },
-    { clock, kdf: TEST_KDF }
+    { clock, kdf: TEST_KDF, scale: 0.01 }
   );
   session = createSessionStore({ onLock: () => undefined });
   const files = {

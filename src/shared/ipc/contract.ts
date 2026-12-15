@@ -1,6 +1,10 @@
 import { recoveryKeySchema } from "../recovery-key.ts";
 import { appInfoSchema } from "../schemas/app.ts";
 import {
+  attachmentContentSchema,
+  attachmentIdSchema,
+} from "../schemas/attachment.ts";
+import {
   changePasswordSchema,
   recoverSchema,
   sessionLockedSchema,
@@ -12,10 +16,20 @@ import {
   classCreateSchema,
   classExportSchema,
   classListQuerySchema,
+  classOptionsSchema,
   classPageSchema,
   classRowSchema,
   classUpdateSchema,
 } from "../schemas/class.ts";
+import {
+  expenseCreateSchema,
+  expenseDetailSchema,
+  expenseExportSchema,
+  expenseIdSchema,
+  expenseListQuerySchema,
+  expensePageSchema,
+  expenseUpdateSchema,
+} from "../schemas/expense.ts";
 import {
   deleteByIdSchema,
   familyCreateSchema,
@@ -33,6 +47,7 @@ import {
   preferencesUpdateSchema,
   uiPreferencesSchema,
 } from "../schemas/preferences.ts";
+import { settingsViewSchema } from "../schemas/settings.ts";
 import { setupCompleteSchema, setupPrepareSchema } from "../schemas/setup.ts";
 import {
   recoveryKeyResultSchema,
@@ -219,6 +234,12 @@ export const ipcContract = {
     output: classPageSchema,
     access: "VIEWER",
   },
+  /** Every class with its family, for pickers and filters. */
+  "classes:options": {
+    input: z.undefined(),
+    output: classOptionsSchema,
+    access: "VIEWER",
+  },
   "classes:create": {
     input: classCreateSchema,
     output: classRowSchema,
@@ -237,6 +258,57 @@ export const ipcContract = {
   "classes:exportCsv": {
     input: classExportSchema,
     output: exportResultSchema,
+    access: "VIEWER",
+  },
+  // Expenses and attachments (MASTERPLAN 4.6 `/expenses`): every role reads,
+  // previews and exports; editors and admins change them. An expense and its
+  // attachments are saved together, in one transaction (MASTERPLAN 4.3).
+  "expenses:list": {
+    input: expenseListQuerySchema,
+    output: expensePageSchema,
+    access: "VIEWER",
+  },
+  "expenses:get": {
+    input: expenseIdSchema,
+    output: expenseDetailSchema,
+    access: "VIEWER",
+  },
+  "expenses:create": {
+    input: expenseCreateSchema,
+    output: expenseDetailSchema,
+    access: "EDITOR",
+  },
+  "expenses:update": {
+    input: expenseUpdateSchema,
+    output: expenseDetailSchema,
+    access: "EDITOR",
+  },
+  "expenses:delete": {
+    input: expenseIdSchema,
+    output: z.null(),
+    access: "EDITOR",
+  },
+  "expenses:exportCsv": {
+    input: expenseExportSchema,
+    output: exportResultSchema,
+    access: "VIEWER",
+  },
+  /** The file's bytes, for the in-app preview. */
+  "attachments:get": {
+    input: attachmentIdSchema,
+    output: attachmentContentSchema,
+    access: "VIEWER",
+  },
+  /** Asks where to save, then main writes a copy of the file (owner decision). */
+  "attachments:saveCopy": {
+    input: attachmentIdSchema,
+    output: exportResultSchema,
+    access: "VIEWER",
+  },
+  /** The app-wide currency, for money fields (Phase 9 adds the rest). */
+  "settings:get": {
+    input: z.undefined(),
+    output: settingsViewSchema,
     access: "VIEWER",
   },
   // The page cannot write to the clipboard: every permission is denied
