@@ -4,7 +4,7 @@
 
 Spendfold is a full redesign of _SaGip_, a Windows Forms application the author wrote in 2017, rebuilt on Electron and Node.js.
 
-> **Status:** Phase 5 (security, accounts and sessions). The first run creates an encrypted data folder and an administrator through a setup wizard with a recovery key; accounts sign in on a lock screen, roles limit what each one can do, and the app locks itself after inactivity, on sleep or from the menu. CI packages, smoke-tests and delivers installers for every environment. There are no families, classes or expenses yet (Phases 6 to 10), and no release has been published. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
+> **Status:** Phase 7 (expenses and attachments). The first run creates an encrypted data folder and an administrator through a setup wizard with a recovery key; accounts sign in on a lock screen, roles limit what each one can do, and the app locks itself after inactivity, on sleep or from the menu. Families, classes and expenses work: expenses over any period with filters, totals, CSV export, "hide from print", and receipt attachments previewed in the app. CI packages, smoke-tests and delivers installers for every environment. The dashboard, reports, printing, PDF, settings and backup arrive in Phases 8 to 10, and no release has been published. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
 
 ## Table of contents
 
@@ -138,7 +138,7 @@ docker compose run --rm dev npm run verify   # every check, in a container
 
 ### Sample data
 
-To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). It holds the encrypted database and keyring with five accounts: `admin`, `editor`, `viewer`, `newhire` (must change the password at the first sign-in) and `former` (inactive, cannot sign in), 8 families and 30 classes (including an unused family and class to try deleting, accented names and names at the length limits); expenses arrive with Phase 7. Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first (12 to 256 characters): every active seeded account uses it. The recovery key is not printed; sign in as `admin` and create a new one from Users to try the recovery flow.
+To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). It holds the encrypted database and keyring with five accounts: `admin`, `editor`, `viewer`, `newhire` (must change the password at the first sign-in) and `former` (inactive, cannot sign in), 8 families and 30 classes (including an unused family and class to try deleting, accented names and names at the length limits), about 50,000 expenses over the 24 months up to `--anchor` (with edge cases such as one minor unit, the largest amount and notes at the 1,000-character limit), and 40 expenses with PNG, JPEG, WebP and PDF attachments. Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first (12 to 256 characters): every active seeded account uses it. The recovery key is not printed; sign in as `admin` and create a new one from Users to try the recovery flow.
 
 ```bash
 docker compose run --rm -e SPENDFOLD_DATA_DIR=/app/.local-data dev npm run db:seed   # add --reset to rebuild

@@ -289,7 +289,7 @@ Layout: origin-ui sidebar (collapsible), header with breadcrumbs and the command
 
 ### 4.7 Money and dates (`src/shared/`)
 
-- `money.ts`: `toMinor(input, currency, locale)` parses locale-formatted input (`1.234,56` or `1,234.56`) with the currency's fraction digits from `Intl.NumberFormat(…).resolvedOptions()`; `formatMoney(minor, currency, locale)`. Sums and averages run on integers (`SUM` in SQL); averages round half-even at display only.
+- `money.ts`: `toMinor(input, currency, locale)` parses locale-formatted input (`1.234,56` or `1,234.56`) with the currency's fraction digits; `formatMoney(minor, currency, locale)`. The fraction digits are pinned per currency in `src/shared/currencies.ts` and passed to `Intl` explicitly, not read from `Intl` (owner decision, Phase 7: ICU versions disagree, ADR 0004). Sums and averages run on integers (`SUM` in SQL); averages round half-even at display only.
 - Supported currencies: the ISO 4217 list from `Intl.supportedValuesOf("currency")`, with common ones (USD, EUR, GBP, JPY, CAD, AUD, CHF, MXN, BRL, ARS, CLP, COP) first.
 - `dates.ts`: ISO storage, display with `Intl.DateTimeFormat` using the OS regional locale (`app.getSystemLocale()` from main), first day of the week from the same locale in the date picker.
 
@@ -508,7 +508,7 @@ Sample data is fixed English text with some accented names. It is data, not UI, 
 - Reference data and expenses with attachments go through the feature **services**, acting as the seeded `admin`, so uniqueness (D11), minor units (D12), transactions and audit events (F5) are respected. The bulk of the expenses goes through the expenses **repository** with one prepared statement inside one transaction.
 - A small in-house pseudo-random generator (`random.ts`, fixed seed, no dependency) and an injected clock based on the anchor. `Math.random` and the system clock are not used. The same options and anchor always produce identical domain rows: names, amounts, dates, notes and attachment bytes.
 - Cryptographic material (data key, salts, IVs, recovery key) always comes from `crypto.randomBytes` and is never deterministic.
-- Target: the seed finishes in under 2 minutes in the `dev` container. It is measured in Phase 7 and recorded here.
+- Target: the seed finishes in under 2 minutes in the `dev` container. Measured in Phase 7 (2026-12-15, Docker on macOS arm64): 50,082 expenses and 101 attachments in about 0.8 seconds. On that folder an Expenses list call (page and totals) takes 3 ms for a month and about 28 ms for all 24 months.
 
 #### Code layout and rules
 
@@ -674,9 +674,11 @@ Owner decisions (2026-12-14, all the plan's recommendations): migration `0001` a
 
 ### Phase 7: Expenses and attachments
 
-- [ ] Expenses with period selector, filters, pagination, summary, side-sheet form, money input per currency and locale.
-- [ ] Attachments (signature check, size limits, preview), "hide from print".
-- [ ] Seed: about 50,000 expenses over 24 months (services plus a repository bulk insert), generated attachments, `--currency`; measure the run time (section 8.1).
+- [x] Expenses with period selector, filters, pagination, summary, side-sheet form, money input per currency and locale.
+- [x] Attachments (signature check, size limits, preview), "hide from print".
+- [x] Seed: about 50,000 expenses over 24 months (services plus a repository bulk insert), generated attachments, `--currency`; measure the run time (section 8.1).
+
+Owner decisions (2026-12-14, the plan's recommendations, Q5 revised): PDF preview with PDF.js 6.5.438 drawing on canvases, its worker bundled and served from `app://` with `useWasm: false`, as a development dependency so neither it nor its optional native canvas is packaged; the date picker is React DayPicker 10 in origin-ui's calendar, names through `Intl` and the first weekday from the regional format; the class picker is Base UI's Combobox grouped by family; `settings:get` (every role) returns the currency, and Phase 9 extends it; currency decimals are **pinned** per currency in `src/shared/currencies.ts` instead of read from `Intl`, after the end-to-end check found the Serbian dinar with 0 decimals in Electron 45 (ICU 78.2) and 2 in Node 26 (ICU 78.3) (ADR 0004); expense dates run from 1900-01-01 to 2999-12-31, future dates allowed; any role can save a copy of an attachment through the native save dialog; "hide from print" lives in memory and is cleared on lock, and the on-screen totals count every row; the expenses CSV has an ISO date, a plain decimal amount and a currency column; File → New expense (`CmdOrCtrl+N`) and the palette open the side sheet for editors and admins; an expense and its attachments change in one transaction with one audit event on `expense`, so no migration was needed; viewers open the side sheet read-only. New error codes: `SPF-4002` to `SPF-4005` (attachment type, size, count, duplicate). Found while building: totals are summed in SQL in three six-digit parts and sent as a digit string, exact past SQLite's 64-bit sum and 2⁵³; five 10 MB attachments cross IPC in one save in about 0.4 seconds (Linux e2e container); at the 1024 px minimum width the table leaves out the notes (they are in the side sheet and the CSV) and names the attachment column for screen readers only; the seed takes an internal `scale` so its tests stay fast.
 
 ### Phase 8: Dashboard, reports, print and PDF
 
