@@ -124,7 +124,7 @@ function goMenu(options: IMenuOptions): MenuItemConstructorOptions {
   return {
     label: options.t("app:menu.go"),
     submenu: visibleRoutes(options.role ?? "ADMIN")
-      .filter((route) => route.group !== "help")
+      .filter((route) => route.group === "main" || route.group === "admin")
       .map((route) => ({
         id: MENU_IDS.go(route.id),
         label: options.t(`common:${navLabelKey(route.id)}`),
@@ -142,6 +142,19 @@ function aboutItem(options: IMenuOptions): MenuItemConstructorOptions {
     label: options.t("app:menu.about"),
     click: () => {
       options.sendCommand({ command: "navigate", route: "about" });
+    },
+  };
+}
+
+/** Settings… (`CmdOrCtrl+,`): the app menu on macOS, File elsewhere. */
+function settingsItem(options: IMenuOptions): MenuItemConstructorOptions {
+  return {
+    id: MENU_IDS.go("settings"),
+    label: options.t("app:menu.settings"),
+    accelerator: "CmdOrCtrl+,",
+    enabled: options.role !== undefined,
+    click: () => {
+      options.sendCommand({ command: "navigate", route: "settings" });
     },
   };
 }
@@ -190,6 +203,8 @@ export function buildMenuTemplate(
           submenu: [
             aboutItem(options),
             separator(),
+            settingsItem(options),
+            separator(),
             { role: "services", label: translate("app:menu.services") },
             separator(),
             { role: "hide", label: translate("app:menu.hide") },
@@ -225,6 +240,7 @@ export function buildMenuTemplate(
           options.sendCommand({ command: "print" });
         },
       },
+      ...(isMac ? [] : [separator(), settingsItem(options)]),
       separator(),
       {
         id: MENU_IDS.lock,

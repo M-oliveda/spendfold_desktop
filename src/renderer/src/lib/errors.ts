@@ -34,6 +34,8 @@ const VALIDATION_MESSAGES = new Set([
   "receiptNumberTooLong",
   "notesTooLong",
   "rangeReversed",
+  "reportTitleTooLong",
+  "autoLockRange",
 ]);
 
 /**

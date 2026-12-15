@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 
-import { settings } from "../../db/schema.ts";
+import { expenses, settings } from "../../db/schema.ts";
 
 import type { DbExecutor } from "../../db/client.ts";
 
 /** The settings row's only id (MASTERPLAN 4.3: a single row). */
 const SETTINGS_ID = 1;
 
-/** Defaults of a new data folder; Settings (Phase 9) changes them. */
+/** Defaults of a new data folder; the Settings screen changes them. */
 export const DEFAULT_REPORT_TITLE = "Spendfold";
 
 /** Auto-lock default, in minutes (MASTERPLAN 2.4). */
@@ -81,3 +81,54 @@ export function readCurrency(db: DbExecutor): string {
   }
   return row.currency;
 }
+
+/** The settings row as Settings shows it. */
+export interface ISettingsRow {
+  readonly currency: string;
+  readonly reportTitle: string;
+  /** `null` when auto-lock is off. */
+  readonly autoLockMinutes: number | null;
+}
+
+/**
+ * The whole settings row.
+ *
+ * @throws Error when the settings row is missing, like {@link readCurrency}.
+ */
+export function readSettings(db: DbExecutor): ISettingsRow {
+  const row = db
+    .select({
+      currency: settings.currency,
+      reportTitle: settings.reportTitle,
+      autoLockMinutes: settings.autoLockMinutes,
+    })
+    .from(settings)
+    .where(eq(settings.id, SETTINGS_ID))
+    .get();
+  if (row === undefined) {
+    throw new Error("The settings row is missing");
+  }
+  return row;
+}
+
+/** Changes the settings row; fields left out keep their value. */
+export function updateSettings(
+  db: DbExecutor,
+  patch: { readonly [K in keyof ISettingsRow]?: ISettingsRow[K] | undefined },
+  now: string
+): void {
+  db.update(settings)
+    .set({ ...patch, updatedAt: now })
+    .where(eq(settings.id, SETTINGS_ID))
+    .run();
+}
+
+/** Whether any expense exists (the currency rule, MASTERPLAN 2.4). */
+export function hasExpenses(db: DbExecutor): boolean {
+  return (
+    db.select({ id: expenses.id }).from(expenses).limit(1).get() !== undefined
+  );
+}
+
+/** The settings row's id, for its audit events. */
+export const SETTINGS_ROW_ID = SETTINGS_ID;

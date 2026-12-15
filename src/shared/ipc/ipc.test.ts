@@ -61,7 +61,7 @@ describe("IPC contract", () => {
     expectTypeOf<
       Parameters<SpendfoldApi["on"]["sessionLocked"]>[0]
     >().toEqualTypeOf<
-      (payload: { reason: "manual" | "idle" | "power" }) => void
+      (payload: { reason: "manual" | "idle" | "power" | "import" }) => void
     >();
     expectTypeOf<SpendfoldApi["auth"]["lock"]>().toEqualTypeOf<
       () => Promise<Result<null>>

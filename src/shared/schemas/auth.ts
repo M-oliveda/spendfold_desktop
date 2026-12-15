@@ -110,7 +110,7 @@ export const sessionStateSchema = z.discriminatedUnion("status", [
 export type SessionState = z.infer<typeof sessionStateSchema>;
 
 /** Why the session locked (`session:locked`). */
-export const LOCK_REASONS = ["manual", "idle", "power"] as const;
+export const LOCK_REASONS = ["manual", "idle", "power", "import"] as const;
 
 /** Why the session locked. */
 export type LockReason = (typeof LOCK_REASONS)[number];

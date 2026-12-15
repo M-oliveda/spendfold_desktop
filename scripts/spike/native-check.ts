@@ -50,7 +50,7 @@ async function run(): Promise<readonly ICheck[]> {
         String(handle.sqlite.pragma("legacy", { simple: true })) === "4",
     });
     const copy = join(dir, "copy.db");
-    writeEncryptedCopy(handle, copy);
+    writeEncryptedCopy(handle.db, copy);
     handle.close();
 
     const fileBytes = await readFile(file);

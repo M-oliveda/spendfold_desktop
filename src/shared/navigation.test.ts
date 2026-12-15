@@ -39,6 +39,8 @@ describe("navigation", () => {
       "classes",
       "reports",
       "users",
+      "audit",
+      "settings",
       "about",
     ]);
     expect(ids("EDITOR")).toStrictEqual([
@@ -47,6 +49,7 @@ describe("navigation", () => {
       "families",
       "classes",
       "reports",
+      "settings",
       "about",
     ]);
     expect(ids(undefined)).toStrictEqual(ids("VIEWER"));

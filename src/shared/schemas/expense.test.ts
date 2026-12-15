@@ -20,7 +20,6 @@ import {
   notesSchema,
   receiptNumberSchema,
 } from "./expense.ts";
-import { settingsViewSchema } from "./settings.ts";
 
 import type { z } from "../zod.ts";
 
@@ -324,14 +323,8 @@ describe("expense outputs", () => {
   });
 });
 
-describe("settings and class options", () => {
-  it("validate the currency and the class picker rows", () => {
-    expect(settingsViewSchema.parse({ currency: "JPY" })).toStrictEqual({
-      currency: "JPY",
-    });
-    expect(settingsViewSchema.safeParse({ currency: "XYZ" }).success).toBe(
-      false
-    );
+describe("class options", () => {
+  it("validate the class picker rows", () => {
     expect(
       classOptionsSchema.safeParse([
         { id: 1, name: "Rent", familyId: 2, familyName: "Housing" },

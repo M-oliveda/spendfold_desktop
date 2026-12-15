@@ -5,6 +5,11 @@ import {
   attachmentIdSchema,
 } from "../schemas/attachment.ts";
 import {
+  auditExportSchema,
+  auditListQuerySchema,
+  auditPageSchema,
+} from "../schemas/audit.ts";
+import {
   changePasswordSchema,
   recoverSchema,
   sessionLockedSchema,
@@ -12,6 +17,11 @@ import {
   sessionUserSchema,
   signInSchema,
 } from "../schemas/auth.ts";
+import {
+  backupDiscardSchema,
+  backupImportSchema,
+  backupInspectResultSchema,
+} from "../schemas/backup.ts";
 import {
   classCreateSchema,
   classExportSchema,
@@ -55,7 +65,10 @@ import {
   printResultSchema,
 } from "../schemas/print.ts";
 import { reportQuerySchema, reportSchema } from "../schemas/report.ts";
-import { settingsViewSchema } from "../schemas/settings.ts";
+import {
+  settingsUpdateSchema,
+  settingsViewSchema,
+} from "../schemas/settings.ts";
 import { setupCompleteSchema, setupPrepareSchema } from "../schemas/setup.ts";
 import {
   recoveryKeyResultSchema,
@@ -322,11 +335,56 @@ export const ipcContract = {
     output: exportResultSchema,
     access: "VIEWER",
   },
-  /** The app-wide currency, for money fields (Phase 9 adds the rest). */
+  // App-wide settings (MASTERPLAN 4.6 `/settings`): every role reads them,
+  // only admins change them (owner decision, Phase 9).
   "settings:get": {
     input: z.undefined(),
     output: settingsViewSchema,
     access: "VIEWER",
+  },
+  "settings:update": {
+    input: settingsUpdateSchema,
+    output: settingsViewSchema,
+    access: "ADMIN",
+  },
+  /** Shows the data folder in the system's file manager (MASTERPLAN 4.4). */
+  "settings:openDataFolder": {
+    input: z.undefined(),
+    output: z.null(),
+    access: "VIEWER",
+  },
+  // The audit log (F5, MASTERPLAN 4.6 `/audit`): admins only.
+  "audit:list": {
+    input: auditListQuerySchema,
+    output: auditPageSchema,
+    access: "ADMIN",
+  },
+  "audit:exportCsv": {
+    input: auditExportSchema,
+    output: exportResultSchema,
+    access: "ADMIN",
+  },
+  // Backups (MASTERPLAN 4.10, ADR 0010): admins only. Export and inspect
+  // ask for the file with the native dialogs, so they take no path.
+  "backup:export": {
+    input: z.undefined(),
+    output: exportResultSchema,
+    access: "ADMIN",
+  },
+  "backup:inspect": {
+    input: z.undefined(),
+    output: backupInspectResultSchema,
+    access: "ADMIN",
+  },
+  "backup:import": {
+    input: backupImportSchema,
+    output: z.null(),
+    access: "ADMIN",
+  },
+  "backup:discard": {
+    input: backupDiscardSchema,
+    output: z.null(),
+    access: "ADMIN",
   },
   // The page cannot write to the clipboard: every permission is denied
   // (MASTERPLAN 4.1). Main copies only text shaped like a recovery key, for

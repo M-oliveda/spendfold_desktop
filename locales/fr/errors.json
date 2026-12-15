@@ -15,6 +15,7 @@
   "SPF-2007": "Cette classe a encore des dépenses. Déplacez-les ou supprimez-les d'abord.",
   "SPF-2008": "Cet élément n'existe plus. Il a peut-être été supprimé. Actualisez la liste.",
   "SPF-2009": "Cette impression compterait plus de 5 000 lignes. Réduisez la période ou les filtres, ou exportez plutôt un fichier CSV.",
+  "SPF-2010": "La devise ne peut pas changer car des dépenses existent : leurs montants sont enregistrés dans la plus petite unité de la devise actuelle.",
   "SPF-3001": "Votre session est verrouillée. Reconnectez-vous pour continuer.",
   "SPF-3002": "Vous n’avez pas l’autorisation de faire cela.",
   "SPF-3003": "Cette demande a été bloquée, car elle ne venait pas de la fenêtre de Spendfold.",
@@ -32,6 +33,14 @@
   "SPF-4005": "Ce fichier est déjà joint à cette dépense.",
   "SPF-4006": "L'impression n'a pas pu être préparée ou lancée. Réessayez.",
   "SPF-4007": "Une autre impression est encore en préparation. Attendez qu'elle se termine.",
+  "SPF-5001": "Ce fichier n'est pas une sauvegarde Spendfold.",
+  "SPF-5002": "La sauvegarde est endommagée et ne peut pas être importée. Essayez une autre copie.",
+  "SPF-5003": "La sauvegarde a été créée par une version plus récente de Spendfold. Mettez Spendfold à jour, puis importez-la de nouveau.",
+  "SPF-5004": "Le fichier est trop volumineux. Une sauvegarde doit faire moins de 4 Gio.",
+  "SPF-5005": "L'importation a échoué et a été annulée. Vos données n'ont pas changé.",
+  "SPF-5006": "Une autre tâche de sauvegarde est en cours. Attendez qu'elle se termine.",
+  "SPF-5007": "La sauvegarde choisie n'est plus prête. Choisissez-la de nouveau.",
+  "SPF-5008": "Ce compte n'est pas un administrateur actif dans la sauvegarde.",
   "SPF-9001": "Une erreur inattendue s’est produite. Réessayez et, si le problème continue, consultez les journaux.",
   "unknown": "Un problème est survenu (code {{code}})."
 }

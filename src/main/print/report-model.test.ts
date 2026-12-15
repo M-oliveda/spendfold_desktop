@@ -348,6 +348,13 @@ describe("print handlers", () => {
       translate,
       language: () => "en",
       regionalLocale: () => "en-US",
+      settings: {
+        preferences: { get: vi.fn(), update: vi.fn() },
+        updatesInThisBuild: false,
+        dataFolder: "/data",
+        onAutoLockChanged: vi.fn(),
+        openDataFolder: vi.fn(),
+      },
     });
     expect(Object.keys(handlers)).toEqual(
       expect.arrayContaining([

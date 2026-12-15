@@ -1,6 +1,7 @@
 import { createHashRouter } from "react-router";
 
 import { AppShell } from "@/components/layout/app-shell.tsx";
+import { AuditPage } from "@/features/audit/audit-page.tsx";
 import { ChangePasswordPage } from "@/features/auth/change-password-page.tsx";
 import { LockPage } from "@/features/auth/lock-page.tsx";
 import { RecoverPage } from "@/features/auth/recover-page.tsx";
@@ -10,6 +11,7 @@ import { ExpensesPage } from "@/features/expenses/expenses-page.tsx";
 import { FamiliesPage } from "@/features/families/families-page.tsx";
 import { AboutPage } from "@/features/help/about-page.tsx";
 import { ReportsPage } from "@/features/reports/reports-page.tsx";
+import { SettingsPage } from "@/features/settings/settings-page.tsx";
 import { SetupPage } from "@/features/setup/setup-page.tsx";
 import { UsersPage } from "@/features/users/users-page.tsx";
 
@@ -27,6 +29,8 @@ const FAMILIES: IRouteHandle = { crumb: "families" };
 const CLASSES: IRouteHandle = { crumb: "classes" };
 const REPORTS: IRouteHandle = { crumb: "reports" };
 const USERS: IRouteHandle = { crumb: "users" };
+const AUDIT: IRouteHandle = { crumb: "audit" };
+const SETTINGS: IRouteHandle = { crumb: "settings" };
 const ABOUT: IRouteHandle = { crumb: "about" };
 
 /**
@@ -62,6 +66,16 @@ export function createAppRouter(): DataRouter {
               ),
               handle: USERS,
             },
+            {
+              path: "audit",
+              element: (
+                <RequireRole minRole="ADMIN">
+                  <AuditPage />
+                </RequireRole>
+              ),
+              handle: AUDIT,
+            },
+            { path: "settings", element: <SettingsPage />, handle: SETTINGS },
             { path: "help/about", element: <AboutPage />, handle: ABOUT },
             { path: "*", element: <NotFoundPage /> },
           ],

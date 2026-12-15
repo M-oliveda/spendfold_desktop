@@ -46,7 +46,8 @@
     "openLogs": "Open Logs Folder",
     "github": "Spendfold on GitHub",
     "newExpense": "New Expense",
-    "print": "Print…"
+    "print": "Print…",
+    "settings": "Settings…"
   },
   "unsaved": {
     "message": "You have unsaved changes",
@@ -153,7 +154,9 @@
     "receiptNumberTooLong": "Use at most 64 characters.",
     "notesTooLong": "Use at most 1000 characters.",
     "rangeReversed": "The start must not come after the end.",
-    "reportTooManyMonths": "A report by month covers at most {{count}} months. Choose a shorter period."
+    "reportTooManyMonths": "A report by month covers at most {{count}} months. Choose a shorter period.",
+    "reportTitleTooLong": "Use at most 100 characters.",
+    "autoLockRange": "Enter whole minutes from 1 to 120."
   },
   "incomplete": {
     "title": "The data folder needs attention",
@@ -164,7 +167,8 @@
     "description": "Your data is encrypted. Sign in to unlock it.",
     "reason": {
       "idle": "Spendfold locked itself after a period without activity.",
-      "power": "Spendfold locked itself because the computer went to sleep or its screen locked."
+      "power": "Spendfold locked itself because the computer went to sleep or its screen locked.",
+      "import": "The backup was imported. Sign in with an account from the backup."
     },
     "wait_one": "You can try again in {{count, number}} second.",
     "wait_other": "You can try again in {{count, number}} seconds.",
@@ -343,7 +347,13 @@
       "attachments": "Attachments",
       "month": "Month",
       "count": "Expenses",
-      "share": "Share"
+      "share": "Share",
+      "time": "Time (UTC)",
+      "userId": "Account ID",
+      "user": "Account",
+      "action": "Action",
+      "entity": "Item",
+      "entityId": "Item ID"
     }
   },
   "attachments": {
@@ -625,5 +635,85 @@
   },
   "chart": {
     "value": "{{label}}: {{value}}"
+  },
+  "settings": {
+    "loading": "Loading settings…",
+    "retry": "Try again",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "appearance": {
+      "title": "Appearance",
+      "description": "Language and theme apply to the whole app, the lock screen included."
+    },
+    "app": {
+      "title": "App settings",
+      "description": "These settings apply to every account. Only administrators can change them.",
+      "currency": "Currency",
+      "currencyHint": "Amounts are stored in this currency. It can change only while there are no expenses.",
+      "currencyLocked": "The currency cannot change because expenses exist: their amounts are stored in it.",
+      "reportTitle": "Report title",
+      "reportTitleHint": "Printed at the top of every printout and PDF.",
+      "autoLock": "Lock after inactivity",
+      "autoLockHint": "Spendfold locks when nobody uses its window for this long.",
+      "autoLockMinutes": "Minutes without activity",
+      "updateCheck": "Check for updates at startup",
+      "updateCheckHint": "Spendfold asks GitHub for a newer version and sends no data about you. The change applies at the next start.",
+      "updateCheckOff": "This build never checks for updates; the setting applies to installed releases."
+    },
+    "data": {
+      "title": "Data folder",
+      "description": "Your encrypted data, key file, preferences and logs are stored here.",
+      "open": "Open data folder"
+    }
+  },
+  "audit": {
+    "caption": "Audit log events",
+    "loading": "Loading the audit log…",
+    "app": "Spendfold",
+    "empty": {
+      "title": "No events",
+      "description": "Nothing was recorded in this period with these filters. Choose another period or filter."
+    },
+    "columns": {
+      "time": "Date and time",
+      "user": "Account",
+      "action": "Action",
+      "entity": "Item",
+      "entityId": "Item ID"
+    },
+    "filters": {
+      "user": "Account",
+      "allUsers": "All accounts",
+      "action": "Action",
+      "allActions": "All actions",
+      "entity": "Item",
+      "allEntities": "All items"
+    }
+  },
+  "backup": {
+    "title": "Backup",
+    "description": "A backup is one encrypted file with all records, attachments and accounts. Keep it somewhere safe, such as an external drive.",
+    "saveTitle": "Save backup",
+    "openTitle": "Import backup",
+    "fileType": "Spendfold backup",
+    "export": {
+      "action": "Export backup…",
+      "working": "Writing the backup… This can take a while for a large file.",
+      "done": "Backup saved"
+    },
+    "import": {
+      "action": "Import backup…",
+      "checking": "Checking the backup…",
+      "title": "Import this backup?",
+      "description": "Check that this is the backup you want to restore.",
+      "created": "Created",
+      "version": "Spendfold version",
+      "size": "Size",
+      "warning": "Importing replaces all current records, attachments and accounts with the backup's. The current files stay in the data folder, ending in .previous, until the next import. Everyone signs in again afterwards.",
+      "username": "Administrator's username in the backup",
+      "password": "Administrator's password in the backup",
+      "submit": "Replace data with backup",
+      "working": "Importing the backup… Do not close Spendfold."
+    }
   }
 }

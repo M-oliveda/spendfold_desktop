@@ -166,12 +166,43 @@ describe("buildMenuTemplate", () => {
       MENU_IDS.go("classes"),
       MENU_IDS.go("reports"),
       MENU_IDS.go("users"),
+      MENU_IDS.go("audit"),
     ]);
     expect(goItems("ADMIN").every((item) => item.enabled)).toBe(true);
     expect(goItems(undefined).every((item) => item.enabled === false)).toBe(
       true
     );
   });
+
+  it.each([
+    // The app menu on macOS, File elsewhere: the first menu on both.
+    ["darwin", 0],
+    ["linux", 0],
+  ] as const)(
+    "opens Settings with Ctrl/Cmd+comma on %s (menu %i)",
+    (platform, menuIndex) => {
+      const opts = options({ platform });
+      const template = buildMenuTemplate(opts);
+      const menu = template[menuIndex]?.submenu as MenuItemConstructorOptions[];
+      const item = byId(menu, MENU_IDS.go("settings"));
+      expect(item).toMatchObject({
+        label: "[app:menu.settings]",
+        accelerator: "CmdOrCtrl+,",
+        enabled: true,
+      });
+      click(item);
+      expect(opts.sendCommand).toHaveBeenCalledWith({
+        command: "navigate",
+        route: "settings",
+      });
+      expect(
+        byId(
+          buildMenuTemplate(options({ platform, role: undefined })),
+          item.id ?? ""
+        ).enabled
+      ).toBe(false);
+    }
+  );
 
   it("starts a new expense from File with Ctrl/Cmd+N, for editors only", () => {
     const opts = options();

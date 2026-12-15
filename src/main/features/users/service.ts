@@ -1,3 +1,4 @@
+import { AUDIT_ENTITIES } from "../../../shared/audit.ts";
 import { formatRecoveryKey } from "../../../shared/recovery-key.ts";
 import { wipe } from "../../crypto/data-key.ts";
 import { KDF_PARAMS } from "../../crypto/kdf.ts";
@@ -13,7 +14,7 @@ import {
 } from "../../crypto/keyring.ts";
 import { generateRecoveryKey } from "../../crypto/recovery-key.ts";
 import { AppError } from "../../lib/app-error.ts";
-import { AUDIT_ENTITIES, recordAudit } from "../audit/repository.ts";
+import { recordAudit } from "../audit/repository.ts";
 import {
   countOtherActiveAdmins,
   findUserById,

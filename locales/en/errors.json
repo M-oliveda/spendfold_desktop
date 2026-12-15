@@ -15,6 +15,7 @@
   "SPF-2007": "This class still has expenses. Move or delete them first.",
   "SPF-2008": "This item no longer exists. It may have been deleted. Refresh the list.",
   "SPF-2009": "This printout would have more than 5,000 rows. Narrow the period or the filters, or export a CSV file instead.",
+  "SPF-2010": "The currency cannot change because expenses exist: their amounts are stored in the current currency's smallest unit.",
   "SPF-3001": "Your session is locked. Sign in again to continue.",
   "SPF-3002": "You don't have permission to do this.",
   "SPF-3003": "This request was blocked because it did not come from the Spendfold window.",
@@ -32,6 +33,14 @@
   "SPF-4005": "This file is already attached to this expense.",
   "SPF-4006": "The printout could not be prepared or printed. Try again.",
   "SPF-4007": "Another printout is still being prepared. Wait for it to finish.",
+  "SPF-5001": "This file is not a Spendfold backup.",
+  "SPF-5002": "The backup is damaged and cannot be imported. Try another copy.",
+  "SPF-5003": "The backup was made by a newer version of Spendfold. Update Spendfold, then import it again.",
+  "SPF-5004": "The file is too large. A backup must be smaller than 4 GiB.",
+  "SPF-5005": "The import failed and was undone. Your data is unchanged.",
+  "SPF-5006": "Another backup task is running. Wait for it to finish.",
+  "SPF-5007": "The chosen backup is no longer ready. Choose it again.",
+  "SPF-5008": "That account is not an active administrator in the backup.",
   "SPF-9001": "Something unexpected went wrong. Try again, and if it keeps happening, check the logs.",
   "unknown": "Something went wrong (code {{code}})."
 }

@@ -12,10 +12,13 @@ import {
 } from "@/components/ui/select.tsx";
 import { CURRENCIES } from "@shared/currencies.ts";
 
-/** Props of {@link CurrencyStep}. */
-export interface ICurrencyStepProps {
+/** Props of {@link CurrencyField}. */
+export interface ICurrencyFieldProps {
   readonly value: string;
   readonly onChange: (currency: string) => void;
+  readonly label: string;
+  readonly description: string;
+  readonly disabled?: boolean;
 }
 
 /** "USD — US Dollar", in the UI language; the code alone if unnamed. */
@@ -25,15 +28,18 @@ export function currencyLabel(code: string, language: string): string {
 }
 
 /**
- * The app-wide currency (D12), common currencies first. Amounts are stored
- * in its minor unit, so it can change later only while there are no
- * expenses (MASTERPLAN 2.4).
+ * The app-wide currency (D12), common currencies first, for the setup
+ * wizard and Settings. Amounts are stored in its minor unit, so it can
+ * change later only while there are no expenses (MASTERPLAN 2.4).
  */
-export function CurrencyStep({
+export function CurrencyField({
   value,
   onChange,
-}: ICurrencyStepProps): React.JSX.Element {
-  const { t, i18n } = useTranslation();
+  label,
+  description,
+  disabled = false,
+}: ICurrencyFieldProps): React.JSX.Element {
+  const { i18n } = useTranslation();
   const id = useId();
   const items = useMemo(
     () =>
@@ -49,12 +55,13 @@ export function CurrencyStep({
         id={`${id}-label`}
         htmlFor={`${id}-trigger`}
       >
-        {t("app:setup.currency.label")}
+        {label}
       </FieldLabel>
       <Select
         items={items}
         value={value}
         onValueChange={onSelectValue(onChange)}
+        disabled={disabled}
       >
         <SelectTrigger
           id={`${id}-trigger`}
@@ -75,7 +82,7 @@ export function CurrencyStep({
         </SelectContent>
       </Select>
       <FieldDescription id={`${id}-description`}>
-        {t("app:setup.currency.description")}
+        {description}
       </FieldDescription>
     </Field>
   );

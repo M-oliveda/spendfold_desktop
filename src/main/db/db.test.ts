@@ -481,7 +481,7 @@ describe("writeEncryptedCopy (ADR 0003)", () => {
       .run();
     const copy = join(dir, "copy.db");
 
-    writeEncryptedCopy(handle, copy);
+    writeEncryptedCopy(handle.db, copy);
 
     const bytes = await readFile(copy);
     expect(bytes.subarray(0, 16).equals(PLAIN_HEADER)).toBe(false);
@@ -500,7 +500,7 @@ describe("writeEncryptedCopy (ADR 0003)", () => {
     const copy = join(dir, "exists.db");
     await writeFile(copy, "keep me");
     expect(() => {
-      writeEncryptedCopy(handle, copy);
+      writeEncryptedCopy(handle.db, copy);
     }).toThrow(expect.objectContaining({ code: "SPF-1004" }) as Error);
     expect(await readFile(copy, "utf8")).toBe("keep me");
   });

@@ -302,6 +302,10 @@ describe("prepareSeedTarget", () => {
       "seed-manifest.json",
       "logs",
       "electron-profile",
+      "spendfold.db.previous",
+      "keyring.json.previous",
+      ".import",
+      "import-journal.json",
     ]);
   });
 });

@@ -14,6 +14,7 @@ import type { SessionState, SessionUser } from "@shared/schemas/auth.ts";
 import type { Dashboard } from "@shared/schemas/dashboard.ts";
 import type { PageSize } from "@shared/schemas/paging.ts";
 import type { UiPreferences } from "@shared/schemas/preferences.ts";
+import type { SettingsView } from "@shared/schemas/settings.ts";
 
 /** App info used by renderer tests. */
 export const TEST_APP_INFO: AppInfo = {
@@ -29,6 +30,16 @@ export const TEST_PREFERENCES: UiPreferences = {
   theme: "system",
   language: "en",
   sidebarCollapsed: false,
+};
+
+/** Settings used by renderer tests: a new data folder's. */
+export const TEST_SETTINGS: SettingsView = {
+  currency: "USD",
+  currencyLocked: false,
+  reportTitle: "Spendfold",
+  autoLockMinutes: 15,
+  updateCheck: { enabled: true, activeInThisBuild: false },
+  dataFolder: "/home/ana/Documents/Spendfold-local",
 };
 
 /** The account renderer tests are signed in as, unless they say otherwise. */
@@ -255,7 +266,30 @@ export function createFakeApi(
       saveCopy: vi.fn(() => ok({ saved: true })),
     },
     settings: {
-      get: vi.fn(() => ok({ currency: "USD" })),
+      get: vi.fn(() => ok(TEST_SETTINGS)),
+      update: vi.fn(() => Promise.reject(new Error("not stubbed"))),
+      openDataFolder: vi.fn(() => ok(null)),
+    },
+    audit: {
+      list: vi.fn(
+        (query: {
+          page?: number | undefined;
+          pageSize?: PageSize | undefined;
+        }) =>
+          ok({
+            rows: [],
+            total: 0,
+            page: query.page ?? 1,
+            pageSize: query.pageSize ?? 25,
+          })
+      ),
+      exportCsv: vi.fn(() => ok({ saved: true })),
+    },
+    backup: {
+      export: vi.fn(() => ok({ saved: true })),
+      inspect: vi.fn(() => ok({ canceled: true as const })),
+      import: vi.fn(() => ok(null)),
+      discard: vi.fn(() => ok(null)),
     },
     dashboard: {
       get: vi.fn((query: { today: string }) => ok(emptyDashboard(query.today))),

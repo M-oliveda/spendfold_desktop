@@ -7,7 +7,9 @@
     "classes": "Classes",
     "reports": "Relatórios",
     "about": "Sobre",
-    "users": "Usuários"
+    "users": "Usuários",
+    "settings": "Configurações",
+    "audit": "Registro de auditoria"
   },
   "navGroup": {
     "help": "Ajuda",
@@ -30,5 +32,23 @@
     "ADMIN": "Administrador",
     "EDITOR": "Editor",
     "VIEWER": "Leitor"
+  },
+  "auditAction": {
+    "CREATE": "Criou",
+    "UPDATE": "Alterou",
+    "DELETE": "Excluiu",
+    "LOGIN": "Entrou",
+    "EXPORT": "Exportou",
+    "IMPORT": "Importou"
+  },
+  "auditEntity": {
+    "user": "Conta",
+    "user_password": "Senha",
+    "recovery_key": "Chave de recuperação",
+    "settings": "Configurações",
+    "family": "Família",
+    "class": "Classe",
+    "expense": "Despesa",
+    "backup": "Backup"
   }
 }

@@ -4,20 +4,17 @@
 // Never imported by the app.
 import { createAttachmentsService } from "../features/attachments/service.ts";
 import { createExpensesService } from "../features/expenses/service.ts";
-import { createSettingsService } from "../features/settings/service.ts";
 import { createCatalogWorld } from "./catalog.ts";
 
 import type { ISaveFileType } from "../app/save-dialog.ts";
 import type { IAttachmentsService } from "../features/attachments/service.ts";
 import type { IExpensesService } from "../features/expenses/service.ts";
-import type { ISettingsService } from "../features/settings/service.ts";
 import type { ICatalogWorld } from "./catalog.ts";
 
 /** A signed-in folder with two families, three classes and the services. */
 export interface IExpensesWorld extends ICatalogWorld {
   readonly expenses: IExpensesService;
   readonly attachments: IAttachmentsService;
-  readonly settings: ISettingsService;
   /** Class ids: `rent` and `power` in Housing, `food` in Groceries. */
   readonly ids: {
     readonly housing: number;
@@ -66,7 +63,6 @@ export async function createExpensesWorld(): Promise<IExpensesWorld> {
         return Promise.resolve(dialog.answer);
       },
     }),
-    settings: createSettingsService({ session: world.session }),
     ids,
     dialog,
     dialogs,

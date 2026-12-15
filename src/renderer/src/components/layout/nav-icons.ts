@@ -4,6 +4,8 @@ import {
   ReceiptIcon,
   InfoIcon,
   LayoutDashboardIcon,
+  ScrollTextIcon,
+  SettingsIcon,
   TagsIcon,
   UsersIcon,
 } from "lucide-react";
@@ -19,5 +21,7 @@ export const NAV_ICONS: Readonly<Record<NavRouteId, LucideIcon>> = {
   classes: TagsIcon,
   reports: ChartColumnIcon,
   users: UsersIcon,
+  audit: ScrollTextIcon,
+  settings: SettingsIcon,
   about: InfoIcon,
 };

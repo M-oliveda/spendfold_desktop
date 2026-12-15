@@ -20,12 +20,17 @@ import electronUpdater from "electron-updater";
 
 import { toRegionalLocale } from "../shared/dates.ts";
 import { ipcContract } from "../shared/ipc/contract.ts";
-import { PLATFORMS } from "../shared/schemas/app.ts";
-import { createDataHandlers } from "./app/compose-handlers.ts";
+import {
+  createAccountHandlers,
+  createDataHandlers,
+} from "./app/compose-handlers.ts";
 import { buildMenuTemplate } from "./app/menu.ts";
+import {
+  createFileChoosers,
+  createMessageBoxes,
+} from "./app/native-dialogs.ts";
 import { logProcessFailures, quitOnSignals } from "./app/process-events.ts";
 import { handleAppProtocol, registerAppScheme } from "./app/protocol.ts";
-import { createSavePathChooser } from "./app/save-dialog.ts";
 import { denyAllPermissions, hardenWebContents } from "./app/security.ts";
 import { claimSingleInstance, focusWindow } from "./app/single-instance.ts";
 import { windowBackground } from "./app/theme.ts";
@@ -38,10 +43,12 @@ import {
   MIN_WINDOW_WIDTH,
 } from "./app/window.ts";
 import { openDatabase } from "./db/client.ts";
+import { readMigrationTags } from "./db/migrations-info.ts";
 import { createAppHandlers } from "./features/app/handlers.ts";
 import { createAppService } from "./features/app/service.ts";
-import { createAuthHandlers } from "./features/auth/handlers.ts";
-import { createAuthService } from "./features/auth/service.ts";
+import { createBackupHandlers } from "./features/backup/handlers.ts";
+import { createBackupService } from "./features/backup/service.ts";
+import { createFileSwap } from "./features/backup/swap.ts";
 import { createClipboardHandlers } from "./features/clipboard/handlers.ts";
 import { createClipboardService } from "./features/clipboard/service.ts";
 import { createCsvExporter } from "./features/export/service.ts";
@@ -50,10 +57,6 @@ import { createLogService } from "./features/log/service.ts";
 import { createPreferencesHandlers } from "./features/preferences/handlers.ts";
 import { createPreferencesService } from "./features/preferences/service.ts";
 import { readAutoLockMinutes } from "./features/settings/repository.ts";
-import { createSetupHandlers } from "./features/setup/handlers.ts";
-import { createSetupService } from "./features/setup/service.ts";
-import { createUsersHandlers } from "./features/users/handlers.ts";
-import { createUsersService } from "./features/users/service.ts";
 import { createMainI18n } from "./i18n/index.ts";
 import { createEventEmitter } from "./ipc/events.ts";
 import { createIpcRouter } from "./ipc/router.ts";
@@ -71,6 +74,7 @@ import {
 } from "./lib/logger.ts";
 import { checkNativeModules } from "./lib/native-check.ts";
 import { resolveDataPaths, resolveMigrationsFolder } from "./lib/paths.ts";
+import { currentPlatform } from "./lib/platform.ts";
 import { createPreferencesStore } from "./lib/preferences.ts";
 import { createPrintJobs } from "./print/print-job.ts";
 import { openPrintWindow, printPageUrl } from "./print/print-window.ts";
@@ -81,8 +85,8 @@ import { createSessionStore } from "./session/session-store.ts";
 import { updatePolicy } from "./updater/policy.ts";
 import { startUpdater } from "./updater/updater.ts";
 
+import type { LockReason } from "../shared/schemas/auth.ts";
 import type { UiPreferences } from "../shared/schemas/preferences.ts";
-import type { Platform } from "./features/app/service.ts";
 import type { BrowserWindow } from "electron";
 
 // Bootstrap only (MASTERPLAN section 5): logic lives in tested modules.
@@ -104,14 +108,6 @@ function documentsDir(): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-function currentPlatform(): Platform {
-  const platform = PLATFORMS.find((name) => name === process.platform);
-  if (platform === undefined) {
-    throw new Error(`Unsupported platform: ${process.platform}`);
-  }
-  return platform;
 }
 
 const paths = resolveDataPaths({
@@ -244,6 +240,12 @@ async function start(): Promise<void> {
     resourcesPath: process.resourcesPath,
     appPath: app.getAppPath(),
   });
+  // An import a crash interrupted is rolled back before anything opens the
+  // database (MASTERPLAN 4.10, ADR 0010).
+  const fileSwap = createFileSwap({ dataDir: paths.dataDir });
+  if (fileSwap.recover()) {
+    logger.warn("an interrupted backup import was rolled back");
+  }
   const autoLock = createAutoLock({
     timers: {
       setTimeout: (callback, ms) => setTimeout(callback, ms),
@@ -256,15 +258,15 @@ async function start(): Promise<void> {
       sessionStore.lock("idle");
     },
   });
-  const sessionStore = createSessionStore({
-    onLock: (reason) => {
-      autoLock.stop();
-      printJobs.cancel();
-      logger.info("session locked", { reason });
-      events.emit("session:locked", { reason });
-      installMenu(preferencesService.get());
-    },
-  });
+  const onLock = (reason: LockReason): void => {
+    autoLock.stop();
+    printJobs.cancel();
+    backup.discardAll();
+    logger.info("session locked", { reason });
+    events.emit("session:locked", { reason });
+    installMenu(preferencesService.get());
+  };
+  const sessionStore = createSessionStore({ onLock });
   closeSession = () => {
     sessionStore.close();
   };
@@ -289,17 +291,29 @@ async function start(): Promise<void> {
 
   // CSV exports (MASTERPLAN 4.8) and copies of attachments ask where to
   // save with the native dialog.
-  const choosePath = createSavePathChooser({
-    show: (options) => {
-      const parent = mainWindow.current;
-      return parent === undefined || parent.isDestroyed()
-        ? dialog.showSaveDialog(options)
-        : dialog.showSaveDialog(parent, options);
+  const { choosePath, chooseOpenPath } = createFileChoosers({
+    dialogs: () => dialog,
+    parent: () => {
+      const window = mainWindow.current;
+      return window === undefined || window.isDestroyed() ? undefined : window;
     },
     defaultDir: documentsDir(),
     t,
   });
   const exporter = createCsvExporter({ choosePath, t });
+  const backup = createBackupService({
+    files: { ...files, dataDir: paths.dataDir },
+    session: sessionStore,
+    throttle,
+    clock: SYSTEM_CLOCK,
+    appVersion: app.getVersion(),
+    migrations: readMigrationTags(migrationsFolder),
+    openDatabase: (file, key) => openDatabase({ file, key, migrationsFolder }),
+    chooseSavePath: choosePath,
+    chooseOpenPath,
+    swap: fileSwap,
+    onLocked: onLock,
+  });
   // Printouts and PDFs (MASTERPLAN 4.8) are laid out in a hidden window.
   const printJobs = createPrintJobs({
     openWindow: () => openPrintWindow(printPageUrl(devServerUrl), logger),
@@ -307,6 +321,14 @@ async function start(): Promise<void> {
     write: (path, data) => writeFile(path, data),
     logger,
   });
+
+  // Whether this build checks for updates at all, whatever the switch says.
+  const updateBuild = {
+    appEnv,
+    platform: currentPlatform(),
+    isPackaged: app.isPackaged,
+    isAppImage: process.env.APPIMAGE !== undefined,
+  };
 
   // The router is registered before the window exists (the page calls it as
   // soon as it loads), so the guard reads the window through its ref.
@@ -326,39 +348,20 @@ async function start(): Promise<void> {
       ),
       ...createLogHandlers(createLogService({ logger, clock: SYSTEM_CLOCK })),
       ...createPreferencesHandlers(preferencesService),
-      ...createSetupHandlers(
-        createSetupService({
-          files,
-          migrationsFolder,
-          session: sessionStore,
-          clock: SYSTEM_CLOCK,
-          onSignIn,
-        })
-      ),
-      ...createAuthHandlers(
-        createAuthService({
-          files,
-          openStore: (key) =>
-            openDatabase({ file: files.databaseFile, key, migrationsFolder }),
-          session: sessionStore,
-          throttle,
-          clock: SYSTEM_CLOCK,
-          onSignIn,
-        }),
-        () => {
+      ...createAccountHandlers({
+        files,
+        migrationsFolder,
+        session: sessionStore,
+        throttle,
+        clock: SYSTEM_CLOCK,
+        onSignIn,
+        onActivity: () => {
           autoLock.touch();
-        }
-      ),
+        },
+      }),
+      ...createBackupHandlers(backup),
       ...createClipboardHandlers(
         createClipboardService((text) => clipboard.writeText(text))
-      ),
-      ...createUsersHandlers(
-        createUsersService({
-          keyringFile: paths.keyringFile,
-          session: sessionStore,
-          throttle,
-          clock: SYSTEM_CLOCK,
-        })
       ),
       ...createDataHandlers({
         session: sessionStore,
@@ -373,6 +376,21 @@ async function start(): Promise<void> {
             app.getSystemLocale(),
             preferencesService.get().language
           ),
+        settings: {
+          preferences,
+          updatesInThisBuild:
+            updatePolicy({ ...updateBuild, updateCheck: true }).mode !== "off",
+          dataFolder: paths.dataDir,
+          onAutoLockChanged: () => {
+            autoLock.start();
+          },
+          openDataFolder: async () => {
+            // The failure text names the path (the OS user name): not logged.
+            if ((await shell.openPath(paths.dataDir)) !== "") {
+              logger.warn("could not open the data folder");
+            }
+          },
+        },
       }),
     },
     isTrustedSender: createSenderGuard({
@@ -401,20 +419,18 @@ async function start(): Promise<void> {
       windowBackground(nativeTheme.shouldUseDarkColors)
     );
   });
-  // "Stay" is the default and the Escape answer: losing work needs a choice.
-  guardUnload(
-    window.webContents,
-    () =>
-      dialog.showMessageBoxSync(window, {
-        type: "question",
-        message: t("app:unsaved.message"),
-        detail: t("app:unsaved.detail"),
-        buttons: [t("app:unsaved.leave"), t("app:unsaved.stay")],
-        defaultId: 1,
-        cancelId: 1,
-        noLink: true,
-      }) === 0
+  // Electron types each overload apart, so name the window-first ones.
+  const messageBoxes = createMessageBoxes(
+    {
+      showMessageBox: (parent, options) =>
+        dialog.showMessageBox(parent, options),
+      showMessageBoxSync: (parent, options) =>
+        dialog.showMessageBoxSync(parent, options),
+    },
+    window,
+    t
   );
+  guardUnload(window.webContents, messageBoxes.confirmLeave);
 
   // The native menu (MASTERPLAN 4.6), rebuilt when the language or theme
   // changes so its labels and radio items follow.
@@ -461,25 +477,11 @@ async function start(): Promise<void> {
   // start, in the background. The policy and prompts live in updater/.
   void startUpdater({
     policy: updatePolicy({
-      appEnv,
-      platform: currentPlatform(),
-      isPackaged: app.isPackaged,
-      isAppImage: process.env.APPIMAGE !== undefined,
+      ...updateBuild,
       updateCheck: preferences.get().updateCheck,
     }),
     getUpdater: () => electronUpdater.autoUpdater,
-    ask: async (prompt) => {
-      const { response } = await dialog.showMessageBox(window, {
-        type: "info",
-        message: prompt.message,
-        detail: prompt.detail,
-        buttons: [...prompt.buttons],
-        defaultId: 0,
-        cancelId: 1,
-        noLink: true,
-      });
-      return response;
-    },
+    ask: messageBoxes.ask,
     openExternal: (url) => shell.openExternal(url),
     t: (key, values) => i18n.t(key, { ns: "app", ...values }),
     logger,
