@@ -118,31 +118,32 @@ Reference project for tooling, process and conventions: [moliveda_web](https://g
 
 Versions observed on 2026-12-04 and re-checked on 2026-12-10, when Phase 1 pinned them exactly (no `^`) in `package.json`. Dependabot proposes upgrades.
 
-| Area          | Choice                                                                                                                                 | Version seen                                   |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Runtime       | Electron                                                                                                                               | 45.7.0                                         |
-| Tooling Node  | Node.js (same major as `moliveda_web`), npm                                                                                            | 26.x                                           |
-| Build         | electron-vite + Vite                                                                                                                   | 6.0.0 / 8.4.2                                  |
-| Packaging     | electron-builder                                                                                                                       | 26.18.0                                        |
-| Updates       | electron-updater                                                                                                                       | 6.8.11                                         |
-| Language      | TypeScript `strict` (see note)                                                                                                         | 6.0.3                                          |
-| UI            | React, React Router, Tailwind CSS 4, origin-ui (`@base-ui/react`), lucide-react                                                        | 19.3.1 / 8.5.3 / 4.3.5 / 1.9.0                 |
-| Data fetching | TanStack Query (IPC transport)                                                                                                         | 5.108.4                                        |
-| Tables        | TanStack Table                                                                                                                         | 9.3.1                                          |
-| State         | Zustand (`src/renderer/src/stores/`)                                                                                                   | 5.1.0                                          |
-| Forms         | React Hook Form + `@hookform/resolvers` + Zod                                                                                          | 7.92.0 / 4.6.7                                 |
-| i18n          | i18next + react-i18next (main and renderer)                                                                                            | 27.2.11 / 18.0.3                               |
-| Charts        | Recharts (through origin-ui `chart`)                                                                                                   | 3.11.3                                         |
-| Date picker   | React DayPicker (through origin-ui `calendar`, adapted to v10; labels through `Intl`, first weekday from the OS regional format)       | 10.0.3                                         |
-| PDF preview   | PDF.js (`pdfjs-dist`, canvas only, bundled worker, no WebAssembly; development dependency bundled by Vite, ADR 0005)                   | 6.5.438                                        |
-| Database      | `better-sqlite3-multiple-ciphers` (installed as the npm alias `better-sqlite3`, ADR 0001) + Drizzle ORM + drizzle-kit                  | 13.2.0 / 0.45.4 / 0.31.11                      |
-| Password KDF  | `@node-rs/argon2` (Argon2id, prebuilt binaries)                                                                                        | 2.2.2                                          |
-| Logging       | Winston + `winston-daily-rotate-file`                                                                                                  | 3.19.0 / 5.0.0                                 |
-| Zip (backup)  | `fflate` (pure JavaScript)                                                                                                             | latest                                         |
-| Excel (1.1.0) | `exceljs`                                                                                                                              | 4.4.0                                          |
-| Tests         | Vitest, Testing Library, jsdom, Playwright (`_electron`), `@axe-core/playwright`, Stryker                                              | Vitest 5.1.2, Playwright 1.65.2, others latest |
-| Lint          | ESLint (see note)                                                                                                                      | 9.39.5                                         |
-| Quality       | ESLint (flat config, `typescript-eslint`, `eslint-plugin-boundaries`, Airbnb-equivalent rules), Prettier, Husky, lint-staged, gitleaks | –                                              |
+| Area          | Choice                                                                                                                                 | Version seen                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Runtime       | Electron                                                                                                                               | 45.7.0                                                         |
+| Tooling Node  | Node.js (same major as `moliveda_web`), npm                                                                                            | 26.x                                                           |
+| Build         | electron-vite + Vite                                                                                                                   | 6.0.0 / 8.4.2                                                  |
+| Packaging     | electron-builder                                                                                                                       | 26.18.0                                                        |
+| Updates       | electron-updater                                                                                                                       | 6.8.11                                                         |
+| Language      | TypeScript `strict` (see note)                                                                                                         | 6.0.3                                                          |
+| UI            | React, React Router, Tailwind CSS 4, origin-ui (`@base-ui/react`), lucide-react                                                        | 19.3.1 / 8.5.3 / 4.3.5 / 1.9.0                                 |
+| Data fetching | TanStack Query (IPC transport)                                                                                                         | 5.108.4                                                        |
+| Tables        | TanStack Table                                                                                                                         | 9.3.1                                                          |
+| State         | Zustand (`src/renderer/src/stores/`)                                                                                                   | 5.1.0                                                          |
+| Forms         | React Hook Form + `@hookform/resolvers` + Zod                                                                                          | 7.92.0 / 4.6.7                                                 |
+| i18n          | i18next + react-i18next (main and renderer)                                                                                            | 27.2.11 / 18.0.3                                               |
+| Charts        | Recharts (through origin-ui `chart`)                                                                                                   | 3.11.3                                                         |
+| Date picker   | React DayPicker (through origin-ui `calendar`, adapted to v10; labels through `Intl`, first weekday from the OS regional format)       | 10.0.3                                                         |
+| PDF preview   | PDF.js (`pdfjs-dist`, canvas only, bundled worker, no WebAssembly; development dependency bundled by Vite, ADR 0005)                   | 6.5.438                                                        |
+| Database      | `better-sqlite3-multiple-ciphers` (installed as the npm alias `better-sqlite3`, ADR 0001) + Drizzle ORM + drizzle-kit                  | 13.2.0 / 0.45.4 / 0.31.11                                      |
+| Password KDF  | `@node-rs/argon2` (Argon2id, prebuilt binaries)                                                                                        | 2.2.2                                                          |
+| Logging       | Winston + `winston-daily-rotate-file`                                                                                                  | 3.19.0 / 5.0.0                                                 |
+| Zip (backup)  | `fflate` (pure JavaScript)                                                                                                             | 0.8.4                                                          |
+| Help content  | `react-markdown` (no raw HTML, no images; Markdown bundled at build time)                                                              | 10.1.0                                                         |
+| Excel (1.1.0) | `exceljs`                                                                                                                              | 4.4.0                                                          |
+| Tests         | Vitest, Testing Library, jsdom, Playwright (`_electron`), `@axe-core/playwright`, Stryker                                              | Vitest 5.1.2, Playwright 1.65.2, Stryker 10.1.1, others latest |
+| Lint          | ESLint (see note)                                                                                                                      | 9.39.5                                                         |
+| Quality       | ESLint (flat config, `typescript-eslint`, `eslint-plugin-boundaries`, Airbnb-equivalent rules), Prettier, Husky, lint-staged, gitleaks | –                                                              |
 
 **TypeScript and ESLint note:** npm already lists TypeScript 7 (the native compiler) and ESLint 10. On 2026-12-10 `typescript-eslint` accepts only `typescript <6.1.0`, and `eslint-plugin-react` and `eslint-plugin-jsx-a11y` accept only ESLint up to 9, so Phase 1 pins TypeScript 6.0.3 and ESLint 9.39.5, like `moliveda_web` (ADR 0009). Both are revisited when those peer ranges widen.
 
@@ -309,7 +310,7 @@ Layout: origin-ui sidebar (collapsible), header with breadcrumbs and the command
 
 - `locales/{en,es,fr,pt}/{common,app,errors,help}.json`, shared by main (menus, dialogs, reports) and renderer. ICU-style plurals; dates, numbers and currency through `Intl`, never hand-formatted.
 - Spanish, French and Portuguese are owner-reviewed, tracked in `locales/REVIEW.md` like `moliveda_web`'s `messages/REVIEW.md`. A test fails when a key is missing in any locale.
-- Help center: Getting started, Families and classes, Expenses and attachments, Reports and printing, Users and roles, Security and recovery key, Backup, Keyboard shortcuts, **Error codes**, About (version, author, AGPL notice, third-party notices). Content is Markdown per locale rendered with `react-markdown` **without raw HTML**, searchable.
+- Help center (`/help`, Help → Spendfold Help, `F1` or `Cmd+?`): Getting started, Families and classes, Expenses and attachments, Reports and printing (with the dashboard), Users and roles, Security and recovery key, Backup, Settings and the data folder, Keyboard shortcuts (from `src/shared/shortcuts.ts`, the list the native menu uses), **Error codes** (cause and action for each), About (version, author, AGPL notice, third-party notices built from `package-lock.json` on every build). Articles are Markdown per locale in `locales/<lang>/help/*.md`, rendered with `react-markdown` **without raw HTML or images**, and linking only to other help pages (`help:`) and the repository; topics and articles are searchable. Error messages show "SPF-xxxx · What does this mean?" linking to the code's entry. The same help, without About, opens before sign-in at `/guide` from the lock, recovery, setup and password screens; it reads nothing from the data.
 - Error codes: every `AppError` has a stable code (`SPF-1xxx` storage, `SPF-2xxx` validation, `SPF-3xxx` auth, `SPF-4xxx` files, `SPF-5xxx` backup, `SPF-9xxx` unexpected) with a translated message and a help entry. This replaces SaGip's codes 1–11.
 
 ### 4.10 Backup (manual export and import)
@@ -356,7 +357,8 @@ spendfold_desktop/
 ├── docker/                          # e2e image helpers (Xvfb)
 ├── docs/
 │   ├── adr/                         # 0000-template … (section 6)
-│   └── runbooks/                    # release, rollback, install-unsigned-builds, recovery
+│   ├── runbooks/                    # release, rollback, install-unsigned-builds, recovery
+│   └── security/                    # the security review of each major release
 ├── drizzle/                         # generated SQL migrations (committed)
 ├── e2e/                             # Playwright specs, fixtures (launch app with temp data dir)
 ├── locales/{en,es,fr,pt}/           # common, app, errors, help (+ help/*.md)
@@ -669,7 +671,7 @@ Owner decisions (2026-12-14): Base UI's Toast instead of `sonner`; only the comp
 - [x] Users and roles screens, audit events, role checks in the router.
 - [x] Seed: resolve O5; run the setup service (data key, keyring, migrations, first admin, recovery key, settings) and seed the other users from `SPENDFOLD_SEED_PASSWORD`, including the inactive and must-change users (section 8.1).
 
-Owner decisions (2026-12-14): the password policy above (O5); auto-lock counts inactivity in Spendfold only (`session:touch`); audit events reuse the existing actions with entities, and the `/audit` screen moves to Phase 9; the wizard, lock and recovery screens are one centered card, the Users screen a table with dialogs; the recovery key is shown with Copy and an "I have stored it" box and confirmed by retyping two groups, with no save-to-file; "Change password" is in the header's account menu now and Phase 9's Settings reuses it. Found while building: the page cannot use the clipboard (all permissions are denied), so main copies the recovery key through `clipboard:writeRecoveryKey`; Linux can report a POSIX locale (`en-US@posix`) that `Intl` rejects, so main cleans the regional locale (`toRegionalLocale`); and origin-ui's `success` and `destructive` text colors fail WCAG AA contrast on light backgrounds (the Users screen uses neutral badges; form error text is an open question for the owner).
+Owner decisions (2026-12-14): the password policy above (O5); auto-lock counts inactivity in Spendfold only (`session:touch`); audit events reuse the existing actions with entities, and the `/audit` screen moves to Phase 9; the wizard, lock and recovery screens are one centered card, the Users screen a table with dialogs; the recovery key is shown with Copy and an "I have stored it" box and confirmed by retyping two groups, with no save-to-file; "Change password" is in the header's account menu now and Phase 9's Settings reuses it. Found while building: the page cannot use the clipboard (all permissions are denied), so main copies the recovery key through `clipboard:writeRecoveryKey`; Linux can report a POSIX locale (`en-US@posix`) that `Intl` rejects, so main cleans the regional locale (`toRegionalLocale`); and origin-ui's `success` and `destructive` text colors fail WCAG AA contrast on light backgrounds (the Users screen uses neutral badges; form error text was settled in Phase 10).
 
 ### Phase 6: Families and classes
 
@@ -703,9 +705,12 @@ Owner decisions (2026-12-15, the plan's recommendations): the update check stays
 
 ### Phase 10: Help, hardening and 1.0.0
 
-- [ ] Help center in 4 locales, error-code pages, About and notices; owner review of translations.
-- [ ] Accessibility pass (axe on every screen and theme), security review (Electron security checklist, Fuses, CSP), mutation testing, runbooks.
+- [x] Help center in 4 locales, error-code pages, About and notices.
+- [ ] Owner review of translations (`locales/REVIEW.md`), the `sqlcipher` CLI check (ADR 0002), the name re-check and a manual print-dialog check on the three OS (owner tasks before `1.0.0`).
+- [x] Accessibility pass (axe on every screen and theme), security review (Electron security checklist, Fuses, CSP), mutation testing, runbooks.
 - [ ] `release/1.0.0` → staging rc builds → owner acceptance on all three OS → `main` → `v1.0.0`.
+
+Owner decisions (2026-12-16, the plan's recommendations): eleven help topics (eight articles plus keyboard shortcuts, error codes and About), the dashboard folded into "Reports and printing" and a new "Settings and the data folder"; no images in help; help is one page in the shell, a topic list with search beside the article; error alerts and toasts link to `/help/error-codes/<code>`; the screens before the shell link to a read-only help at `/guide` that needs no session; form error text uses the text color with the red icon and border, because origin-ui's red text fails WCAG AA on light backgrounds (no `DESIGN.md` token change); Portuguese is Brazilian throughout, the tag stays `pt`; Stryker records a baseline and fails 5 points under it, weekly only; `codeql.yml`, `scorecard.yml` and `scheduled.yml` are added; installed apps cannot open the developer tools (`devTools: !app.isPackaged`); `release/1.0.0`'s rc builds also serve as the first run of the release pipeline and the rc → rc update test; translation review, the `sqlcipher` CLI check, the name re-check and the manual print dialog on the three OS are the owner's before `1.0.0`. New dependencies: react-markdown 10.1.0 (MIT, with its unified and micromark packages, all MIT or ISC) and, for development, Stryker 10.1.1 (Apache-2.0). Found while building: at 200% zoom the header's search button pushed the page sideways on every screen, so it now shrinks first (WCAG 1.4.10); locking while a help page was open must reach the lock screen, so error links and the Help command pick `/help` or `/guide` from the session instead of the gate rewriting `/help`; the session query key moved to `src/renderer/src/app/session-key.ts` so app-wide hooks can read the session without an import cycle; Stryker runs only the node tests (`vitest.mutation.config.ts`), and two TypeScript checkers with two runners needed more than the 7.6 GB the Docker VM has, so it runs with a concurrency of 2; the baseline (3,140 mutants, about 33 minutes) scored 82.52%, so `thresholds.break` is 77. The security review is in `docs/security/review-1.0.0.md` and the recovery runbook in `docs/runbooks/recovery.md`.
 
 ### Later versions
 
