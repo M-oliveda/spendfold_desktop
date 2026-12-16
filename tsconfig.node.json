@@ -16,6 +16,7 @@
     "drizzle.config.ts",
     "eslint.config.mts",
     "vitest.config.ts",
+    "vitest.mutation.config.ts",
     "aliases.config.ts"
   ]
 }
