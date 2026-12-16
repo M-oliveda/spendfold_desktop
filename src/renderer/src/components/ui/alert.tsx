@@ -11,8 +11,10 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: "border-l-primary/60 bg-card text-card-foreground",
+        // Text in the card's color, red on the border and icon only (owner
+        // decision, Phase 10): red text fails WCAG AA on light backgrounds.
         destructive:
-          "border-l-destructive bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90",
+          "border-l-destructive bg-card text-card-foreground *:[svg]:text-destructive",
       },
     },
     defaultVariants: {

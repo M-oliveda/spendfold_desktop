@@ -1,3 +1,5 @@
+import { CircleAlertIcon } from "lucide-react";
+
 import { cn } from "@/lib/utils.ts";
 
 import { Label } from "./label.tsx";
@@ -71,7 +73,7 @@ export function Field({
       data-invalid={invalid}
       data-orientation={orientation}
       className={cn(
-        "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
+        "group/field flex w-full gap-2",
         orientation === "vertical"
           ? "flex-col *:w-full"
           : "flex-row items-center",
@@ -117,8 +119,10 @@ export function FieldDescription({
 }
 
 /**
- * A field's error message, already translated. Renders nothing without
- * one. The field's control points at it with `aria-describedby`, and
+ * A field's error message, already translated, in the text color with a
+ * red icon (owner decision, Phase 10: red text fails WCAG AA contrast on
+ * light backgrounds). Renders nothing without one. The field's control
+ * points at it with `aria-describedby`, and
  * `role="alert"` announces it when it appears (WCAG 2.2, MASTERPLAN 4.13).
  */
 export function FieldError({
@@ -133,10 +137,17 @@ export function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm font-normal text-destructive", className)}
+      className={cn(
+        "flex items-start gap-1.5 text-sm font-normal text-foreground",
+        className
+      )}
       {...props}
     >
-      {children}
+      <CircleAlertIcon
+        aria-hidden="true"
+        className="mt-0.5 size-4 shrink-0 text-destructive"
+      />
+      <span>{children}</span>
     </div>
   );
 }
