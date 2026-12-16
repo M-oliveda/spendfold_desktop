@@ -1,6 +1,6 @@
 import { join } from "node:path";
 
-import { BrowserWindow } from "electron";
+import { app, BrowserWindow } from "electron";
 
 import { createSecureWebPreferences } from "../app/web-preferences.ts";
 import { printOutcome } from "./print-job.ts";
@@ -30,7 +30,8 @@ export function openPrintWindow(url: string, logger: ILogger): IPrintWindow {
     width: 1024,
     height: 700,
     webPreferences: createSecureWebPreferences(
-      join(import.meta.dirname, "../preload/print.cjs")
+      join(import.meta.dirname, "../preload/print.cjs"),
+      app.isPackaged
     ),
   });
   window.loadURL(url).catch((error: unknown) => {

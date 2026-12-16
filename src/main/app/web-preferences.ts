@@ -6,10 +6,14 @@ import type { WebPreferences } from "electron";
  * and reaches the main process only through the preload's typed API.
  *
  * @param preloadPath - Absolute path to the bundled CommonJS preload script.
+ * @param isPackaged - `app.isPackaged`: an installed app cannot open the
+ *   developer tools at all (owner decision, Phase 10, defence in depth; the
+ *   menu offers them in development only).
  * @returns The locked-down preferences; callers must not override them.
  */
 export function createSecureWebPreferences(
-  preloadPath: string
+  preloadPath: string,
+  isPackaged: boolean
 ): WebPreferences {
   return {
     preload: preloadPath,
@@ -23,5 +27,6 @@ export function createSecureWebPreferences(
     experimentalFeatures: false,
     navigateOnDragDrop: false,
     webviewTag: false,
+    devTools: !isPackaged,
   };
 }
