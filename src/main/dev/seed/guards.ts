@@ -1,6 +1,11 @@
 import { readdir, realpath, rm, rmdir, stat } from "node:fs/promises";
 import { basename, dirname, join, sep } from "node:path";
 
+import {
+  IMPORT_JOURNAL,
+  IMPORT_STAGING,
+  PREVIOUS_SUFFIX,
+} from "../../features/backup/swap.ts";
 import { AppError } from "../../lib/app-error.ts";
 
 /** The file the seed writes into every folder it creates. */
@@ -19,6 +24,11 @@ export const RESETTABLE_ENTRIES = [
   SEED_MANIFEST,
   "logs",
   "electron-profile",
+  // What a backup import leaves (MASTERPLAN 4.10, ADR 0010).
+  `spendfold.db${PREVIOUS_SUFFIX}`,
+  `keyring.json${PREVIOUS_SUFFIX}`,
+  IMPORT_STAGING,
+  IMPORT_JOURNAL,
 ] as const;
 
 /** The data folders in Documents: `Spendfold` and `Spendfold-<env>`. */

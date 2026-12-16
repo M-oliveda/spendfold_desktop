@@ -24,7 +24,9 @@ describe("preload", () => {
     expect(Object.keys(SPENDFOLD_API).sort()).toStrictEqual([
       "app",
       "attachments",
+      "audit",
       "auth",
+      "backup",
       "classes",
       "clipboard",
       "dashboard",

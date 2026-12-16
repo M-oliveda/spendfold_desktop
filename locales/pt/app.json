@@ -46,7 +46,8 @@
     "openLogs": "Abrir pasta de registros",
     "github": "Spendfold no GitHub",
     "newExpense": "Nova despesa",
-    "print": "Imprimir…"
+    "print": "Imprimir…",
+    "settings": "Configurações…"
   },
   "unsaved": {
     "message": "Você tem alterações não salvas",
@@ -153,7 +154,9 @@
     "receiptNumberTooLong": "Use no máximo 64 caracteres.",
     "notesTooLong": "Use no máximo 1000 caracteres.",
     "rangeReversed": "O início não pode ser depois do fim.",
-    "reportTooManyMonths": "Um relatório por mês abrange no máximo {{count}} meses. Escolha um período mais curto."
+    "reportTooManyMonths": "Um relatório por mês abrange no máximo {{count}} meses. Escolha um período mais curto.",
+    "reportTitleTooLong": "Use no máximo 100 caracteres.",
+    "autoLockRange": "Digite minutos inteiros de 1 a 120."
   },
   "incomplete": {
     "title": "A pasta de dados precisa de atenção",
@@ -164,7 +167,8 @@
     "description": "Seus dados estão criptografados. Entre para desbloqueá-los.",
     "reason": {
       "idle": "O Spendfold foi bloqueado após um período sem atividade.",
-      "power": "O Spendfold foi bloqueado porque o computador entrou em suspensão ou a tela foi bloqueada."
+      "power": "O Spendfold foi bloqueado porque o computador entrou em suspensão ou a tela foi bloqueada.",
+      "import": "O backup foi importado. Entre com uma conta do backup."
     },
     "wait_one": "Você pode tentar novamente em {{count, number}} segundo.",
     "wait_other": "Você pode tentar novamente em {{count, number}} segundos.",
@@ -343,7 +347,13 @@
       "attachments": "Anexos",
       "month": "Mês",
       "count": "Despesas",
-      "share": "Percentagem"
+      "share": "Percentagem",
+      "time": "Hora (UTC)",
+      "userId": "ID da conta",
+      "user": "Conta",
+      "action": "Ação",
+      "entity": "Item",
+      "entityId": "ID do item"
     }
   },
   "attachments": {
@@ -625,5 +635,85 @@
   },
   "chart": {
     "value": "{{label}}: {{value}}"
+  },
+  "settings": {
+    "loading": "Carregando as configurações…",
+    "retry": "Tentar novamente",
+    "save": "Salvar configurações",
+    "saved": "Configurações salvas.",
+    "appearance": {
+      "title": "Aparência",
+      "description": "O idioma e o tema valem para todo o aplicativo, inclusive a tela de bloqueio."
+    },
+    "app": {
+      "title": "Configurações do aplicativo",
+      "description": "Estas configurações valem para todas as contas. Somente administradores podem alterá-las.",
+      "currency": "Moeda",
+      "currencyHint": "Os valores são armazenados nesta moeda. Ela só pode ser alterada enquanto não houver despesas.",
+      "currencyLocked": "A moeda não pode ser alterada porque existem despesas: os valores delas estão armazenados nela.",
+      "reportTitle": "Título dos relatórios",
+      "reportTitleHint": "Impresso no topo de cada impressão e PDF.",
+      "autoLock": "Bloquear após inatividade",
+      "autoLockHint": "O Spendfold é bloqueado quando ninguém usa a janela dele por esse tempo.",
+      "autoLockMinutes": "Minutos sem atividade",
+      "updateCheck": "Procurar atualizações ao iniciar",
+      "updateCheckHint": "O Spendfold pergunta ao GitHub se há uma versão nova e não envia dados sobre você. A alteração vale a partir da próxima inicialização.",
+      "updateCheckOff": "Esta compilação nunca procura atualizações; a opção vale para as versões instaladas."
+    },
+    "data": {
+      "title": "Pasta de dados",
+      "description": "Seus dados criptografados, o arquivo de chaves, as preferências e os registros ficam aqui.",
+      "open": "Abrir pasta de dados"
+    }
+  },
+  "audit": {
+    "caption": "Eventos do registro de auditoria",
+    "loading": "Carregando o registro de auditoria…",
+    "app": "Spendfold",
+    "empty": {
+      "title": "Nenhum evento",
+      "description": "Nada foi registrado neste período com estes filtros. Escolha outro período ou filtro."
+    },
+    "columns": {
+      "time": "Data e hora",
+      "user": "Conta",
+      "action": "Ação",
+      "entity": "Item",
+      "entityId": "ID do item"
+    },
+    "filters": {
+      "user": "Conta",
+      "allUsers": "Todas as contas",
+      "action": "Ação",
+      "allActions": "Todas as ações",
+      "entity": "Item",
+      "allEntities": "Todos os itens"
+    }
+  },
+  "backup": {
+    "title": "Backup",
+    "description": "Um backup é um único arquivo criptografado com todos os registros, anexos e contas. Guarde-o em um lugar seguro, como um disco externo.",
+    "saveTitle": "Salvar backup",
+    "openTitle": "Importar backup",
+    "fileType": "Backup do Spendfold",
+    "export": {
+      "action": "Exportar backup…",
+      "working": "Gravando o backup… Pode demorar se o arquivo for grande.",
+      "done": "Backup salvo"
+    },
+    "import": {
+      "action": "Importar backup…",
+      "checking": "Verificando o backup…",
+      "title": "Importar este backup?",
+      "description": "Confira se este é o backup que você quer restaurar.",
+      "created": "Criado em",
+      "version": "Versão do Spendfold",
+      "size": "Tamanho",
+      "warning": "A importação substitui todos os registros, anexos e contas atuais pelos do backup. Os arquivos atuais ficam na pasta de dados, terminados em .previous, até a próxima importação. Depois, todos entram novamente.",
+      "username": "Usuário de um administrador no backup",
+      "password": "Senha desse administrador no backup",
+      "submit": "Substituir os dados pelo backup",
+      "working": "Importando o backup… Não feche o Spendfold."
+    }
   }
 }

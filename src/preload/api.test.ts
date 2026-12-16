@@ -10,7 +10,9 @@ describe("createSpendfoldApi", () => {
     expect(Object.keys(api).sort()).toStrictEqual([
       "app",
       "attachments",
+      "audit",
       "auth",
+      "backup",
       "classes",
       "clipboard",
       "dashboard",

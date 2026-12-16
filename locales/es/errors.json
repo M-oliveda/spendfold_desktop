@@ -15,6 +15,7 @@
   "SPF-2007": "Esta clase todavía tiene gastos. Muévelos o elimínalos primero.",
   "SPF-2008": "Este elemento ya no existe. Es posible que se haya eliminado. Actualiza la lista.",
   "SPF-2009": "Esta impresión tendría más de 5000 filas. Acote el periodo o los filtros, o exporte un archivo CSV.",
+  "SPF-2010": "La moneda no se puede cambiar porque hay gastos: sus importes están guardados en la unidad mínima de la moneda actual.",
   "SPF-3001": "Tu sesión está bloqueada. Vuelve a iniciar sesión para continuar.",
   "SPF-3002": "No tienes permiso para hacer esto.",
   "SPF-3003": "Se bloqueó esta solicitud porque no vino de la ventana de Spendfold.",
@@ -32,6 +33,14 @@
   "SPF-4005": "Este archivo ya está adjunto a este gasto.",
   "SPF-4006": "No se pudo preparar ni imprimir el documento. Inténtelo de nuevo.",
   "SPF-4007": "Aún se está preparando otra impresión. Espere a que termine.",
+  "SPF-5001": "Este archivo no es una copia de seguridad de Spendfold.",
+  "SPF-5002": "La copia de seguridad está dañada y no se puede importar. Pruebe con otra copia.",
+  "SPF-5003": "La copia de seguridad se hizo con una versión más reciente de Spendfold. Actualice Spendfold e impórtela de nuevo.",
+  "SPF-5004": "El archivo es demasiado grande. Una copia de seguridad debe ocupar menos de 4 GiB.",
+  "SPF-5005": "La importación falló y se deshizo. Sus datos no cambiaron.",
+  "SPF-5006": "Hay otra tarea de copia de seguridad en curso. Espere a que termine.",
+  "SPF-5007": "La copia elegida ya no está lista. Vuelva a elegirla.",
+  "SPF-5008": "Esa cuenta no es un administrador activo en la copia de seguridad.",
   "SPF-9001": "Ocurrió un error inesperado. Inténtalo de nuevo y, si sigue pasando, revisa los registros.",
   "unknown": "Algo salió mal (código {{code}})."
 }

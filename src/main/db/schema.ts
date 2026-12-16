@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 
 import { MAX_ATTACHMENT_BYTES } from "../../shared/attachments.ts";
+import { AUDIT_ACTIONS } from "../../shared/audit.ts";
 import { MAX_AMOUNT_MINOR } from "../../shared/money.ts";
 
 // The data model of MASTERPLAN 4.3 (Phase 2 spike; owner decision: the full
@@ -184,16 +185,6 @@ export const attachments = sqliteTable(
     check("attachments_sha256_length", sql`length(${table.sha256}) = 64`),
   ]
 );
-
-/** Audited actions (F5). */
-export const AUDIT_ACTIONS = [
-  "CREATE",
-  "UPDATE",
-  "DELETE",
-  "LOGIN",
-  "EXPORT",
-  "IMPORT",
-] as const;
 
 export const auditEvents = sqliteTable(
   "audit_events",

@@ -15,6 +15,7 @@
   "SPF-2007": "Esta classe ainda tem despesas. Mova-as ou exclua-as primeiro.",
   "SPF-2008": "Este item não existe mais. Ele pode ter sido excluído. Atualize a lista.",
   "SPF-2009": "Esta impressão teria mais de 5000 linhas. Restrinja o período ou os filtros, ou exporte antes um ficheiro CSV.",
+  "SPF-2010": "A moeda não pode ser alterada porque existem despesas: os valores delas estão armazenados na menor unidade da moeda atual.",
   "SPF-3001": "Sua sessão está bloqueada. Entre novamente para continuar.",
   "SPF-3002": "Você não tem permissão para fazer isso.",
   "SPF-3003": "Esta solicitação foi bloqueada porque não veio da janela do Spendfold.",
@@ -32,6 +33,14 @@
   "SPF-4005": "Este arquivo já está anexado a esta despesa.",
   "SPF-4006": "Não foi possível preparar ou imprimir o documento. Tente novamente.",
   "SPF-4007": "Ainda está a ser preparada outra impressão. Aguarde que termine.",
+  "SPF-5001": "Este arquivo não é um backup do Spendfold.",
+  "SPF-5002": "O backup está danificado e não pode ser importado. Tente outra cópia.",
+  "SPF-5003": "O backup foi feito por uma versão mais recente do Spendfold. Atualize o Spendfold e importe-o novamente.",
+  "SPF-5004": "O arquivo é grande demais. Um backup deve ter menos de 4 GiB.",
+  "SPF-5005": "A importação falhou e foi desfeita. Seus dados não mudaram.",
+  "SPF-5006": "Outra tarefa de backup está em andamento. Aguarde até terminar.",
+  "SPF-5007": "O backup escolhido não está mais pronto. Escolha-o novamente.",
+  "SPF-5008": "Essa conta não é um administrador ativo no backup.",
   "SPF-9001": "Ocorreu um erro inesperado. Tente novamente e, se continuar acontecendo, verifique os registros.",
   "unknown": "Algo deu errado (código {{code}})."
 }

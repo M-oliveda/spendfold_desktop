@@ -120,6 +120,14 @@ describe("LockPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("asks for an account of the backup after an import", async () => {
+    useSessionUiStore.setState({ lockReason: "import" });
+    renderApp("/lock", stubSpendfold({ session: { status: "locked" } }));
+    expect(
+      await screen.findByText(/Sign in with an account from the backup/u)
+    ).toBeInTheDocument();
+  });
+
   it("says nothing after a manual lock", async () => {
     useSessionUiStore.setState({ lockReason: "manual" });
     renderApp("/lock", stubSpendfold({ session: { status: "locked" } }));

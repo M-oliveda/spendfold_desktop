@@ -1,5 +1,6 @@
 import { renameSync } from "node:fs";
 
+import { AUDIT_ENTITIES } from "../../../shared/audit.ts";
 import { wipe } from "../../crypto/data-key.ts";
 import { KDF_PARAMS } from "../../crypto/kdf.ts";
 import {
@@ -11,7 +12,7 @@ import {
   writeKeyring,
 } from "../../crypto/keyring.ts";
 import { openDatabase } from "../../db/client.ts";
-import { AUDIT_ENTITIES, recordAudit } from "../audit/repository.ts";
+import { recordAudit } from "../audit/repository.ts";
 import { insertInitialSettings } from "../settings/repository.ts";
 import { insertUser } from "../users/repository.ts";
 import { partialFiles, removePartialFiles } from "./folder-state.ts";

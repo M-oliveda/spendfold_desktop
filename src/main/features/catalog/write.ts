@@ -4,6 +4,7 @@ import { nameKey } from "../../lib/name-key.ts";
 import { withConstraintErrors } from "../../lib/sqlite-errors.ts";
 import { recordAudit } from "../audit/repository.ts";
 
+import type { AuditAction, AuditEntity } from "../../../shared/audit.ts";
 import type { ErrorName } from "../../../shared/errors.ts";
 import type { IClock } from "../../lib/clock.ts";
 import type { ConstraintFailure } from "../../lib/sqlite-errors.ts";
@@ -11,7 +12,6 @@ import type {
   ISessionStore,
   StoreExecutor,
 } from "../../session/session-store.ts";
-import type { AuditAction, AuditEntity } from "../audit/repository.ts";
 
 // What the families, classes and expenses services share: a write in one
 // transaction with its audit event (F5), the uniqueness check (D11) and

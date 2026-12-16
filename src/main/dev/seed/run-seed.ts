@@ -10,6 +10,7 @@ import { createSessionStore } from "../../session/session-store.ts";
 import { seedAttachments } from "./dataset/attachments.ts";
 import { seedCatalog } from "./dataset/catalog.ts";
 import { seedExpenses } from "./dataset/expenses.ts";
+import { seedSettings } from "./dataset/settings.ts";
 import { seedUsers } from "./dataset/users.ts";
 import { clearSeedTarget, prepareSeedTarget, SEED_MANIFEST } from "./guards.ts";
 
@@ -46,7 +47,7 @@ export interface ISeedContext {
   readonly session: ISessionStore;
 }
 
-/** One part of the dataset (users, catalog, expenses, attachments). */
+/** One part of the dataset (users, catalog, expenses, attachments, settings). */
 export type SeedStep = (context: ISeedContext) => Promise<void>;
 
 /**
@@ -59,6 +60,7 @@ export const DATASET_STEPS: readonly SeedStep[] = [
   seedCatalog,
   seedExpenses,
   seedAttachments,
+  seedSettings,
 ];
 
 /** What `runSeed` reports; it never holds the password or any key. */

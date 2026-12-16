@@ -10,6 +10,8 @@ const SCREENS = [
   { name: "classes", path: "/classes" },
   { name: "reports", path: "/reports" },
   { name: "users", path: "/users" },
+  { name: "audit log", path: "/audit" },
+  { name: "settings", path: "/settings" },
   { name: "about", path: "/help/about" },
   { name: "not found", path: "/missing" },
 ] as const;

@@ -15,11 +15,14 @@ export const NAV_ROUTES = [
   { id: "classes", path: "/classes", group: "main", minRole: "VIEWER" },
   { id: "reports", path: "/reports", group: "main", minRole: "VIEWER" },
   { id: "users", path: "/users", group: "admin", minRole: "ADMIN" },
+  { id: "audit", path: "/audit", group: "admin", minRole: "ADMIN" },
+  { id: "settings", path: "/settings", group: "app", minRole: "VIEWER" },
   { id: "about", path: "/help/about", group: "help", minRole: "VIEWER" },
 ] as const satisfies readonly {
   readonly id: string;
   readonly path: string;
-  readonly group: "main" | "admin" | "help";
+  /** `app`: Settings, shown above Help and in its own menu item. */
+  readonly group: "main" | "admin" | "app" | "help";
   /** The least role that may open the screen (MASTERPLAN 4.5). */
   readonly minRole: Role;
 }[];

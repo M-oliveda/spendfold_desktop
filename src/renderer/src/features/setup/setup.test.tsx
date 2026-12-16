@@ -2,10 +2,9 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { currencyLabel } from "@/components/form/currency-field.tsx";
 import { stubSpendfold, TEST_RECOVERY_KEY } from "@/test/fake-api.ts";
 import { renderApp } from "@/test/render-app.tsx";
-
-import { currencyLabel } from "./currency-step.tsx";
 
 import type { IFakeApi } from "@/test/fake-api.ts";
 

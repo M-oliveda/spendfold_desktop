@@ -44,6 +44,7 @@
     "clsx": "2.1.1",
     "drizzle-orm": "0.45.4",
     "electron-updater": "6.8.11",
+    "fflate": "0.8.4",
     "i18next": "27.2.11",
     "lucide-react": "1.91.0",
     "react": "19.3.1",

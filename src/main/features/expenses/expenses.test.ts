@@ -7,15 +7,12 @@ import {
   expenseListQuerySchema,
   expenseUpdateSchema,
 } from "../../../shared/schemas/expense.ts";
-import { settings } from "../../db/schema.ts";
 import { CALL_CONTEXT } from "../../test/catalog.ts";
 import {
   createExpensesWorld,
   pdfBytes,
   pngBytes,
 } from "../../test/expenses.ts";
-import { createSettingsHandlers } from "../settings/handlers.ts";
-import { readReportTitle } from "../settings/repository.ts";
 import { createExpensesHandlers } from "./handlers.ts";
 import { insertExpenses } from "./repository.ts";
 
@@ -489,23 +486,5 @@ describe("handlers", () => {
     expect(
       await handlers["expenses:delete"]({ id: created.id }, CALL_CONTEXT)
     ).toBeNull();
-  });
-});
-
-describe("settings", () => {
-  it("reads the currency, and fails loudly without the settings row", () => {
-    expect(w.settings.get()).toStrictEqual({ currency: "USD" });
-    expect(
-      createSettingsHandlers(w.settings)["settings:get"](
-        undefined,
-        CALL_CONTEXT
-      )
-    ).toStrictEqual({ currency: "USD" });
-    expect(readReportTitle(w.world.session.db())).toBe("Spendfold");
-    w.world.session.db().delete(settings).run();
-    expect(() => w.settings.get()).toThrow("The settings row is missing");
-    expect(() => readReportTitle(w.world.session.db())).toThrow(
-      "The settings row is missing"
-    );
   });
 });

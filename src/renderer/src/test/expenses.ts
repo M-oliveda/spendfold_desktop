@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import { stubSpendfold, unlocked } from "./fake-api.ts";
+import { stubSpendfold, TEST_SETTINGS, unlocked } from "./fake-api.ts";
 
 import type { IFakeApi } from "./fake-api.ts";
 import type { Role } from "@shared/roles.ts";
@@ -124,7 +124,7 @@ export function withExpenses(
   });
   vi.mocked(fake.api.settings.get).mockResolvedValue({
     ok: true,
-    data: { currency: options.currency ?? "USD" },
+    data: { ...TEST_SETTINGS, currency: options.currency ?? "USD" },
   });
   return fake;
 }

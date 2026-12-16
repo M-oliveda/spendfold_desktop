@@ -1,3 +1,4 @@
+import { AUDIT_ENTITIES } from "../../../shared/audit.ts";
 import { passwordMatchesUsername } from "../../../shared/schemas/auth.ts";
 import { wipe } from "../../crypto/data-key.ts";
 import { KDF_PARAMS } from "../../crypto/kdf.ts";
@@ -14,7 +15,7 @@ import {
 } from "../../crypto/keyring.ts";
 import { recoveryKeyBytes } from "../../crypto/recovery-key.ts";
 import { AppError } from "../../lib/app-error.ts";
-import { AUDIT_ENTITIES, recordAudit } from "../audit/repository.ts";
+import { recordAudit } from "../audit/repository.ts";
 import { readFolderState } from "../setup/folder-state.ts";
 import {
   findUserById,

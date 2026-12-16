@@ -233,6 +233,7 @@ Tables are `snake_case`, plural; models are PascalCase; enums are UPPERCASE stri
 | `budgets` (1.1.0) | `id` PK · `family_id` FK ON DELETE CASCADE UNIQUE · `amount_minor` · timestamps                                                                                                                                                                                              |
 
 - The family of an expense is derived through its class, so it cannot disagree.
+- `settings.update_check_enabled` is unused: the update check is a switch in `preferences.json`, because it is read before anyone signs in (owner decision, Phase 9). The column stays so no migration rebuilds the table.
 - Attachments live **inside the encrypted database** (ADR 0003): they are encrypted for free, the backup is one file, and nothing in `Documents` can leak a receipt.
 - Connection pragmas: `foreign_keys = ON`, `journal_mode = DELETE` (no `-wal`/`-shm` side files, safer when `Documents` is synced by OneDrive or iCloud), `busy_timeout`, `secure_delete = ON`.
 - Multi-step writes (expense + attachments + audit event) run in one transaction.
@@ -244,8 +245,9 @@ Tables are `snake_case`, plural; models are PascalCase; enums are UPPERCASE stri
 Documents/Spendfold/              (production)
 ├── spendfold.db                  encrypted SQLite (SQLCipher 4 format)
 ├── keyring.json                 wrapped data keys, no secrets in clear (4.5)
-├── preferences.json             language, theme, window bounds (non-sensitive, readable before unlock)
+├── preferences.json             language, theme, window bounds, update check (non-sensitive, readable before unlock)
 ├── logs/spendfold-YYYY-MM-DD.log JSON lines, rotated
+├── *.previous                   the database and keyring an import replaced, until the next import (4.10)
 └── electron-profile/            Electron's own profile, only when SPENDFOLD_DATA_DIR is set (one instance per data folder)
 ```
 
@@ -312,8 +314,9 @@ Layout: origin-ui sidebar (collapsible), header with breadcrumbs and the command
 
 ### 4.10 Backup (manual export and import)
 
-- **Export** (admin): writes `Spendfold-backup-YYYY-MM-DD.spendfold`, a zip (`fflate`) with the encrypted database copy (`VACUUM INTO` on the keyed connection: the Phase 2 spike found that SQLite's online backup API refuses an encrypted source, ADR 0003), `keyring.json` and `manifest.json` (app version, schema version, created at, SHA-256 of each entry).
-- **Import** (admin): validate the manifest and hashes → refuse a newer schema than the app → ask for a password valid **in the backup** (proves it can be opened) → write to a temp file, then atomically replace; keep the previous files as `*.previous` until the imported database opens and migrates, else roll back → lock and ask to sign in again.
+- **Format** (ADR 0010): `Spendfold-backup-YYYY-MM-DD.spendfold`, a zip of three **stored** entries without ZIP64, so smaller than 4 GiB (`SPF-5004`): `manifest.json` (format version, app version, created at, the database's migration tags, size and SHA-256 of each data entry), `spendfold.db` (the encrypted copy written by `VACUUM INTO` on the keyed connection: the Phase 2 spike found that SQLite's online backup API refuses an encrypted source, ADR 0003) and `keyring.json`. A small writer of ours puts each entry's CRC and sizes in its local header; `fflate`'s streaming reader reads it. (fflate's own streaming writer leaves the sizes out, and its reader then scans the data for a signature that random encrypted bytes can hold.)
+- **Export** (admin, Settings → Backup): the native save dialog, then the copy and the keyring taken together, the zip written to `<file>.partial`, flushed and renamed; an indeterminate status, without cancel; an `EXPORT` audit event on `backup` once the file is written.
+- **Import** (admin, Settings → Backup): the native open dialog; the file is streamed into `<data folder>/.import/<token>/`, refusing unknown, repeated, compressed or oversized entries (`SPF-5001`), checked against the manifest (`SPF-5002`) and against the app's migrations (a newer schema is `SPF-5003`; an older one is migrated). The dialog shows the backup's date, version and size and asks for the username and password of an **active administrator in the backup** (`SPF-5008`), through the login delay. The staged copy is migrated, `PRAGMA integrity_check` reads every page, and the `IMPORT` event is written into it. Then the session closes and the files are swapped by renames behind `import-journal.json`: live files become `*.previous`, staged files become live, and deleting the journal commits. A failure restores the previous files and signs the same account back in (`SPF-5005`); a start-up that finds the journal rolls back first. After an import the app locks and asks for an account from the backup. One generation of `*.previous` files stays until the next import. Staged backups are single use and forgotten when the dialog closes or the session locks (`SPF-5007`); one backup task runs at a time (`SPF-5006`).
 
 ### 4.11 Logging and diagnostics
 
@@ -476,7 +479,7 @@ A seed must create the data key, `keyring.json` and the encrypted database toget
 #### Safety guards
 
 - The target is only `SPENDFOLD_DATA_DIR`, resolved to its real path. The script refuses the production and environment folders (`Documents/Spendfold`, `Documents/Spendfold-*`) and the `userData` fallback folder (section 4.4), including any path inside them.
-- An empty or missing folder is seeded. A non-empty folder is refused, unless `--reset` is passed **and** the folder contains `seed-manifest.json`, so `--reset` can never wipe a folder the seed did not create. `--reset` deletes only the files the app and the seed create: `spendfold.db`, `keyring.json`, `preferences.json`, `seed-manifest.json`, `logs/` and `electron-profile/` (section 4.4), and refuses a folder holding anything else. It deletes them only after the new folder is fully built.
+- An empty or missing folder is seeded. A non-empty folder is refused, unless `--reset` is passed **and** the folder contains `seed-manifest.json`, so `--reset` can never wipe a folder the seed did not create. `--reset` deletes only the files the app and the seed create: `spendfold.db`, `keyring.json`, `preferences.json`, `seed-manifest.json`, `logs/`, `electron-profile/` and what a backup import leaves (`*.previous`, `.import/`, `import-journal.json`) (sections 4.4 and 4.10), and refuses a folder holding anything else. It deletes them only after the new folder is fully built.
 - The seed is built in a temporary sibling folder and renamed into place only after it finishes, so a failed or interrupted run leaves no half-seeded folder.
 - The script opens the database with `busy_timeout = 0` and stops with a clear error when the database is locked: close the app before seeding.
 - The recommended folder is `.local-data/` in the repository (gitignored); the host then runs `SPENDFOLD_DATA_DIR="$PWD/.local-data" npm run dev`.
@@ -691,10 +694,12 @@ Owner decisions (2026-12-15, the plan's recommendations): the hidden print windo
 
 ### Phase 9: Settings and backup
 
-- [ ] Settings (currency rule, report title, auto-lock, update check, data folder, change password).
-- [ ] Audit log screen (`/audit`, F5; moved from Phase 5 by the owner).
-- [ ] Export and import with manifest, hashes, atomic replace and rollback.
-- [ ] Seed: settings (report title, auto-lock, update check); export the seeded folder and import it back as a backup round-trip check (section 8.1).
+- [x] Settings (currency rule, report title, auto-lock, update check, data folder, change password).
+- [x] Audit log screen (`/audit`, F5; moved from Phase 5 by the owner).
+- [x] Export and import with manifest, hashes, atomic replace and rollback.
+- [x] Seed: settings (report title, auto-lock, update check); export the seeded folder and import it back as a backup round-trip check (section 8.1).
+
+Owner decisions (2026-12-15, the plan's recommendations): the update check stays in `preferences.json` and the `settings.update_check_enabled` column stays unused; report title, auto-lock, update check and currency are for admins only; Settings is one page of cards, where every role sees Appearance, the password change and the data folder ("Open data folder"), and admins also see the app settings (one form with Save) and Backup; auto-lock is a switch with 1 to 120 minutes (origin-ui's `switch` copied in); File → Settings… (`CmdOrCtrl+,`, in the app menu on macOS) opens it; one `UPDATE` event on `settings` per save, and `EXPORT` and `IMPORT` events on `backup`, while theme and language are not audited; the audit log shows this month by default, newest first, filtered by account, action and item, with CSV export; an import needs an active administrator of the backup; one generation of `*.previous` files is kept; an interrupted import always rolls back at start-up; backups are fflate zips of stored entries under 4 GiB; the export shows an indeterminate status without cancel. New error codes: `SPF-2010` (currency in use) and `SPF-5001` to `SPF-5008` (not a backup, damaged, newer schema, too large, rolled back, busy, expired, account not an administrator); a wrong password reuses `SPF-3004` and the login delay. New dependency: fflate 0.8.4 (MIT, pure JavaScript). Found while building: fflate's streaming writer writes each entry's sizes after its data, and its streaming reader then finds the entry's end by looking for a signature that random encrypted bytes hold by chance, so the backup's writer is ours and puts the sizes in the header (ADR 0010); SQLite3MultipleCiphers has no `cipher_integrity_check`, and `integrity_check` covers it because every page is authenticated as it is read; the export's audit event is written after the backup file, so it is not inside the backup; the audit lists moved to `src/shared/audit.ts` so the screen can filter by them; `src/main/index.ts` passed 500 lines again, so the account handlers, the native dialogs and the platform check moved to the tested `src/main/app/compose-handlers.ts`, `src/main/app/native-dialogs.ts` and `src/main/lib/platform.ts`.
 
 ### Phase 10: Help, hardening and 1.0.0
 

@@ -7,7 +7,9 @@
     "classes": "Classes",
     "reports": "Rapports",
     "about": "À propos",
-    "users": "Utilisateurs"
+    "users": "Utilisateurs",
+    "settings": "Paramètres",
+    "audit": "Journal d'audit"
   },
   "navGroup": {
     "help": "Aide",
@@ -30,5 +32,23 @@
     "ADMIN": "Administrateur",
     "EDITOR": "Éditeur",
     "VIEWER": "Lecteur"
+  },
+  "auditAction": {
+    "CREATE": "Création",
+    "UPDATE": "Modification",
+    "DELETE": "Suppression",
+    "LOGIN": "Connexion",
+    "EXPORT": "Exportation",
+    "IMPORT": "Importation"
+  },
+  "auditEntity": {
+    "user": "Compte",
+    "user_password": "Mot de passe",
+    "recovery_key": "Clé de récupération",
+    "settings": "Paramètres",
+    "family": "Famille",
+    "class": "Classe",
+    "expense": "Dépense",
+    "backup": "Sauvegarde"
   }
 }

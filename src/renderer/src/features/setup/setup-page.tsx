@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { usePreferences, useUpdatePreferences } from "@/app/preferences.ts";
+import { CurrencyField } from "@/components/form/currency-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import {
   Card,
@@ -25,7 +26,6 @@ import { THEMES, themeSchema } from "@shared/schemas/preferences.ts";
 
 import { ACCOUNT_FORM_ID, AccountStep } from "./account-step.tsx";
 import { ChoiceStep } from "./choice-step.tsx";
-import { CurrencyStep } from "./currency-step.tsx";
 import { useSetupComplete, useSetupPrepare } from "./hooks.ts";
 import { RECOVERY_FORM_ID, RecoveryStep } from "./recovery-step.tsx";
 
@@ -143,9 +143,11 @@ export function SetupPage(): React.JSX.Element {
         );
       case "currency":
         return (
-          <CurrencyStep
+          <CurrencyField
             value={currency}
             onChange={setCurrency}
+            label={t("app:setup.currency.label")}
+            description={t("app:setup.currency.description")}
           />
         );
       case "account":

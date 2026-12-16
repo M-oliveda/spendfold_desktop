@@ -67,3 +67,19 @@ export async function answerSaveDialog(
     });
   }, path);
 }
+
+/**
+ * Replaces the native open dialog in main with one that answers `path`
+ * (backup import). The app reads `dialog.showOpenDialog` on every call.
+ */
+export async function answerOpenDialog(
+  electronApp: ElectronApplication,
+  path: string
+): Promise<void> {
+  await electronApp.evaluate(({ dialog }, filePath) => {
+    Object.assign(dialog, {
+      showOpenDialog: () =>
+        Promise.resolve({ canceled: false, filePaths: [filePath] }),
+    });
+  }, path);
+}

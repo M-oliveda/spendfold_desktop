@@ -46,7 +46,8 @@
     "openLogs": "Ouvrir le dossier des journaux",
     "github": "Spendfold sur GitHub",
     "newExpense": "Nouvelle dépense",
-    "print": "Imprimer…"
+    "print": "Imprimer…",
+    "settings": "Paramètres…"
   },
   "unsaved": {
     "message": "Vous avez des modifications non enregistrées",
@@ -153,7 +154,9 @@
     "receiptNumberTooLong": "Utilisez 64 caractères au maximum.",
     "notesTooLong": "Utilisez 1000 caractères au maximum.",
     "rangeReversed": "Le début ne peut pas être après la fin.",
-    "reportTooManyMonths": "Un rapport par mois couvre au plus {{count}} mois. Choisissez une période plus courte."
+    "reportTooManyMonths": "Un rapport par mois couvre au plus {{count}} mois. Choisissez une période plus courte.",
+    "reportTitleTooLong": "Utilisez au plus 100 caractères.",
+    "autoLockRange": "Saisissez un nombre entier de minutes entre 1 et 120."
   },
   "incomplete": {
     "title": "Le dossier de données nécessite votre attention",
@@ -164,7 +167,8 @@
     "description": "Vos données sont chiffrées. Connectez-vous pour les déverrouiller.",
     "reason": {
       "idle": "Spendfold s'est verrouillé après une période d'inactivité.",
-      "power": "Spendfold s'est verrouillé car l'ordinateur s'est mis en veille ou son écran s'est verrouillé."
+      "power": "Spendfold s'est verrouillé car l'ordinateur s'est mis en veille ou son écran s'est verrouillé.",
+      "import": "La sauvegarde a été importée. Connectez-vous avec un compte de la sauvegarde."
     },
     "wait_one": "Vous pourrez réessayer dans {{count, number}} seconde.",
     "wait_other": "Vous pourrez réessayer dans {{count, number}} secondes.",
@@ -343,7 +347,13 @@
       "attachments": "Pièces jointes",
       "month": "Mois",
       "count": "Dépenses",
-      "share": "Part"
+      "share": "Part",
+      "time": "Heure (UTC)",
+      "userId": "ID du compte",
+      "user": "Compte",
+      "action": "Action",
+      "entity": "Élément",
+      "entityId": "ID de l'élément"
     }
   },
   "attachments": {
@@ -625,5 +635,85 @@
   },
   "chart": {
     "value": "{{label}} : {{value}}"
+  },
+  "settings": {
+    "loading": "Chargement des paramètres…",
+    "retry": "Réessayer",
+    "save": "Enregistrer les paramètres",
+    "saved": "Paramètres enregistrés.",
+    "appearance": {
+      "title": "Apparence",
+      "description": "La langue et le thème s'appliquent à toute l'application, écran de verrouillage compris."
+    },
+    "app": {
+      "title": "Paramètres de l'application",
+      "description": "Ces paramètres s'appliquent à tous les comptes. Seuls les administrateurs peuvent les modifier.",
+      "currency": "Devise",
+      "currencyHint": "Les montants sont enregistrés dans cette devise. Elle ne peut changer que tant qu'il n'y a aucune dépense.",
+      "currencyLocked": "La devise ne peut pas changer car des dépenses existent : leurs montants sont enregistrés dans cette devise.",
+      "reportTitle": "Titre des rapports",
+      "reportTitleHint": "Imprimé en haut de chaque impression et de chaque PDF.",
+      "autoLock": "Verrouiller après inactivité",
+      "autoLockHint": "Spendfold se verrouille lorsque personne n'utilise sa fenêtre pendant cette durée.",
+      "autoLockMinutes": "Minutes sans activité",
+      "updateCheck": "Rechercher les mises à jour au démarrage",
+      "updateCheckHint": "Spendfold demande à GitHub s'il existe une nouvelle version et n'envoie aucune donnée vous concernant. Le changement s'applique au prochain démarrage.",
+      "updateCheckOff": "Cette version ne recherche jamais de mises à jour ; le paramètre s'applique aux versions installées."
+    },
+    "data": {
+      "title": "Dossier de données",
+      "description": "Vos données chiffrées, le fichier de clés, les préférences et les journaux sont enregistrés ici.",
+      "open": "Ouvrir le dossier de données"
+    }
+  },
+  "audit": {
+    "caption": "Événements du journal d'audit",
+    "loading": "Chargement du journal d'audit…",
+    "app": "Spendfold",
+    "empty": {
+      "title": "Aucun événement",
+      "description": "Rien n'a été enregistré sur cette période avec ces filtres. Choisissez une autre période ou un autre filtre."
+    },
+    "columns": {
+      "time": "Date et heure",
+      "user": "Compte",
+      "action": "Action",
+      "entity": "Élément",
+      "entityId": "ID de l'élément"
+    },
+    "filters": {
+      "user": "Compte",
+      "allUsers": "Tous les comptes",
+      "action": "Action",
+      "allActions": "Toutes les actions",
+      "entity": "Élément",
+      "allEntities": "Tous les éléments"
+    }
+  },
+  "backup": {
+    "title": "Sauvegarde",
+    "description": "Une sauvegarde est un seul fichier chiffré contenant tous les enregistrements, pièces jointes et comptes. Conservez-la en lieu sûr, par exemple sur un disque externe.",
+    "saveTitle": "Enregistrer la sauvegarde",
+    "openTitle": "Importer une sauvegarde",
+    "fileType": "Sauvegarde Spendfold",
+    "export": {
+      "action": "Exporter une sauvegarde…",
+      "working": "Écriture de la sauvegarde… Cela peut prendre du temps pour un gros fichier.",
+      "done": "Sauvegarde enregistrée"
+    },
+    "import": {
+      "action": "Importer une sauvegarde…",
+      "checking": "Vérification de la sauvegarde…",
+      "title": "Importer cette sauvegarde ?",
+      "description": "Vérifiez qu'il s'agit bien de la sauvegarde à restaurer.",
+      "created": "Créée le",
+      "version": "Version de Spendfold",
+      "size": "Taille",
+      "warning": "L'importation remplace tous les enregistrements, pièces jointes et comptes actuels par ceux de la sauvegarde. Les fichiers actuels restent dans le dossier de données, avec l'extension .previous, jusqu'à la prochaine importation. Chacun doit ensuite se reconnecter.",
+      "username": "Nom d'utilisateur d'un administrateur dans la sauvegarde",
+      "password": "Mot de passe de cet administrateur dans la sauvegarde",
+      "submit": "Remplacer les données par la sauvegarde",
+      "working": "Importation de la sauvegarde… Ne fermez pas Spendfold."
+    }
   }
 }

@@ -97,6 +97,13 @@ export function AppSidebar(): React.JSX.Element {
           </SidebarGroup>
         )}
         <SidebarGroup className="mt-auto">
+          <SidebarGroupContent>
+            <NavItems
+              routes={routes.filter((route) => route.group === "app")}
+            />
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
           <SidebarGroupLabel>{t("common:navGroup.help")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <NavItems
