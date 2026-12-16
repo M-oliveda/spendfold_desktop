@@ -1,3 +1,4 @@
+import { E2E_ADMIN, signIn } from "./fixtures/accounts.ts";
 import { axeViolations } from "./fixtures/checks.ts";
 import { expect, test } from "./fixtures/electron-app.ts";
 import { clickMenuItem, waitForShell } from "./fixtures/shell.ts";
@@ -12,6 +13,10 @@ const SCREENS = [
   { name: "users", path: "/users" },
   { name: "audit log", path: "/audit" },
   { name: "settings", path: "/settings" },
+  { name: "help", path: "/help" },
+  { name: "help article", path: "/help/security-and-recovery" },
+  { name: "keyboard shortcuts", path: "/help/keyboard-shortcuts" },
+  { name: "error codes", path: "/help/error-codes/SPF-5003" },
   { name: "about", path: "/help/about" },
   { name: "not found", path: "/missing" },
 ] as const;
@@ -73,6 +78,15 @@ test.describe("accessibility", () => {
       await clickMenuItem(electronApp, "lock");
       await appWindow.getByRole("heading", { name: "Sign in" }).waitFor();
       expect(await axeViolations(appWindow), "lock").toStrictEqual([]);
+      await signIn(appWindow, E2E_ADMIN.username, "not the password at all");
+      await appWindow.getByRole("link", { name: /^SPF-3004/u }).waitFor();
+      expect(await axeViolations(appWindow), "form error").toStrictEqual([]);
+      await appWindow.getByRole("link", { name: "Help center" }).click();
+      await appWindow
+        .getByRole("heading", { name: "Help center", level: 1 })
+        .waitFor();
+      expect(await axeViolations(appWindow), "guide").toStrictEqual([]);
+      await appWindow.getByRole("link", { name: "Back to Spendfold" }).click();
       await appWindow
         .getByRole("link", { name: "Forgot your password?" })
         .click();
