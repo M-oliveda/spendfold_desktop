@@ -17,6 +17,7 @@ export const NAV_ROUTES = [
   { id: "users", path: "/users", group: "admin", minRole: "ADMIN" },
   { id: "audit", path: "/audit", group: "admin", minRole: "ADMIN" },
   { id: "settings", path: "/settings", group: "app", minRole: "VIEWER" },
+  { id: "help", path: "/help", group: "help", minRole: "VIEWER" },
   { id: "about", path: "/help/about", group: "help", minRole: "VIEWER" },
 ] as const satisfies readonly {
   readonly id: string;

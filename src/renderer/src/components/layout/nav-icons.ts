@@ -1,5 +1,6 @@
 import {
   ChartColumnIcon,
+  CircleHelpIcon,
   FolderTreeIcon,
   ReceiptIcon,
   InfoIcon,
@@ -23,5 +24,6 @@ export const NAV_ICONS: Readonly<Record<NavRouteId, LucideIcon>> = {
   users: UsersIcon,
   audit: ScrollTextIcon,
   settings: SettingsIcon,
+  help: CircleHelpIcon,
   about: InfoIcon,
 };

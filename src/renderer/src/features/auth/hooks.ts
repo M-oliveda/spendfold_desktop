@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import { PREFERENCES_QUERY_KEY } from "@/app/preferences.ts";
+import { SESSION_QUERY_KEY } from "@/app/session-key.ts";
 import { APP_INFO_QUERY_KEY } from "@/app/use-app-info.ts";
 import { unwrap } from "@/lib/ipc.ts";
 import { usePrintSelectionStore } from "@/stores/print-selection.ts";
@@ -22,7 +23,7 @@ import type {
 } from "@tanstack/react-query";
 
 /** The query key of `session:getState`. */
-export const SESSION_QUERY_KEY = ["session"] as const;
+export { SESSION_QUERY_KEY } from "@/app/session-key.ts";
 
 /** Queries that are app-wide and survive a lock (theme, language, info). */
 const KEPT_ON_LOCK: ReadonlySet<unknown> = new Set([

@@ -18,6 +18,7 @@ import { showToast } from "@/components/ui/toast.tsx";
 import { ChangePasswordForm } from "@/features/auth/change-password-form.tsx";
 import { FormError } from "@/features/auth/form-error.tsx";
 import { useSessionUser } from "@/features/auth/hooks.ts";
+import { ErrorHelpLink } from "@/features/help/error-help-link.tsx";
 import { useSettings } from "@/hooks/use-settings.ts";
 import { errorCodeOf } from "@/lib/errors.ts";
 import { SUPPORTED_LANGUAGES } from "@shared/i18n/config.ts";
@@ -188,6 +189,7 @@ export function SettingsPage(): React.JSX.Element {
         <Alert variant="destructive">
           <AlertDescription className="flex flex-wrap items-center gap-3">
             {t(`errors:${errorCodeOf(settings.error)}`)}
+            <ErrorHelpLink code={errorCodeOf(settings.error)} />
             <Button
               variant="outline"
               size="sm"

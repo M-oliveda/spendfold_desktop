@@ -14,7 +14,7 @@
   "SPF-2006": "Esta família ainda tem classes. Mova-as ou exclua-as primeiro.",
   "SPF-2007": "Esta classe ainda tem despesas. Mova-as ou exclua-as primeiro.",
   "SPF-2008": "Este item não existe mais. Ele pode ter sido excluído. Atualize a lista.",
-  "SPF-2009": "Esta impressão teria mais de 5000 linhas. Restrinja o período ou os filtros, ou exporte antes um ficheiro CSV.",
+  "SPF-2009": "Esta impressão teria mais de 5000 linhas. Restrinja o período ou os filtros, ou exporte antes um arquivo CSV.",
   "SPF-2010": "A moeda não pode ser alterada porque existem despesas: os valores delas estão armazenados na menor unidade da moeda atual.",
   "SPF-3001": "Sua sessão está bloqueada. Entre novamente para continuar.",
   "SPF-3002": "Você não tem permissão para fazer isso.",

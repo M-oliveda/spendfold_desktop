@@ -6,6 +6,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 
 import { RENDERER_ALIASES } from "./aliases.config.ts";
+import { thirdPartyNoticesPlugin } from "./scripts/lib/notices.ts";
 import { createDevContentSecurityPolicy } from "./src/main/app/dev-csp.ts";
 
 // Entry points: src/main/index.ts (electron-vite's default), and two windows
@@ -49,7 +50,13 @@ export default defineConfig(({ command }) => {
       },
     },
     renderer: {
-      plugins: [react(), tailwindcss()],
+      // The About page's third-party notices, built from package-lock.json
+      // on every build (scripts/lib/notices.ts).
+      plugins: [
+        react(),
+        tailwindcss(),
+        thirdPartyNoticesPlugin(import.meta.dirname),
+      ],
       resolve: { alias: RENDERER_ALIASES },
       build: {
         rolldownOptions: {

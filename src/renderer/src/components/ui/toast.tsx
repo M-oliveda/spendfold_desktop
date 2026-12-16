@@ -18,6 +18,23 @@ export interface IToastOptions {
   readonly title: string;
   readonly description?: string;
   readonly type?: ToastType;
+  /** A link under the text, such as an error code's help entry. */
+  readonly link?: IToastLink;
+}
+
+/** A link shown in a toast; `href` is a hash route, such as `#/help`. */
+export interface IToastLink {
+  readonly href: string;
+  readonly label: string;
+}
+
+function isToastLink(value: unknown): value is IToastLink {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof Reflect.get(value, "href") === "string" &&
+    typeof Reflect.get(value, "label") === "string"
+  );
 }
 
 /**
@@ -40,6 +57,7 @@ export function showToast(options: IToastOptions): string {
     description: options.description,
     type,
     priority: type === "error" ? "high" : "low",
+    data: options.link,
   });
 }
 
@@ -76,6 +94,14 @@ function ToastList({
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <ToastPrimitive.Title className="text-sm font-medium" />
           <ToastPrimitive.Description className="text-sm text-muted-foreground" />
+          {isToastLink(toast.data) ? (
+            <a
+              href={toast.data.href}
+              className="text-sm text-primary underline underline-offset-4 hover:no-underline"
+            >
+              {toast.data.label}
+            </a>
+          ) : null}
         </div>
         <ToastPrimitive.Close
           aria-label={closeLabel}

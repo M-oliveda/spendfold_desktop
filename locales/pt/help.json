@@ -1,3 +1,272 @@
 {
-  "title": "Ajuda"
+  "title": "Central de ajuda",
+  "intro": "Como usar o Spendfold, o que significam seus códigos de erro e quem o criou.",
+  "topicsLabel": "Tópicos de ajuda",
+  "search": {
+    "label": "Pesquisar na ajuda",
+    "placeholder": "Pesquisar na ajuda",
+    "results_one": "{{count, number}} resultado",
+    "results_other": "{{count, number}} resultados",
+    "none": "Nada corresponde a “{{query}}”. Tente outras palavras.",
+    "clear": "Limpar a pesquisa"
+  },
+  "topics": {
+    "getting-started": {
+      "title": "Primeiros passos",
+      "summary": "Configure o Spendfold, entre e aprenda a se localizar."
+    },
+    "families-and-classes": {
+      "title": "Famílias e classes",
+      "summary": "Organize as despesas em famílias e nas classes dentro delas."
+    },
+    "expenses-and-attachments": {
+      "title": "Despesas e anexos",
+      "summary": "Registre despesas, filtre-as e anexe comprovantes."
+    },
+    "reports-and-printing": {
+      "title": "Painel, relatórios e impressão",
+      "summary": "Veja seus gastos, agrupe-os, imprima-os ou salve-os em PDF ou CSV."
+    },
+    "users-and-roles": {
+      "title": "Usuários e funções",
+      "summary": "As contas, o que cada função pode fazer e o registro de auditoria."
+    },
+    "security-and-recovery": {
+      "title": "Segurança e chave de recuperação",
+      "summary": "Como seus dados são protegidos, o bloqueio e como redefinir uma senha."
+    },
+    "backup": {
+      "title": "Backup",
+      "summary": "Exporte seus dados para um arquivo e importe-os de volta."
+    },
+    "settings-and-data-folder": {
+      "title": "Configurações e pasta de dados",
+      "summary": "Idioma, tema, moeda, bloqueio automático, atualizações e onde ficam seus dados."
+    },
+    "keyboard-shortcuts": {
+      "title": "Atalhos de teclado",
+      "summary": "Teclas para os comandos mais usados."
+    },
+    "error-codes": {
+      "title": "Códigos de erro",
+      "summary": "O que significa cada código SPF e o que fazer."
+    },
+    "about": {
+      "title": "Sobre o Spendfold",
+      "summary": "Versão, autor, licença e avisos de terceiros."
+    }
+  },
+  "article": {
+    "notFound": "Esta página de ajuda não existe. Escolha um tópico na lista."
+  },
+  "guide": {
+    "title": "Ajuda do Spendfold",
+    "back": "Voltar ao Spendfold"
+  },
+  "shortcuts": {
+    "intro": "Estes atalhos funcionam em todo o Spendfold. Eles também aparecem ao lado dos comandos na barra de menus e na paleta de comandos.",
+    "caption": "Atalhos do menu {{menu}}",
+    "command": "Comando",
+    "keys": "Teclas",
+    "groups": {
+      "file": "Arquivo",
+      "view": "Exibir",
+      "help": "Ajuda"
+    }
+  },
+  "errors": {
+    "intro": "Quando algo falha, o Spendfold mostra uma mensagem com um código como SPF-3004. Procure o código abaixo para saber por que aconteceu e o que fazer.",
+    "link": "O que isso significa?",
+    "cause": "Por que acontece",
+    "action": "O que fazer",
+    "groups": {
+      "storage": "Arquivo de dados (SPF-1xxx)",
+      "validation": "Dados e regras (SPF-2xxx)",
+      "auth": "Contas e acesso (SPF-3xxx)",
+      "files": "Arquivos, anexos e impressão (SPF-4xxx)",
+      "backup": "Backup (SPF-5xxx)",
+      "unexpected": "Inesperados (SPF-9xxx)"
+    },
+    "SPF-1001": {
+      "cause": "O Spendfold não conseguiu abrir seu arquivo de dados. A pasta de dados pode ter sido movida ou excluída, o disco pode estar cheio ou o Spendfold pode não ter permissão para gravar nela.",
+      "action": "Verifique se a pasta de dados existe e se o seu usuário pode gravar nela (Configurações → Abrir pasta de dados a mostra). Libere espaço em disco e abra o Spendfold novamente."
+    },
+    "SPF-1002": {
+      "cause": "O arquivo de dados não aceitou a chave recebida. Isso acontece quando o arquivo foi substituído pelo de outra instalação ou quando está danificado.",
+      "action": "Não altere manualmente os arquivos da pasta de dados. Se você substituiu o spendfold.db, coloque o original de volta ou importe um backup em Configurações → Backup."
+    },
+    "SPF-1003": {
+      "cause": "Uma nova versão do Spendfold atualiza o arquivo de dados quando você entra. Essa atualização falhou, então o arquivo ficou como estava.",
+      "action": "Reinicie o Spendfold e entre novamente. Se continuar falhando, deixe a pasta de dados como está, abra a pasta de registros pelo menu Ajuda e relate o problema no GitHub sem anexar seus dados."
+    },
+    "SPF-1004": {
+      "cause": "O Spendfold não conseguiu gravar a cópia criptografada dos dados, geralmente ao exportar um backup. O disco pode estar cheio ou a pasta pode ser somente leitura.",
+      "action": "Libere espaço em disco ou escolha outra pasta e tente novamente."
+    },
+    "SPF-1005": {
+      "cause": "Outro programa está usando o arquivo de dados: outra janela do Spendfold, uma ferramenta de sincronização ou um programa que abriu o arquivo.",
+      "action": "Feche o outro programa ou a outra janela do Spendfold, espere as ferramentas de sincronização terminarem e tente novamente."
+    },
+    "SPF-1006": {
+      "cause": "A pasta de dados precisa ter o spendfold.db (os dados) e o keyring.json (as chaves). Um deles está faltando, então o Spendfold não consegue abrir nenhum dos dois.",
+      "action": "O Spendfold não altera nada sozinho. Coloque o arquivo que falta de volta, de onde ele estiver ou de um backup. Se você não tiver nenhum dos dois, consulte Segurança e chave de recuperação."
+    },
+    "SPF-1007": {
+      "cause": "O arquivo de chaves keyring.json está danificado ou foi editado, então suas chaves não podem ser lidas.",
+      "action": "Restaure o keyring.json de uma cópia feita junto com o seu spendfold.db, ou importe um backup em outra instalação."
+    },
+    "SPF-2001": {
+      "cause": "Um ou mais campos estão vazios, longos demais ou fora do formato esperado.",
+      "action": "Leia a mensagem abaixo de cada campo destacado, corrija-o e salve novamente."
+    },
+    "SPF-2002": {
+      "cause": "Outra conta já usa este nome de usuário. Os nomes de usuário são comparados sem diferenciar maiúsculas e minúsculas.",
+      "action": "Escolha outro nome de usuário."
+    },
+    "SPF-2003": {
+      "cause": "A nova senha é igual à atual.",
+      "action": "Escolha uma senha que você não esteja usando."
+    },
+    "SPF-2004": {
+      "cause": "Os nomes de família precisam ser únicos, e “Casa” e “casa” contam como o mesmo nome.",
+      "action": "Escolha outro nome ou use a família que já existe."
+    },
+    "SPF-2005": {
+      "cause": "Os nomes de classe precisam ser únicos em todas as famílias, sem diferenciar maiúsculas e minúsculas.",
+      "action": "Escolha outro nome ou use a classe que já existe (você pode movê-la para outra família)."
+    },
+    "SPF-2006": {
+      "cause": "Uma família só pode ser excluída quando não tem classes, para que nenhuma despesa perca seu lugar.",
+      "action": "Mova as classes dela para outra família ou exclua-as primeiro e depois exclua a família."
+    },
+    "SPF-2007": {
+      "cause": "Uma classe só pode ser excluída quando não tem despesas.",
+      "action": "Mova as despesas dela para outra classe ou exclua-as primeiro e depois exclua a classe."
+    },
+    "SPF-2008": {
+      "cause": "O item foi excluído, talvez por outra conta, depois que a lista foi exibida.",
+      "action": "Atualize a lista e escolha o item novamente."
+    },
+    "SPF-2009": {
+      "cause": "Uma impressão ou um PDF tem no máximo 5.000 linhas, para continuar legível e rápido de gerar.",
+      "action": "Escolha um período menor ou adicione filtros, ou exporte um arquivo CSV, que não tem limite de linhas."
+    },
+    "SPF-2010": {
+      "cause": "Os valores são guardados na menor unidade da moeda atual (centavos para o real, ienes inteiros para o iene). Mudar a moeda mudaria o significado deles.",
+      "action": "Mantenha a moeda. Ela só pode mudar enquanto não houver despesas."
+    },
+    "SPF-3001": {
+      "cause": "O Spendfold se bloqueou após um período sem atividade, porque o computador entrou em suspensão, ou porque alguém escolheu Bloquear.",
+      "action": "Entre novamente. O que não tinha sido salvo precisará ser digitado de novo."
+    },
+    "SPF-3002": {
+      "cause": "A função da sua conta não permite esta ação. Por exemplo, leitores não podem alterar registros e só administradores gerenciam usuários.",
+      "action": "Peça a um administrador para fazer isso ou para dar outra função à sua conta."
+    },
+    "SPF-3003": {
+      "cause": "Chegou ao Spendfold uma solicitação que não veio da própria janela dele, então ela foi recusada para proteger você.",
+      "action": "Não é preciso fazer nada. Se continuar acontecendo, reinicie o Spendfold e relate o problema."
+    },
+    "SPF-3004": {
+      "cause": "O nome de usuário ou a senha estão incorretos, ou a conta não está ativa. As senhas diferenciam maiúsculas e minúsculas.",
+      "action": "Verifique o Caps Lock e tente novamente. Se esqueceu a senha, peça a um administrador para redefini-la; um administrador pode usar a chave de recuperação."
+    },
+    "SPF-3005": {
+      "cause": "Sua conta tem uma senha temporária, definida quando foi criada ou redefinida.",
+      "action": "Escolha sua própria senha para continuar."
+    },
+    "SPF-3006": {
+      "cause": "O Spendfold sempre mantém pelo menos um administrador ativo, para que alguém possa gerenciar as contas e os dados.",
+      "action": "Torne outra conta administradora primeiro e depois altere esta."
+    },
+    "SPF-3007": {
+      "cause": "A chave de recuperação não confere. Pode ter um erro de digitação, ou uma chave mais nova a substituiu.",
+      "action": "Digite-a de novo exatamente como guardou; os hifens e as maiúsculas são opcionais. Só a chave de recuperação mais recente funciona."
+    },
+    "SPF-3008": {
+      "cause": "Esta pasta de dados já tem um administrador e dados.",
+      "action": "Entre com uma conta existente."
+    },
+    "SPF-3009": {
+      "cause": "Administradores não podem desativar a própria conta nem redefinir aqui a própria senha, para não ficarem sem acesso.",
+      "action": "Altere sua senha pelo menu da conta ou peça a outro administrador."
+    },
+    "SPF-3010": {
+      "cause": "Várias tentativas de entrada falharam seguidas. O Spendfold espera um pouco mais depois de cada uma, até 30 segundos, para dificultar adivinhações.",
+      "action": "Espere a contagem regressiva terminar e tente novamente com cuidado."
+    },
+    "SPF-4001": {
+      "cause": "O arquivo não pôde ser gravado onde você escolheu: a pasta pode não existir, ser somente leitura, ou o disco pode estar cheio.",
+      "action": "Escolha outra pasta, como Documentos, e salve novamente."
+    },
+    "SPF-4002": {
+      "cause": "O Spendfold verifica o conteúdo de cada arquivo, não só o nome. Só é possível anexar imagens PNG, JPEG e WebP e documentos PDF.",
+      "action": "Converta o arquivo para um desses tipos, por exemplo salvando-o como PDF, e anexe-o novamente."
+    },
+    "SPF-4003": {
+      "cause": "Cada anexo pode ter no máximo 10 MB, para que o arquivo de dados e os backups continuem fáceis de manusear.",
+      "action": "Anexe um arquivo menor: digitalize com resolução menor ou comprima a imagem."
+    },
+    "SPF-4004": {
+      "cause": "Uma despesa pode ter no máximo 5 anexos.",
+      "action": "Remova um anexo de que não precise ou junte as páginas em um único PDF."
+    },
+    "SPF-4005": {
+      "cause": "Um arquivo com o mesmo conteúdo já está anexado a esta despesa.",
+      "action": "Não é preciso fazer nada; o arquivo já está lá."
+    },
+    "SPF-4006": {
+      "cause": "A impressão não pôde ser preparada, ou a caixa de diálogo de impressão do sistema relatou uma falha.",
+      "action": "Tente novamente. Verifique se há uma impressora instalada e pronta, ou salve em PDF."
+    },
+    "SPF-4007": {
+      "cause": "O Spendfold prepara uma impressão por vez.",
+      "action": "Espere a impressão ou o PDF atual terminar e tente novamente."
+    },
+    "SPF-5001": {
+      "cause": "O arquivo escolhido não é um backup exportado pelo Spendfold, ou tem um conteúdo inesperado.",
+      "action": "Escolha um arquivo terminado em .spendfold criado em Configurações → Backup → Exportar backup."
+    },
+    "SPF-5002": {
+      "cause": "O conteúdo do backup não confere com suas somas de verificação: ele foi cortado ou danificado ao ser copiado.",
+      "action": "Importe outra cópia do backup. Copie os backups inteiros e confira o tamanho depois."
+    },
+    "SPF-5003": {
+      "cause": "O backup foi feito por uma versão mais nova do Spendfold, e esta versão não consegue ler os dados dele.",
+      "action": "Atualize o Spendfold para a versão mais recente e importe o backup novamente."
+    },
+    "SPF-5004": {
+      "cause": "Um backup do Spendfold precisa ter menos de 4 GiB.",
+      "action": "Escolha o arquivo certo. Se os seus dados forem mesmo tão grandes, exclua os anexos de que não precise antes de exportar."
+    },
+    "SPF-5005": {
+      "cause": "A importação falhou durante a troca dos arquivos. O Spendfold colocou os arquivos anteriores de volta, então nada mudou.",
+      "action": "Seus dados estão como antes. Verifique o espaço livre em disco e tente importar novamente."
+    },
+    "SPF-5006": {
+      "cause": "Já há uma exportação ou importação em andamento.",
+      "action": "Espere terminar e tente novamente."
+    },
+    "SPF-5007": {
+      "cause": "O backup escolhido foi verificado, mas a caixa de diálogo de importação foi fechada ou o Spendfold se bloqueou antes da confirmação.",
+      "action": "Escolha o arquivo de backup novamente em Importar backup."
+    },
+    "SPF-5008": {
+      "cause": "Uma importação precisa ser confirmada por um administrador ativo que exista no backup, porque as contas do backup substituem as atuais.",
+      "action": "Digite o nome de usuário e a senha de um administrador do backup, como eram quando ele foi feito."
+    },
+    "SPF-9001": {
+      "cause": "Aconteceu algo que o Spendfold não esperava.",
+      "action": "Tente novamente. Se continuar acontecendo, abra a pasta de registros pelo menu Ajuda e relate o problema no GitHub. Os registros nunca contêm senhas, valores ou notas."
+    }
+  },
+  "about": {
+    "notices": {
+      "title": "Avisos de terceiros",
+      "intro": "O Spendfold é feito com estes pacotes de código aberto. Cada um mantém sua própria licença.",
+      "license": "Licença: {{license}}",
+      "none": "Este pacote não inclui o texto da licença.",
+      "electron": "O Electron e o Chromium, que executam o Spendfold, listam suas licenças nos arquivos LICENSE.electron.txt e LICENSES.chromium.html na pasta de instalação do Spendfold."
+    }
+  }
 }

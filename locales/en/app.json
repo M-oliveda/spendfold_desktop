@@ -21,6 +21,7 @@
     "go": "Go",
     "window": "Window",
     "help": "Help",
+    "helpCenter": "Spendfold Help",
     "about": "About Spendfold",
     "services": "Services",
     "hide": "Hide Spendfold",
@@ -159,8 +160,7 @@
     "autoLockRange": "Enter whole minutes from 1 to 120."
   },
   "incomplete": {
-    "title": "The data folder needs attention",
-    "code": "Error code: {{code}}"
+    "title": "The data folder needs attention"
   },
   "lock": {
     "title": "Sign in",

@@ -38,6 +38,7 @@ import {
   TableRow,
 } from "@/components/ui/table.tsx";
 import { useSessionUser } from "@/features/auth/hooks.ts";
+import { ErrorHelpLink } from "@/features/help/error-help-link.tsx";
 import { errorCodeOf } from "@/lib/errors.ts";
 import { formatDateTime } from "@shared/dates.ts";
 
@@ -221,6 +222,7 @@ export function UsersPage(): React.JSX.Element {
         <Alert variant="destructive">
           <AlertDescription className="flex flex-wrap items-center gap-3">
             {t(`errors:${errorCodeOf(users.error)}`)}
+            <ErrorHelpLink code={errorCodeOf(users.error)} />
             <Button
               variant="outline"
               size="sm"

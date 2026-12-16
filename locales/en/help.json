@@ -1,3 +1,272 @@
 {
-  "title": "Help"
+  "title": "Help center",
+  "intro": "How to use Spendfold, what its error codes mean, and who made it.",
+  "topicsLabel": "Help topics",
+  "search": {
+    "label": "Search help",
+    "placeholder": "Search help",
+    "results_one": "{{count, number}} result",
+    "results_other": "{{count, number}} results",
+    "none": "Nothing matches “{{query}}”. Try other words.",
+    "clear": "Clear the search"
+  },
+  "topics": {
+    "getting-started": {
+      "title": "Getting started",
+      "summary": "Set up Spendfold, sign in, and find your way around."
+    },
+    "families-and-classes": {
+      "title": "Families and classes",
+      "summary": "Organise expenses into families and the classes inside them."
+    },
+    "expenses-and-attachments": {
+      "title": "Expenses and attachments",
+      "summary": "Record expenses, filter them, and attach receipts."
+    },
+    "reports-and-printing": {
+      "title": "Dashboard, reports and printing",
+      "summary": "See your spending, group it, print it, or save it as PDF or CSV."
+    },
+    "users-and-roles": {
+      "title": "Users and roles",
+      "summary": "Accounts, what each role may do, and the audit log."
+    },
+    "security-and-recovery": {
+      "title": "Security and the recovery key",
+      "summary": "How your data is protected, locking, and resetting a password."
+    },
+    "backup": {
+      "title": "Backup",
+      "summary": "Export your data to one file and import it back."
+    },
+    "settings-and-data-folder": {
+      "title": "Settings and the data folder",
+      "summary": "Language, theme, currency, auto-lock, updates, and where your data lives."
+    },
+    "keyboard-shortcuts": {
+      "title": "Keyboard shortcuts",
+      "summary": "Keys for the most common commands."
+    },
+    "error-codes": {
+      "title": "Error codes",
+      "summary": "What each SPF code means and what to do about it."
+    },
+    "about": {
+      "title": "About Spendfold",
+      "summary": "Version, author, license and third-party notices."
+    }
+  },
+  "article": {
+    "notFound": "This help page does not exist. Choose a topic from the list."
+  },
+  "guide": {
+    "title": "Spendfold help",
+    "back": "Back to Spendfold"
+  },
+  "shortcuts": {
+    "intro": "These shortcuts work anywhere in Spendfold. They are also listed next to their commands in the menu bar and the command palette.",
+    "caption": "Shortcuts of the {{menu}} menu",
+    "command": "Command",
+    "keys": "Keys",
+    "groups": {
+      "file": "File",
+      "view": "View",
+      "help": "Help"
+    }
+  },
+  "errors": {
+    "intro": "When something fails, Spendfold shows a message with a code such as SPF-3004. Find the code below to learn why it happened and what to do.",
+    "link": "What does this mean?",
+    "cause": "Why it happens",
+    "action": "What to do",
+    "groups": {
+      "storage": "Data file (SPF-1xxx)",
+      "validation": "Input and rules (SPF-2xxx)",
+      "auth": "Accounts and access (SPF-3xxx)",
+      "files": "Files, attachments and printing (SPF-4xxx)",
+      "backup": "Backup (SPF-5xxx)",
+      "unexpected": "Unexpected (SPF-9xxx)"
+    },
+    "SPF-1001": {
+      "cause": "Spendfold could not open its data file. The data folder may have been moved or deleted, the disk may be full, or Spendfold may not be allowed to write there.",
+      "action": "Check that the data folder exists and that your user can write to it (Settings → Open data folder shows it). Free some disk space, then start Spendfold again."
+    },
+    "SPF-1002": {
+      "cause": "The data file did not accept the key it was given. This happens when the file was replaced by one from another installation, or when it is damaged.",
+      "action": "Do not change the files in the data folder by hand. If you replaced spendfold.db, put the original back or import a backup through Settings → Backup."
+    },
+    "SPF-1003": {
+      "cause": "A new version of Spendfold updates the data file when you sign in. That update failed, so the data file was left as it was.",
+      "action": "Restart Spendfold and sign in again. If it keeps failing, keep the data folder as it is, open the logs folder from the Help menu and report the problem on GitHub without attaching your data."
+    },
+    "SPF-1004": {
+      "cause": "Spendfold could not write the encrypted copy of the data, usually while exporting a backup. The disk may be full or the folder read-only.",
+      "action": "Free some disk space or choose another folder, then try again."
+    },
+    "SPF-1005": {
+      "cause": "The data file is being used by another program: another Spendfold window, a sync tool or a program that opened the file.",
+      "action": "Close the other program or Spendfold window, wait for sync tools to finish, and try again."
+    },
+    "SPF-1006": {
+      "cause": "The data folder must hold both spendfold.db (the data) and keyring.json (the keys). One of them is missing, so Spendfold cannot open either.",
+      "action": "Spendfold changes nothing on its own. Put the missing file back from wherever it went, or from a backup. If you have neither, see Security and the recovery key."
+    },
+    "SPF-1007": {
+      "cause": "The key file keyring.json is damaged or was edited, so the keys in it cannot be read.",
+      "action": "Restore keyring.json from a copy made at the same time as your spendfold.db, or import a backup on another installation."
+    },
+    "SPF-2001": {
+      "cause": "One or more fields are empty, too long or not in the expected format.",
+      "action": "Read the message under each highlighted field, correct it, and save again."
+    },
+    "SPF-2002": {
+      "cause": "Another account already uses this username. Usernames are compared without regard to case.",
+      "action": "Choose a different username."
+    },
+    "SPF-2003": {
+      "cause": "The new password is the same as the current one.",
+      "action": "Choose a password you have not been using."
+    },
+    "SPF-2004": {
+      "cause": "Family names must be unique, and “Home” and “home” count as the same name.",
+      "action": "Choose another name, or use the existing family."
+    },
+    "SPF-2005": {
+      "cause": "Class names must be unique across all families, whatever their case.",
+      "action": "Choose another name, or use the existing class (you can move it to another family)."
+    },
+    "SPF-2006": {
+      "cause": "A family can be deleted only when it has no classes, so no expense loses its place.",
+      "action": "Move its classes to another family, or delete them first, then delete the family."
+    },
+    "SPF-2007": {
+      "cause": "A class can be deleted only when it has no expenses.",
+      "action": "Move its expenses to another class, or delete them first, then delete the class."
+    },
+    "SPF-2008": {
+      "cause": "The item was deleted, possibly by another account, after the list was shown.",
+      "action": "Refresh the list and choose the item again."
+    },
+    "SPF-2009": {
+      "cause": "A printout or PDF holds at most 5,000 rows, so it stays readable and quick to make.",
+      "action": "Choose a shorter period or add filters, or export a CSV file, which has no row limit."
+    },
+    "SPF-2010": {
+      "cause": "Amounts are stored in the smallest unit of the current currency (cents for euros, whole yen for yen). Changing the currency would change their meaning.",
+      "action": "Keep the currency. It can change only while there are no expenses."
+    },
+    "SPF-3001": {
+      "cause": "Spendfold locked itself, after a period without activity, because the computer slept, or because someone chose Lock.",
+      "action": "Sign in again. Anything you had not saved must be entered again."
+    },
+    "SPF-3002": {
+      "cause": "Your account's role does not allow this action. For example, viewers cannot change records and only administrators manage users.",
+      "action": "Ask an administrator to do it, or to give your account another role."
+    },
+    "SPF-3003": {
+      "cause": "A request reached Spendfold from somewhere other than its own window, so it was refused for your protection.",
+      "action": "Nothing is needed. If it keeps happening, restart Spendfold and report it."
+    },
+    "SPF-3004": {
+      "cause": "The username or the password is wrong, or the account is not active. Passwords are case-sensitive.",
+      "action": "Check Caps Lock and try again. If you forgot the password, ask an administrator to reset it; an administrator can use the recovery key."
+    },
+    "SPF-3005": {
+      "cause": "Your account has a temporary password, set when it was created or reset.",
+      "action": "Choose your own password to continue."
+    },
+    "SPF-3006": {
+      "cause": "Spendfold always keeps at least one active administrator, so someone can manage the accounts and the data.",
+      "action": "Make another account an administrator first, then change this one."
+    },
+    "SPF-3007": {
+      "cause": "The recovery key does not match. It may have a typo, or a newer recovery key replaced it.",
+      "action": "Type it again exactly as stored; dashes and capital letters are optional. Only the newest recovery key works."
+    },
+    "SPF-3008": {
+      "cause": "This data folder already has an administrator and data.",
+      "action": "Sign in with an existing account."
+    },
+    "SPF-3009": {
+      "cause": "Administrators cannot deactivate their own account or reset their own password here, so they cannot lock themselves out.",
+      "action": "Change your own password from the account menu, or ask another administrator."
+    },
+    "SPF-3010": {
+      "cause": "Several sign-in attempts failed in a row. Spendfold waits a little longer after each one, up to 30 seconds, to slow down guessing.",
+      "action": "Wait until the countdown ends, then try again carefully."
+    },
+    "SPF-4001": {
+      "cause": "The file could not be written where you chose: the folder may not exist, be read-only, or the disk may be full.",
+      "action": "Choose another folder, such as Documents, and save again."
+    },
+    "SPF-4002": {
+      "cause": "Spendfold checks the content of each file, not only its name. Only PNG, JPEG and WebP images and PDF documents can be attached.",
+      "action": "Convert the file to one of these types, for example by saving it as PDF, and attach it again."
+    },
+    "SPF-4003": {
+      "cause": "Each attachment can be at most 10 MB, so the data file and backups stay manageable.",
+      "action": "Attach a smaller file: scan at a lower resolution or compress the image."
+    },
+    "SPF-4004": {
+      "cause": "An expense can have at most 5 attachments.",
+      "action": "Remove an attachment you do not need, or combine pages into one PDF."
+    },
+    "SPF-4005": {
+      "cause": "The same file content is already attached to this expense.",
+      "action": "Nothing is needed; the file is already there."
+    },
+    "SPF-4006": {
+      "cause": "The printout could not be prepared, or the system print dialog reported a failure.",
+      "action": "Try again. Check that a printer is installed and ready, or save as PDF instead."
+    },
+    "SPF-4007": {
+      "cause": "Spendfold prepares one printout at a time.",
+      "action": "Wait for the current printout or PDF to finish, then try again."
+    },
+    "SPF-5001": {
+      "cause": "The chosen file is not a backup exported by Spendfold, or it has unexpected content.",
+      "action": "Choose a file ending in .spendfold that was made with Settings → Backup → Export backup."
+    },
+    "SPF-5002": {
+      "cause": "The backup's content does not match its checksums: it was cut short or damaged while being copied.",
+      "action": "Import another copy of the backup. Copy backups whole, and check their size after copying."
+    },
+    "SPF-5003": {
+      "cause": "The backup was made by a newer version of Spendfold, and this version cannot read its data.",
+      "action": "Update Spendfold to the latest version, then import the backup again."
+    },
+    "SPF-5004": {
+      "cause": "A Spendfold backup must be smaller than 4 GiB.",
+      "action": "Choose the right file. If your data really is that large, delete attachments you do not need before exporting."
+    },
+    "SPF-5005": {
+      "cause": "The import failed while the files were being swapped. Spendfold put the previous files back, so nothing changed.",
+      "action": "Your data is as it was before. Check the free disk space and try the import again."
+    },
+    "SPF-5006": {
+      "cause": "An export or import is already running.",
+      "action": "Wait for it to finish, then try again."
+    },
+    "SPF-5007": {
+      "cause": "The backup you chose was checked, but the import dialog was closed or Spendfold locked before you confirmed it.",
+      "action": "Choose the backup file again with Import backup."
+    },
+    "SPF-5008": {
+      "cause": "An import must be confirmed by an active administrator who exists in the backup, because the backup's accounts replace the current ones.",
+      "action": "Enter the username and password of an administrator from the backup, as they were when it was made."
+    },
+    "SPF-9001": {
+      "cause": "Something went wrong that Spendfold did not expect.",
+      "action": "Try again. If it keeps happening, open the logs folder from the Help menu and report the problem on GitHub. Logs never contain passwords, amounts or notes."
+    }
+  },
+  "about": {
+    "notices": {
+      "title": "Third-party notices",
+      "intro": "Spendfold is built with these open-source packages. Each keeps its own license.",
+      "license": "License: {{license}}",
+      "none": "No license text was included with this package.",
+      "electron": "Electron and Chromium, which run Spendfold, list their licenses in the files LICENSE.electron.txt and LICENSES.chromium.html in Spendfold's installation folder."
+    }
+  }
 }

@@ -2,6 +2,7 @@ import { FolderXIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert.tsx";
+import { ErrorHelpLink } from "@/features/help/error-help-link.tsx";
 import { ERROR_CODES } from "@shared/errors.ts";
 
 import { AuthLayout } from "./auth-layout.tsx";
@@ -20,7 +21,7 @@ export function IncompletePage(): React.JSX.Element {
         <AlertTitle>{t("app:incomplete.title")}</AlertTitle>
         <AlertDescription>
           <p>{t(`errors:${code}`)}</p>
-          <p>{t("app:incomplete.code", { code })}</p>
+          <ErrorHelpLink code={code} />
         </AlertDescription>
       </Alert>
     </AuthLayout>

@@ -253,6 +253,28 @@ describe("buildMenuTemplate", () => {
     ).toBe(false);
   });
 
+  it.each([
+    ["darwin", "Cmd+?"],
+    ["win32", "F1"],
+    ["linux", "F1"],
+  ] as const)(
+    "opens the help center with the help key of %s (%s), even while locked",
+    (platform, accelerator) => {
+      const opts = options({ platform, role: undefined });
+      const template = buildMenuTemplate(opts);
+      const help = template.at(-1)?.submenu as MenuItemConstructorOptions[];
+      const item = help[0];
+      expect(item).toMatchObject({
+        id: MENU_IDS.help,
+        label: "[app:menu.helpCenter]",
+        accelerator,
+      });
+      expect(item?.enabled).toBeUndefined();
+      click(byId(template, MENU_IDS.help));
+      expect(opts.sendCommand).toHaveBeenCalledWith({ command: "openHelp" });
+    }
+  );
+
   it("opens the logs folder and the GitHub repository from Help", () => {
     const opts = options();
     const template = buildMenuTemplate(opts);

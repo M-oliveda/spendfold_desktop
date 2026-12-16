@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { showToast } from "@/components/ui/toast.tsx";
+import { errorToastLink } from "@/features/help/error-help.ts";
 import { errorCodeOf } from "@/lib/errors.ts";
 
 import type { ExportResult } from "@shared/schemas/paging.ts";
@@ -40,6 +41,7 @@ export function ExportCsvButton<TInput>({
             showToast({
               type: "error",
               title: t(`errors:${errorCodeOf(error)}`),
+              link: errorToastLink(errorCodeOf(error), t),
             });
           },
         });

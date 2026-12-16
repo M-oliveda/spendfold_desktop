@@ -14,12 +14,12 @@ import { useAppInfo } from "@/app/use-app-info.ts";
 import { CommandDialog } from "@/components/ui/command.tsx";
 import { useSidebar } from "@/components/ui/sidebar.tsx";
 import { useLock, useSessionUser } from "@/features/auth/hooks.ts";
-import { formatShortcut } from "@/lib/shortcuts.ts";
 import { useUiStore } from "@/stores/ui.ts";
 import { SUPPORTED_LANGUAGES } from "@shared/i18n/config.ts";
 import { navLabelKey, navRoute, visibleRoutes } from "@shared/navigation.ts";
 import { hasRole } from "@shared/roles.ts";
 import { THEMES } from "@shared/schemas/preferences.ts";
+import { shortcutLabel } from "@shared/shortcuts.ts";
 
 import { NAV_ICONS } from "./nav-icons.ts";
 
@@ -69,7 +69,7 @@ export function CommandPalette(): React.JSX.Element {
                 icon: <PlusIcon aria-hidden="true" />,
                 ...(info === undefined
                   ? {}
-                  : { shortcut: formatShortcut("n", info.platform) }),
+                  : { shortcut: shortcutLabel("newExpense", info.platform) }),
                 onSelect: () => {
                   requestNewExpense();
                   void navigate(navRoute("expenses").path);
@@ -92,7 +92,7 @@ export function CommandPalette(): React.JSX.Element {
                 icon: <PrinterIcon aria-hidden="true" />,
                 ...(info === undefined
                   ? {}
-                  : { shortcut: formatShortcut("p", info.platform) }),
+                  : { shortcut: shortcutLabel("print", info.platform) }),
                 onSelect: printHandler,
               },
             ]),
@@ -102,7 +102,7 @@ export function CommandPalette(): React.JSX.Element {
           icon: <PanelLeftIcon aria-hidden="true" />,
           ...(info === undefined
             ? {}
-            : { shortcut: formatShortcut("b", info.platform) }),
+            : { shortcut: shortcutLabel("toggleSidebar", info.platform) }),
           onSelect: toggleSidebar,
         },
         {
@@ -111,7 +111,7 @@ export function CommandPalette(): React.JSX.Element {
           icon: <LockIcon aria-hidden="true" />,
           ...(info === undefined
             ? {}
-            : { shortcut: formatShortcut("l", info.platform) }),
+            : { shortcut: shortcutLabel("lock", info.platform) }),
           onSelect: () => {
             lock.mutate();
           },

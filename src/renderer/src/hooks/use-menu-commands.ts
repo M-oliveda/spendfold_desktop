@@ -37,6 +37,9 @@ export function useMenuCommands(toggleSidebar: () => void): void {
           case "navigate":
             void navigate(navRoute(payload.route).path);
             break;
+          case "openHelp":
+            // The session gate opens help, signed in or not.
+            break;
           case "print": {
             // Read at call time: the screen shown registers its handler.
             const print = useUiStore.getState().printHandler;

@@ -3,11 +3,15 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { showToast } from "@/components/ui/toast.tsx";
+import { errorToastLink } from "@/features/help/error-help.ts";
+import { helpBaseFor } from "@/features/help/topics.ts";
 import { IpcError, unwrap } from "@/lib/ipc.ts";
 
+import { SESSION_QUERY_KEY } from "./session-key.ts";
 import { APP_INFO_QUERY_KEY } from "./use-app-info.ts";
 
 import type { AppInfo } from "@shared/schemas/app.ts";
+import type { SessionState } from "@shared/schemas/auth.ts";
 import type {
   PreferencesUpdate,
   UiPreferences,
@@ -79,6 +83,11 @@ export function useUpdatePreferences(): UseMutationResult<
         type: "error",
         title: t("app:shell.preferenceNotSaved"),
         description: t(`errors:${code}`),
+        link: errorToastLink(
+          code,
+          t,
+          helpBaseFor(queryClient.getQueryData<SessionState>(SESSION_QUERY_KEY))
+        ),
       });
     },
   });

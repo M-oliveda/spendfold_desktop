@@ -12,7 +12,7 @@ describe("createMainI18n", () => {
   it("creates independent instances", () => {
     const french = createMainI18n("fr");
     const english = createMainI18n("en");
-    expect(french.t("help:title")).toBe("Aide");
-    expect(english.t("help:title")).toBe("Help");
+    expect(french.t("help:title")).toBe("Centre d'aide");
+    expect(english.t("help:title")).toBe("Help center");
   });
 });
