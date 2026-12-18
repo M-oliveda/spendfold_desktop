@@ -82,6 +82,21 @@ td {
   border-bottom: 0.5pt solid #999;
   text-align: start;
   vertical-align: top;
+  /* Wrap between words. Unlike `anywhere`, `break-word` leaves a cell's
+     minimum width at its longest word, so the automatic table layout never
+     squeezes a short column down to one letter. */
+  overflow-wrap: break-word;
+}
+
+/* Dates, amounts, counts and shares stay on one line. */
+.nowrap {
+  white-space: nowrap;
+}
+
+/* The free-text column (notes) takes the width the other columns leave,
+   and may break a long word so it never pushes the table off the page. */
+.fill {
+  width: 100%;
   overflow-wrap: anywhere;
 }
 

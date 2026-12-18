@@ -131,6 +131,14 @@ describe("expenses printout", () => {
       "start",
       "end",
     ]);
+    expect(model.columns.map((column) => column.wrap)).toStrictEqual([
+      "none",
+      "words",
+      "words",
+      "words",
+      "anywhere",
+      "none",
+    ]);
     expect(model.rows).toStrictEqual([
       ["12/7/26", "Groceries", "Food", "", "", "$9.00"],
       ["12/5/26", "Housing", "Rent", "R-1", "December", "$1,234.56"],
@@ -231,6 +239,13 @@ describe("report printout", () => {
       "app:csv.columns.count",
       "app:csv.columns.amount",
       "app:csv.columns.share",
+    ]);
+    expect(model.columns.map((column) => column.wrap)).toStrictEqual([
+      "words",
+      "words",
+      "none",
+      "none",
+      "none",
     ]);
     expect(model.rows).toStrictEqual([
       ["Rent", "Housing", "1", "$300.00", "75.0%"],

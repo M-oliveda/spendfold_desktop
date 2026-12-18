@@ -23,13 +23,24 @@ function element<K extends keyof HTMLElementTagNameMap>(
 function table(document: Document, model: PrintModel): HTMLTableElement {
   const result = element(document, "table");
   result.append(element(document, "caption", model.caption));
-  const alignOf = (index: number): string | undefined =>
-    model.columns[index]?.align === "end" ? "end" : undefined;
+  // `print.css` sizes the columns from these classes: `end` and `nowrap`
+  // keep numbers and dates on one line, and `fill` gives the free text the
+  // width the other columns leave.
+  const classes = model.columns.map((column) =>
+    [
+      column.align === "end" ? "end" : "",
+      column.wrap === "none" ? "nowrap" : "",
+      column.wrap === "anywhere" ? "fill" : "",
+    ]
+      .filter((name) => name !== "")
+      .join(" ")
+  );
+  const classOf = (index: number): string | undefined => classes[index];
 
   const head = element(document, "thead");
   const headRow = element(document, "tr");
   model.columns.forEach((column, index) => {
-    const cell = element(document, "th", column.label, alignOf(index));
+    const cell = element(document, "th", column.label, classOf(index));
     cell.scope = "col";
     headRow.append(cell);
   });
@@ -39,7 +50,7 @@ function table(document: Document, model: PrintModel): HTMLTableElement {
   for (const row of model.rows) {
     const line = element(document, "tr");
     row.forEach((text, index) => {
-      line.append(element(document, "td", text, alignOf(index)));
+      line.append(element(document, "td", text, classOf(index)));
     });
     body.append(line);
   }

@@ -14,10 +14,12 @@ const MODEL: PrintModel = {
   details: ["Periodo: 1 dic – 31 dic", "Generado el 14 dic"],
   caption: "Gastos del periodo",
   columns: [
-    { label: "Fecha", align: "start" },
-    { label: "Importe", align: "end" },
+    { label: "Fecha", align: "start", wrap: "none" },
+    { label: "Clase", align: "start", wrap: "words" },
+    { label: "Notas", align: "start", wrap: "anywhere" },
+    { label: "Importe", align: "end", wrap: "none" },
   ],
-  rows: [["1 dic", "1.234,56 €"]],
+  rows: [["1 dic", "Comida", "Una nota", "1.234,56 €"]],
   summary: [{ label: "Total", value: "1.234,56 €" }],
   note: "1 gasto oculto al imprimir.",
   empty: "Ningún gasto coincide.",
@@ -39,13 +41,15 @@ describe("renderPrintout", () => {
     );
     const headers = [...container.querySelectorAll("th")];
     expect(headers.map((cell) => [cell.textContent, cell.className])).toEqual([
-      ["Fecha", ""],
-      ["Importe", "end"],
+      ["Fecha", "nowrap"],
+      ["Clase", ""],
+      ["Notas", "fill"],
+      ["Importe", "end nowrap"],
     ]);
     expect(headers[0]?.scope).toBe("col");
     expect(
       [...container.querySelectorAll("td")].map((cell) => cell.className)
-    ).toStrictEqual(["", "end"]);
+    ).toStrictEqual(["nowrap", "", "fill", "end nowrap"]);
     expect(container.querySelector("dt")?.textContent).toBe("Total");
     expect(container.querySelector(".note")?.textContent).toBe(
       "1 gasto oculto al imprimir."
