@@ -111,19 +111,22 @@ export function ClassesPage(): React.JSX.Element {
         id: "name",
         header: t("app:catalog.name"),
         sortKey: "name",
+        wrap: true,
         cell: (row) => <span className="font-medium">{row.name}</span>,
       },
       {
         id: "family",
         header: t("app:catalog.family"),
         sortKey: "family",
+        wrap: true,
         cell: (row) => row.familyName,
       },
       {
         id: "description",
         header: t("app:catalog.description"),
+        wrap: true,
         cell: (row) => (
-          <span className="line-clamp-2 max-w-md text-muted-foreground">
+          <span className="line-clamp-2 text-muted-foreground">
             {row.description}
           </span>
         ),

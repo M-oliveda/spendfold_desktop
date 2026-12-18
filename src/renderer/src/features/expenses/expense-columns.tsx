@@ -85,12 +85,14 @@ export function useExpenseColumns(
         id: "family",
         header: t("app:expenses.fields.family"),
         sortKey: "family",
+        wrap: true,
         cell: (row) => row.familyName,
       },
       {
         id: "class",
         header: t("app:expenses.fields.class"),
         sortKey: "class",
+        wrap: true,
         cell: (row) => row.className,
       },
       {

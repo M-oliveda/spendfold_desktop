@@ -5,8 +5,37 @@ import { describe, expect, it, vi } from "vitest";
 import { stubSpendfold } from "@/test/fake-api.ts";
 import { renderWithProviders } from "@/test/render-app.tsx";
 
+import { DataTable } from "./data-table.tsx";
 import { MoneyValue, ShortenedText } from "./money-value.tsx";
 import { TablePagination } from "./table-pagination.tsx";
+
+describe("DataTable", () => {
+  it("wraps free-text columns and keeps the others on one line", () => {
+    const longName = "Family with a very long name ".repeat(3).trim();
+    renderWithProviders(
+      <DataTable
+        caption="Families"
+        columns={[
+          { id: "name", header: "Name", wrap: true, cell: (row) => row.name },
+          { id: "count", header: "Count", numeric: true, cell: () => "3" },
+        ]}
+        rows={[{ id: "1", name: longName }]}
+        getRowId={(row) => row.id}
+        sort="name"
+        direction="asc"
+        onSortChange={vi.fn()}
+      />
+    );
+    // The cap sits on a block inside the cell: cells ignore `max-width`.
+    expect(screen.getByText(longName)).toHaveClass(
+      "whitespace-normal",
+      "max-w-xs"
+    );
+    const count = screen.getByRole("cell", { name: "3" });
+    expect(count).toHaveClass("whitespace-nowrap", "text-right");
+    expect(count.firstElementChild).toBeNull();
+  });
+});
 
 describe("TablePagination", () => {
   it("formats numbers in en-US until main reports the regional locale", () => {

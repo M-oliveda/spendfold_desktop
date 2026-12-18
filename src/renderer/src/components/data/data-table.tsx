@@ -26,6 +26,14 @@ import type { ReactNode } from "react";
 /** Sorting is the only TanStack Table feature lists use; SQL sorts. */
 const FEATURES = tableFeatures({ rowSortingFeature });
 
+/**
+ * Wraps free text (a name or a description) in a table cell instead of
+ * widening its column: cells keep to one line by default, so an
+ * 80-character name pushed the other columns out of view. Goes on a block
+ * inside the cell, because browsers ignore `max-width` on the cell itself.
+ */
+export const WRAP_CELL_CLASS = "max-w-xs whitespace-normal wrap-break-word";
+
 /** One column of a {@link DataTable}. */
 export interface IDataColumn<Row, Sort extends string> {
   readonly id: string;
@@ -37,6 +45,8 @@ export interface IDataColumn<Row, Sort extends string> {
   readonly sortKey?: Sort;
   /** Numbers align to the end. */
   readonly numeric?: boolean;
+  /** Free text that wraps instead of widening the column. */
+  readonly wrap?: boolean;
   readonly cell: (row: Row) => ReactNode;
 }
 
@@ -162,6 +172,9 @@ export function DataTable<Row extends RowData, Sort extends string>({
   const numericIds = new Set(
     columns.filter((column) => column.numeric === true).map(({ id }) => id)
   );
+  const wrapIds = new Set(
+    columns.filter((column) => column.wrap === true).map(({ id }) => id)
+  );
 
   return (
     <Table>
@@ -189,7 +202,13 @@ export function DataTable<Row extends RowData, Sort extends string>({
                   numericIds.has(cell.column.id) && "text-right tabular-nums"
                 )}
               >
-                <FlexRender cell={cell} />
+                {wrapIds.has(cell.column.id) ? (
+                  <div className={WRAP_CELL_CLASS}>
+                    <FlexRender cell={cell} />
+                  </div>
+                ) : (
+                  <FlexRender cell={cell} />
+                )}
               </TableCell>
             ))}
           </TableRow>

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { WRAP_CELL_CLASS } from "@/components/data/data-table.tsx";
 import { MoneyValue } from "@/components/data/money-value.tsx";
 import {
   Table,
@@ -81,11 +82,17 @@ export function ReportTable({
               scope="row"
               className={rowHead}
             >
-              {report.groupBy === "month"
-                ? formatMonth(row.label, locale, "long")
-                : row.label}
+              <div className={WRAP_CELL_CLASS}>
+                {report.groupBy === "month"
+                  ? formatMonth(row.label, locale, "long")
+                  : row.label}
+              </div>
             </TableHead>
-            {byClass ? <TableCell>{row.familyName}</TableCell> : null}
+            {byClass ? (
+              <TableCell>
+                <div className={WRAP_CELL_CLASS}>{row.familyName}</div>
+              </TableCell>
+            ) : null}
             <TableCell className={end}>{formatNumber(row.count)}</TableCell>
             <TableCell className={end}>
               <MoneyValue
