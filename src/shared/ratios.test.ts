@@ -5,6 +5,7 @@ import {
   divideHalfEven,
   formatBasisPoints,
   MAX_CHANGE_BASIS_POINTS,
+  MAX_SHOWN_CHANGE_BASIS_POINTS,
   shareBasisPoints,
 } from "./ratios.ts";
 
@@ -53,5 +54,14 @@ describe("formatBasisPoints", () => {
     expect(formatBasisPoints(1250, "en-US")).toBe("12.5%");
     // French puts a no-break space before %; ICU versions differ on which.
     expect(formatBasisPoints(10_000, "fr-FR")).toMatch(/^100,0\s%$/u);
+  });
+
+  it("formats with the decimals asked for", () => {
+    expect(formatBasisPoints(MAX_SHOWN_CHANGE_BASIS_POINTS, "en-US", 0)).toBe(
+      "999%"
+    );
+    expect(formatBasisPoints(MAX_CHANGE_BASIS_POINTS, "en-US")).toBe(
+      "1,000,000,000.0%"
+    );
   });
 });

@@ -4,7 +4,9 @@ import {
   averageMinor,
   formatAmount,
   formatMoney,
+  formatMoneyCompact,
   fractionDigits,
+  isCompactAmount,
   MAX_AMOUNT_MINOR,
   toDecimalString,
   toMinor,
@@ -115,6 +117,36 @@ describe("formatMoney", () => {
   it("is exact beyond 2^53 minor units", () => {
     expect(formatMoney("900719925474099312", "USD", "en-US")).toBe(
       "$9,007,199,254,740,993.12"
+    );
+  });
+});
+
+describe("isCompactAmount", () => {
+  it("starts at one million major units of the currency", () => {
+    expect(isCompactAmount(99_999_999, "USD")).toBe(false);
+    expect(isCompactAmount("100000000", "USD")).toBe(true);
+    expect(isCompactAmount(999_999, "JPY")).toBe(false);
+    expect(isCompactAmount(1_000_000, "JPY")).toBe(true);
+    expect(isCompactAmount(999_999_999, "BHD")).toBe(false);
+    expect(isCompactAmount(1_000_000_000n, "BHD")).toBe(true);
+  });
+});
+
+describe("formatMoneyCompact", () => {
+  it("shortens in the regional format", () => {
+    expect(formatMoneyCompact("1000000014171", "USD", "en-US")).toBe("$10B");
+    expect(formatMoneyCompact(MAX_AMOUNT_MINOR, "USD", "en-US")).toBe("$10T");
+    expect(formatMoneyCompact(125_000_000, "USD", "en-US")).toBe("$1.3M");
+    expect(formatMoneyCompact(2_500_000, "JPY", "en-US")).toBe("¥2.5M");
+    // Separators and words differ across ICU versions: check the parts.
+    expect(formatMoneyCompact(125_000_000, "EUR", "es-ES")).toMatch(
+      /^1,3\sM\s€$/u
+    );
+  });
+
+  it("stays exact on the way in beyond 2^53 minor units", () => {
+    expect(formatMoneyCompact("900719925474099312", "USD", "en-US")).toBe(
+      "$9007T"
     );
   });
 });
