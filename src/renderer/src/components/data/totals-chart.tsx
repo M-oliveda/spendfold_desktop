@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Text, XAxis, YAxis } from "recharts";
 
 import {
   ChartContainer,
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils.ts";
 import { toDecimalString } from "@shared/money.ts";
 
 import type { MinorAmount } from "@shared/money.ts";
+import type { YAxisTickContentProps } from "recharts";
 
 /** One bar: what it is and its exact total. */
 export interface ITotalsDatum {
@@ -37,6 +38,52 @@ export interface ITotalsChartProps {
   /** The OS regional format (D13), for the amount axis. */
   readonly locale: string;
   readonly className?: string;
+}
+
+/**
+ * The shortest bar, in pixels, of a total that is not 0: next to a huge
+ * total, a small one would round to nothing and its bar would vanish.
+ */
+export const MIN_BAR_PIXELS = 2;
+
+/** The bar's least length: {@link MIN_BAR_PIXELS}, or none for a 0 total. */
+export function minBarSize(value: unknown): number {
+  return typeof value === "number" && value > 0 ? MIN_BAR_PIXELS : 0;
+}
+
+/** The width of the names beside horizontal bars, in pixels. */
+export const NAME_AXIS_WIDTH = 140;
+
+/**
+ * A bar's name on the category axis, on one line ended with "…" when it
+ * is wider than the axis (Recharts measures it).
+ */
+export function NameTick({
+  x,
+  y,
+  textAnchor,
+  verticalAnchor,
+  fill,
+  className,
+  payload,
+}: Pick<
+  YAxisTickContentProps,
+  "x" | "y" | "textAnchor" | "verticalAnchor" | "fill" | "className" | "payload"
+>): React.JSX.Element {
+  return (
+    <Text
+      x={x}
+      y={y}
+      width={NAME_AXIS_WIDTH}
+      textAnchor={textAnchor}
+      verticalAnchor={verticalAnchor}
+      fill={fill}
+      className={className}
+      maxLines={1}
+    >
+      {typeof payload.value === "string" ? payload.value : ""}
+    </Text>
+  );
 }
 
 interface IPlotted extends ITotalsDatum {
@@ -141,7 +188,11 @@ export function TotalsChart({
               <YAxis
                 type="category"
                 dataKey="label"
-                width={140}
+                width={NAME_AXIS_WIDTH}
+                // One line each, ended with "…" when too long: a wrapped
+                // name would run into its neighbours. The tooltip and the
+                // table keep the whole name.
+                tick={NameTick}
                 tickLine={false}
                 axisLine={false}
               />
@@ -172,6 +223,7 @@ export function TotalsChart({
             dataKey="value"
             fill="var(--color-chart-1)"
             radius={4}
+            minPointSize={minBarSize}
             isAnimationActive={false}
           />
         </BarChart>

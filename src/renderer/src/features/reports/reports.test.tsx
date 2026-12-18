@@ -2,7 +2,13 @@ import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { amountTicks, tooltipText } from "@/components/data/totals-chart.tsx";
+import {
+  amountTicks,
+  MIN_BAR_PIXELS,
+  minBarSize,
+  NameTick,
+  tooltipText,
+} from "@/components/data/totals-chart.tsx";
 import { ChartTooltipContent } from "@/components/ui/chart.tsx";
 import { useUiStore } from "@/stores/ui.ts";
 import { FAMILIES } from "@/test/expenses.ts";
@@ -385,6 +391,42 @@ describe("ReportsPage", () => {
 describe("chart axis", () => {
   it("labels amounts briefly in the regional format", () => {
     expect(amountTicks("USD", "en-US")(1234)).toBe("$1.2K");
+  });
+
+  it("keeps a bar of a small total visible, and none for 0", () => {
+    expect(minBarSize(0.01)).toBe(MIN_BAR_PIXELS);
+    expect(minBarSize(0)).toBe(0);
+    expect(minBarSize(null)).toBe(0);
+  });
+
+  it("writes each name on one line", () => {
+    const tick = {
+      fill: "currentColor",
+      textAnchor: "end",
+      verticalAnchor: "middle",
+      x: 140,
+      y: 20,
+    } as const;
+    const named = renderWithProviders(
+      <svg>
+        <NameTick
+          {...tick}
+          payload={{ value: "Hogar", coordinate: 20, index: 0, offset: 0 }}
+        />
+      </svg>
+    );
+    const text = named.container.querySelector("text");
+    expect(text?.textContent).toBe("Hogar");
+    expect(text?.querySelectorAll("tspan")).toHaveLength(1);
+    const unnamed = renderWithProviders(
+      <svg>
+        <NameTick
+          {...tick}
+          payload={{ value: 3, coordinate: 20, index: 0, offset: 0 }}
+        />
+      </svg>
+    );
+    expect(unnamed.container.querySelector("text")?.textContent).toBe("");
   });
 });
 
