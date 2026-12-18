@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useUiStore } from "@/stores/ui.ts";
 import { emptyDashboard, stubSpendfold, unlocked } from "@/test/fake-api.ts";
 import { renderApp } from "@/test/render-app.tsx";
+import { MAX_CHANGE_BASIS_POINTS } from "@shared/ratios.ts";
 
 import type { IFakeApi } from "@/test/fake-api.ts";
 import type { Dashboard } from "@shared/schemas/dashboard.ts";
@@ -141,6 +142,31 @@ describe("DashboardPage", () => {
   ])("words a change of %s", async (changeBasisPoints, text) => {
     renderApp("/", withDashboard({ ...FULL, changeBasisPoints }));
     expect(await screen.findByText(text)).toBeVisible();
+  });
+
+  it("shortens huge totals and changes, keeping the exact figures", async () => {
+    renderApp(
+      "/",
+      withDashboard({
+        ...FULL,
+        month: {
+          from: "2026-12-01",
+          to: "2026-12-15",
+          count: 3,
+          totalMinor: "1000000014171",
+        },
+        changeBasisPoints: MAX_CHANGE_BASIS_POINTS,
+      })
+    );
+    expect(await screen.findByText("$10B")).toBeVisible();
+    // Screen readers (and the tooltip) get the exact total.
+    expect(screen.getByText("$10,000,000,141.71")).toHaveClass("sr-only");
+    expect(screen.getByText("More than 999% more this month")).toBeVisible();
+    expect(
+      screen.getByRole("button", {
+        name: "1,000,000,000.0% more this month",
+      })
+    ).toBeVisible();
   });
 
   it("says when nothing was spent this month or until today", async () => {

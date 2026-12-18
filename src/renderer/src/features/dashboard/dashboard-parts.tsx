@@ -2,6 +2,7 @@ import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { MoneyValue, ShortenedText } from "@/components/data/money-value.tsx";
 import {
   Card,
   CardContent,
@@ -10,9 +11,12 @@ import {
 } from "@/components/ui/card.tsx";
 import { useNumberFormat } from "@/hooks/use-number-format.ts";
 import { useRegional } from "@/hooks/use-regional.ts";
+import { cn } from "@/lib/utils.ts";
 import { formatIsoDate } from "@shared/dates.ts";
-import { formatMoney } from "@shared/money.ts";
-import { formatBasisPoints } from "@shared/ratios.ts";
+import {
+  formatBasisPoints,
+  MAX_SHOWN_CHANGE_BASIS_POINTS,
+} from "@shared/ratios.ts";
 
 import type {
   Dashboard,
@@ -21,18 +25,23 @@ import type {
 } from "@shared/schemas/dashboard.ts";
 import type { ReactNode } from "react";
 
-/** A card with a heading (`h2`: the page's `h1` is the screen name). */
+/**
+ * A card with a heading (`h2`: the page's `h1` is the screen name). It is a
+ * size container, so what it holds fits its own width, not the window's.
+ */
 export function DashboardCard({
   title,
   description,
+  className,
   children,
 }: {
   readonly title: string;
   readonly description?: string;
+  readonly className?: string | undefined;
   readonly children: ReactNode;
 }): React.JSX.Element {
   return (
-    <Card>
+    <Card className={cn("@container min-w-0", className)}>
       <CardHeader>
         <h2 className="font-heading text-base leading-snug font-medium">
           {title}
@@ -78,15 +87,27 @@ function Change({
     direction = "down";
   }
   const Icon = CHANGE_ICONS[direction];
+  const exact = t(`app:dashboard.change.${direction}`, {
+    percent: formatBasisPoints(Math.abs(basisPoints), locale),
+  });
+  // Amounts are never negative, so only a rise can pass 999 %.
+  const shown =
+    basisPoints > MAX_SHOWN_CHANGE_BASIS_POINTS
+      ? t("app:dashboard.change.upMany", {
+          percent: formatBasisPoints(MAX_SHOWN_CHANGE_BASIS_POINTS, locale, 0),
+        })
+      : exact;
   return (
-    <p className="flex items-center gap-1 text-sm">
+    <p className="flex items-start gap-1 text-sm">
       <Icon
         aria-hidden="true"
-        className="size-4"
+        className="mt-0.5 size-4 shrink-0"
       />
-      {t(`app:dashboard.change.${direction}`, {
-        percent: formatBasisPoints(Math.abs(basisPoints), locale),
-      })}
+      <ShortenedText
+        shown={shown}
+        exact={exact}
+        className="min-w-0"
+      />
     </p>
   );
 }
@@ -105,7 +126,14 @@ export function MonthStats({
   const { t } = useTranslation();
   const { locale } = useRegional();
   const formatNumber = useNumberFormat();
-  const money = (minor: string): string => formatMoney(minor, currency, locale);
+  const money = (minor: string): React.JSX.Element => (
+    <p className="font-heading text-xl font-semibold @xs:text-2xl @md:text-3xl">
+      <MoneyValue
+        minor={minor}
+        currency={currency}
+      />
+    </p>
+  );
   const range = (period: Dashboard["month"]): string =>
     t("app:dashboard.range", {
       from: formatIsoDate(period.from, locale),
@@ -117,14 +145,12 @@ export function MonthStats({
       formatted: formatNumber(period.count),
     });
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-4 @2xl:grid-cols-3">
       <DashboardCard
         title={t("app:dashboard.month.title")}
         description={range(dashboard.month)}
       >
-        <p className="font-heading text-2xl font-semibold tabular-nums">
-          {money(dashboard.month.totalMinor)}
-        </p>
+        {money(dashboard.month.totalMinor)}
         <p className="text-sm text-muted-foreground">
           {count(dashboard.month)}
         </p>
@@ -133,18 +159,14 @@ export function MonthStats({
         title={t("app:dashboard.previousToDate.title")}
         description={range(dashboard.previousToDate)}
       >
-        <p className="font-heading text-2xl font-semibold tabular-nums">
-          {money(dashboard.previousToDate.totalMinor)}
-        </p>
+        {money(dashboard.previousToDate.totalMinor)}
         <Change basisPoints={dashboard.changeBasisPoints} />
       </DashboardCard>
       <DashboardCard
         title={t("app:dashboard.previousMonth.title")}
         description={range(dashboard.previousMonth)}
       >
-        <p className="font-heading text-2xl font-semibold tabular-nums">
-          {money(dashboard.previousMonth.totalMinor)}
-        </p>
+        {money(dashboard.previousMonth.totalMinor)}
         <p className="text-sm text-muted-foreground">
           {count(dashboard.previousMonth)}
         </p>
@@ -196,8 +218,11 @@ export function TopList({
                   </span>
                 )}
               </span>
-              <span className="text-end text-sm tabular-nums">
-                {formatMoney(item.totalMinor, currency, locale)}
+              <span className="shrink-0 text-end text-sm tabular-nums">
+                <MoneyValue
+                  minor={item.totalMinor}
+                  currency={currency}
+                />
                 <span className="block text-xs text-muted-foreground">
                   {formatBasisPoints(item.shareBasisPoints, locale)}
                 </span>
@@ -214,14 +239,19 @@ export function TopList({
 export function RecentExpenses({
   items,
   currency,
+  className,
 }: {
   readonly items: readonly RecentExpense[];
   readonly currency: string;
+  readonly className?: string;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const { locale } = useRegional();
   return (
-    <DashboardCard title={t("app:dashboard.recent.title")}>
+    <DashboardCard
+      title={t("app:dashboard.recent.title")}
+      className={className}
+    >
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t("app:dashboard.recent.empty")}
@@ -244,9 +274,11 @@ export function RecentExpenses({
                   {formatIsoDate(item.spentOn, locale)}
                 </span>
               </span>
-              <span className="text-sm tabular-nums">
-                {formatMoney(item.amountMinor, currency, locale)}
-              </span>
+              <MoneyValue
+                minor={item.amountMinor}
+                currency={currency}
+                className="shrink-0 text-sm"
+              />
             </li>
           ))}
         </ul>

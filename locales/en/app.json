@@ -100,6 +100,7 @@
     },
     "change": {
       "up": "{{percent}} more this month",
+      "upMany": "More than {{percent}} more this month",
       "down": "{{percent}} less this month",
       "same": "The same as last month",
       "none": "Nothing spent in the same days of last month to compare with."

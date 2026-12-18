@@ -158,7 +158,9 @@ export function TotalsChart({
                 tickFormatter={amountTick}
                 tickLine={false}
                 axisLine={false}
-                width={72}
+                // Fits the widest label, which depends on the locale
+                // (`10 mil M US$`): Recharts 3 measures the ticks.
+                width="auto"
               />
             </>
           )}

@@ -100,6 +100,7 @@
     },
     "change": {
       "up": "{{percent}} a mais este mês",
+      "upMany": "Mais de {{percent}} a mais este mês",
       "down": "{{percent}} a menos este mês",
       "same": "Igual ao mês anterior",
       "none": "Não houve despesas nos mesmos dias do mês anterior para comparar."

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { MoneyValue } from "@/components/data/money-value.tsx";
 import {
   Table,
   TableBody,
@@ -12,7 +13,6 @@ import {
 import { useNumberFormat } from "@/hooks/use-number-format.ts";
 import { useRegional } from "@/hooks/use-regional.ts";
 import { formatMonth } from "@shared/dates.ts";
-import { formatMoney } from "@shared/money.ts";
 import { BASIS_POINTS, formatBasisPoints } from "@shared/ratios.ts";
 
 import type { Report } from "@shared/schemas/report.ts";
@@ -25,8 +25,8 @@ export interface IReportTableProps {
 
 /**
  * A report's groups (MASTERPLAN 4.6 `/reports`): name (and family when
- * grouped by class), count, exact total and share, with the totals in the
- * last row. Groups come ordered from main: largest first, or months in
+ * grouped by class), count, total (shortened when large, with the exact
+ * one kept) and share, with the totals in the last row. Groups come ordered from main: largest first, or months in
  * order.
  */
 export function ReportTable({
@@ -88,7 +88,10 @@ export function ReportTable({
             {byClass ? <TableCell>{row.familyName}</TableCell> : null}
             <TableCell className={end}>{formatNumber(row.count)}</TableCell>
             <TableCell className={end}>
-              {formatMoney(row.totalMinor, currency, locale)}
+              <MoneyValue
+                minor={row.totalMinor}
+                currency={currency}
+              />
             </TableCell>
             <TableCell className={end}>
               {formatBasisPoints(row.shareBasisPoints, locale)}
@@ -107,7 +110,10 @@ export function ReportTable({
             {formatNumber(report.summary.count)}
           </TableCell>
           <TableCell className={end}>
-            {formatMoney(report.summary.totalMinor, currency, locale)}
+            <MoneyValue
+              minor={report.summary.totalMinor}
+              currency={currency}
+            />
           </TableCell>
           <TableCell className={end}>
             {formatBasisPoints(BASIS_POINTS, locale)}
