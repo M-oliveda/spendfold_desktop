@@ -2,6 +2,7 @@ import { CircleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
+import { ErrorHelpLink } from "@/features/help/error-help-link.tsx";
 import { errorCodeOf } from "@/lib/errors.ts";
 
 /**
@@ -20,7 +21,10 @@ export function FormError({
   return (
     <Alert variant="destructive">
       <CircleAlertIcon aria-hidden="true" />
-      <AlertDescription>{t(`errors:${errorCodeOf(error)}`)}</AlertDescription>
+      <AlertDescription className="flex flex-col gap-1">
+        <p>{t(`errors:${errorCodeOf(error)}`)}</p>
+        <ErrorHelpLink code={errorCodeOf(error)} />
+      </AlertDescription>
     </Alert>
   );
 }

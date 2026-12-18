@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button.tsx";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field.tsx";
 import { showToast } from "@/components/ui/toast.tsx";
+import { useSessionHelpBase } from "@/features/help/error-help-link.tsx";
+import { errorToastLink } from "@/features/help/error-help.ts";
 import { errorCodeOf } from "@/lib/errors.ts";
 
 import { useCopyRecoveryKey } from "./hooks.ts";
@@ -32,6 +34,7 @@ export function RecoveryKeyDisplay({
   storedError,
 }: IRecoveryKeyDisplayProps): React.JSX.Element {
   const { t } = useTranslation();
+  const helpBase = useSessionHelpBase();
   const id = useId();
   const copy = useCopyRecoveryKey();
   return (
@@ -60,6 +63,7 @@ export function RecoveryKeyDisplay({
                   type: "error",
                   title: t("app:recoveryKey.notCopied"),
                   description: t(`errors:${errorCodeOf(error)}`),
+                  link: errorToastLink(errorCodeOf(error), t, helpBase),
                 });
               },
             });

@@ -21,6 +21,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { showToast } from "@/components/ui/toast.tsx";
+import { errorToastLink } from "@/features/help/error-help.ts";
 import { errorCodeOf } from "@/lib/errors.ts";
 import { useUiStore } from "@/stores/ui.ts";
 import { ORIENTATIONS } from "@shared/schemas/print.ts";
@@ -94,6 +95,7 @@ export function PrintActions({
           showToast({
             type: "error",
             title: t(`errors:${errorCodeOf(error)}`),
+            link: errorToastLink(errorCodeOf(error), t),
           });
         },
       }

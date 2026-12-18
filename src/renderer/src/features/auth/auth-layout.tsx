@@ -1,6 +1,9 @@
-import { WalletIcon } from "lucide-react";
+import { CircleHelpIcon, WalletIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
+import { HELP_BASES } from "@/features/help/topics.ts";
+import { buttonVariants } from "@/lib/button-variants.ts";
 import { cn } from "@/lib/utils.ts";
 
 import type { ReactNode } from "react";
@@ -14,7 +17,8 @@ export interface IAuthLayoutProps {
 
 /**
  * The page around the screens shown before the shell (owner decision,
- * Phase 5): the app name above one centered card, at any window size.
+ * Phase 5): the app name above one centered card, at any window size, and
+ * a link to the help that needs no account (owner decision, Phase 10).
  */
 export function AuthLayout({
   children,
@@ -33,6 +37,13 @@ export function AuthLayout({
       <div className={cn("w-full", wide ? "max-w-xl" : "max-w-sm")}>
         {children}
       </div>
+      <Link
+        to={HELP_BASES.guide}
+        className={buttonVariants({ variant: "link", size: "sm" })}
+      >
+        <CircleHelpIcon aria-hidden="true" />
+        {t("help:title")}
+      </Link>
     </main>
   );
 }

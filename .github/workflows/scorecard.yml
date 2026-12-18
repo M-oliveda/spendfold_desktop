@@ -1,0 +1,54 @@
+# OpenSSF Scorecard (MASTERPLAN 10.2, Phase 10). Publishing the results puts
+# rules on this file (scorecard-action README, "Workflow Restrictions"): no
+# workflow or job `env` or `defaults`, no workflow-level write permissions,
+# `id-token: write` only on this job, an Ubuntu hosted runner and only the
+# approved actions in the job. Only `push` and `schedule` on the default
+# branch are supported, so the first run happens once main has it.
+name: Scorecard
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Thursdays at 04:23 UTC.
+    - cron: "23 4 * * 4"
+
+permissions:
+  contents: read
+
+jobs:
+  analysis:
+    name: scorecard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Upload the results to code scanning.
+      security-events: write
+      # OIDC token that proves where the published results come from.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run analysis
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+          fail_on_publish_error: true
+      # The results file is written before publishing, so upload it even when
+      # publishing fails.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scorecard-sarif
+          path: results.sarif
+          retention-days: 5
+          if-no-files-found: ignore
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: always()
+        with:
+          sarif_file: results.sarif

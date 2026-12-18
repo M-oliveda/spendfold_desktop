@@ -14,6 +14,11 @@ export const menuCommandSchema = z.discriminatedUnion("command", [
   z.strictObject({ command: z.literal("newExpense") }),
   /** Opens the print options of the screen shown, if it prints. */
   z.strictObject({ command: z.literal("print") }),
+  /**
+   * Opens the help center: in the shell when signed in, else the help
+   * that needs no account (lock and setup screens).
+   */
+  z.strictObject({ command: z.literal("openHelp") }),
   z.strictObject({
     command: z.literal("navigate"),
     route: z.enum(NAV_ROUTE_IDS),

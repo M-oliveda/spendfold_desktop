@@ -1,5 +1,6 @@
 // Fails when a translation file is missing, misses a key, has an empty or
-// extra key, or a language folder is unexpected (MASTERPLAN 4.9). Runs with
+// extra key, or a language folder is unexpected, and when a language's help
+// articles differ from the English ones (MASTERPLAN 4.9). Runs with
 // Node's type stripping: `npm run check:locales`. Developer-only English
 // output, like the seed's.
 import { readdir, readFile } from "node:fs/promises";
@@ -11,6 +12,7 @@ import {
   SUPPORTED_LANGUAGES,
 } from "../src/shared/i18n/config.ts";
 import { diffLocale } from "../src/shared/i18n/missing-keys.ts";
+import { checkHelpFiles } from "./lib/help-files.ts";
 
 const LOCALES_DIR = join(import.meta.dirname, "..", "locales");
 
@@ -57,6 +59,14 @@ async function main(): Promise<number> {
     }
   }
 
+  problems.push(
+    ...(await checkHelpFiles(
+      LOCALES_DIR,
+      SUPPORTED_LANGUAGES,
+      DEFAULT_LANGUAGE
+    ))
+  );
+
   if (problems.length > 0) {
     process.stderr.write(`${problems.join("\n")}\n`);
     process.stderr.write(
@@ -65,7 +75,7 @@ async function main(): Promise<number> {
     return 1;
   }
   process.stdout.write(
-    `check:locales passed: ${String(SUPPORTED_LANGUAGES.length)} languages × ${String(NAMESPACES.length)} namespaces.\n`
+    `check:locales passed: ${String(SUPPORTED_LANGUAGES.length)} languages × ${String(NAMESPACES.length)} namespaces and the help articles.\n`
   );
   return 0;
 }

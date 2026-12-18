@@ -10,6 +10,12 @@ import { DashboardPage } from "@/features/dashboard/dashboard-page.tsx";
 import { ExpensesPage } from "@/features/expenses/expenses-page.tsx";
 import { FamiliesPage } from "@/features/families/families-page.tsx";
 import { AboutPage } from "@/features/help/about-page.tsx";
+import { ErrorCodesPage } from "@/features/help/error-codes-page.tsx";
+import { GuideLayout } from "@/features/help/guide-layout.tsx";
+import { HelpLayout } from "@/features/help/help-layout.tsx";
+import { HelpArticlePage, HelpIndexPage } from "@/features/help/help-pages.tsx";
+import { ShortcutsPage } from "@/features/help/shortcuts-page.tsx";
+import { isArticleTopic } from "@/features/help/topics.ts";
 import { ReportsPage } from "@/features/reports/reports-page.tsx";
 import { SettingsPage } from "@/features/settings/settings-page.tsx";
 import { SetupPage } from "@/features/setup/setup-page.tsx";
@@ -21,7 +27,7 @@ import { RouteError } from "./route-error.tsx";
 import { SessionGate } from "./session-gate.tsx";
 
 import type { IRouteHandle } from "@/components/layout/app-breadcrumbs.tsx";
-import type { DataRouter } from "react-router";
+import type { DataRouter, RouteObject } from "react-router";
 
 const DASHBOARD: IRouteHandle = { crumb: "dashboard" };
 const EXPENSES: IRouteHandle = { crumb: "expenses" };
@@ -32,6 +38,43 @@ const USERS: IRouteHandle = { crumb: "users" };
 const AUDIT: IRouteHandle = { crumb: "audit" };
 const SETTINGS: IRouteHandle = { crumb: "settings" };
 const ABOUT: IRouteHandle = { crumb: "about" };
+const HELP: IRouteHandle = { crumb: "help" };
+const SHORTCUTS: IRouteHandle = {
+  crumb: () => "help:topics.keyboard-shortcuts.title",
+};
+const ERROR_CODES: IRouteHandle = {
+  crumb: () => "help:topics.error-codes.title",
+};
+const ARTICLE: IRouteHandle = {
+  crumb: ({ topic }) =>
+    topic !== undefined && isArticleTopic(topic)
+      ? `help:topics.${topic}.title`
+      : undefined,
+};
+
+/**
+ * The help pages, the same in the shell (`/help`) and before sign-in
+ * (`/guide`, without About); the layout around them sets the base.
+ */
+function helpRoutes(withAbout: boolean): RouteObject[] {
+  return [
+    { index: true, element: <HelpIndexPage /> },
+    {
+      path: "keyboard-shortcuts",
+      element: <ShortcutsPage />,
+      handle: SHORTCUTS,
+    },
+    {
+      path: "error-codes/:code?",
+      element: <ErrorCodesPage />,
+      handle: ERROR_CODES,
+    },
+    ...(withAbout
+      ? [{ path: "about", element: <AboutPage />, handle: ABOUT }]
+      : []),
+    { path: ":topic", element: <HelpArticlePage />, handle: ARTICLE },
+  ];
+}
 
 /**
  * Creates the app router. Hash history works under the Vite dev server and
@@ -49,6 +92,11 @@ export function createAppRouter(): DataRouter {
         { path: "lock", element: <LockPage /> },
         { path: "lock/recover", element: <RecoverPage /> },
         { path: "change-password", element: <ChangePasswordPage /> },
+        {
+          path: "guide",
+          element: <GuideLayout />,
+          children: helpRoutes(false),
+        },
         {
           element: <AppShell />,
           children: [
@@ -76,7 +124,12 @@ export function createAppRouter(): DataRouter {
               handle: AUDIT,
             },
             { path: "settings", element: <SettingsPage />, handle: SETTINGS },
-            { path: "help/about", element: <AboutPage />, handle: ABOUT },
+            {
+              path: "help",
+              element: <HelpLayout />,
+              handle: HELP,
+              children: helpRoutes(true),
+            },
             { path: "*", element: <NotFoundPage /> },
           ],
         },

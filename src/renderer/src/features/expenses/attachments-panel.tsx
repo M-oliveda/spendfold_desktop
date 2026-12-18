@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
 import { Badge } from "@/components/ui/badge.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { showToast } from "@/components/ui/toast.tsx";
+import { errorToastLink } from "@/features/help/error-help.ts";
 import { useNumberFormat } from "@/hooks/use-number-format.ts";
 import { useRegional } from "@/hooks/use-regional.ts";
 import { errorCodeOf } from "@/lib/errors.ts";
@@ -117,6 +118,7 @@ function SaveCopyButton({
               showToast({
                 type: "error",
                 title: t(`errors:${errorCodeOf(error)}`),
+                link: errorToastLink(errorCodeOf(error), t),
               });
             },
           }

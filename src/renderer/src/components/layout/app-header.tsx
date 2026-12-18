@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button.tsx";
 import { Kbd } from "@/components/ui/kbd.tsx";
 import { Separator } from "@/components/ui/separator.tsx";
 import { SidebarTrigger } from "@/components/ui/sidebar.tsx";
-import { formatShortcut } from "@/lib/shortcuts.ts";
 import { useUiStore } from "@/stores/ui.ts";
+import { shortcutLabel } from "@shared/shortcuts.ts";
 
 import { AppBreadcrumbs } from "./app-breadcrumbs.tsx";
 import { PreferencesMenu } from "./preferences-menu.tsx";
@@ -32,10 +32,12 @@ export function AppHeader(): React.JSX.Element {
         className="mx-1 h-4 data-vertical:self-center"
       />
       <AppBreadcrumbs />
-      <div className="ml-auto flex items-center gap-2">
+      {/* The search button shrinks first, so the header reflows at 200%
+          zoom without sideways scrolling (WCAG 2.2 1.4.10). */}
+      <div className="ml-auto flex min-w-0 items-center gap-2">
         <Button
           variant="outline"
-          className="w-64 justify-start text-muted-foreground"
+          className="w-64 min-w-9 shrink justify-start text-muted-foreground"
           onClick={() => {
             setPaletteOpen(true);
           }}
@@ -45,7 +47,9 @@ export function AppHeader(): React.JSX.Element {
             {t("app:shell.search")}
           </span>
           {info === undefined ? null : (
-            <Kbd>{formatShortcut("k", info.platform)}</Kbd>
+            <Kbd className="max-sm:hidden">
+              {shortcutLabel("commandPalette", info.platform)}
+            </Kbd>
           )}
         </Button>
         <PreferencesMenu />

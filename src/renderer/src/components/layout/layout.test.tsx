@@ -7,11 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { AboutPage } from "@/features/help/about-page.tsx";
 import { useUiStore } from "@/stores/ui.ts";
-import {
-  stubSpendfold,
-  TEST_APP_INFO,
-  TEST_PREFERENCES,
-} from "@/test/fake-api.ts";
+import { stubSpendfold, TEST_PREFERENCES } from "@/test/fake-api.ts";
 import { renderApp, renderWithProviders } from "@/test/render-app.tsx";
 
 import { AppBreadcrumbs } from "./app-breadcrumbs.tsx";
@@ -212,13 +208,9 @@ describe("AppSidebar", () => {
   });
 
   it("uses the app info for the version shown on About", async () => {
-    renderApp(
-      "/help/about",
-      stubSpendfold({
-        appInfo: { ...TEST_APP_INFO, version: "2.3.4" },
-      })
-    );
-    expect(await screen.findByText(/Version/u)).toBeInTheDocument();
+    // renderApp caches the app info with version 0.1.0.
+    renderApp("/help/about");
+    expect(await screen.findByText("Version 0.1.0")).toBeInTheDocument();
   });
 });
 
@@ -332,7 +324,7 @@ describe("AboutPage", () => {
     renderWithProviders(<AboutPage />, stubSpendfold(), {
       cacheAppInfo: false,
     });
-    expect(screen.queryByText(/Version/u)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Version \d/u)).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Source code on GitHub/u })
     ).toHaveAttribute("target", "_blank");

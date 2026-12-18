@@ -21,6 +21,7 @@
     "go": "Aller",
     "window": "Fenêtre",
     "help": "Aide",
+    "helpCenter": "Aide de Spendfold",
     "about": "À propos de Spendfold",
     "services": "Services",
     "hide": "Masquer Spendfold",
@@ -159,8 +160,7 @@
     "autoLockRange": "Saisissez un nombre entier de minutes entre 1 et 120."
   },
   "incomplete": {
-    "title": "Le dossier de données nécessite votre attention",
-    "code": "Code d'erreur : {{code}}"
+    "title": "Le dossier de données nécessite votre attention"
   },
   "lock": {
     "title": "Se connecter",

@@ -9,6 +9,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
+import { ErrorHelpLink } from "@/features/help/error-help-link.tsx";
 import { errorCodeOf } from "@/lib/errors.ts";
 
 import type { ReactNode } from "react";
@@ -43,6 +44,7 @@ export function ListError({
     <Alert variant="destructive">
       <AlertDescription className="flex flex-wrap items-center gap-3">
         {t(`errors:${errorCodeOf(error)}`)}
+        <ErrorHelpLink code={errorCodeOf(error)} />
         <Button
           variant="outline"
           size="sm"

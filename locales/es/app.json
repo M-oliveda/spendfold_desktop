@@ -21,6 +21,7 @@
     "go": "Ir",
     "window": "Ventana",
     "help": "Ayuda",
+    "helpCenter": "Ayuda de Spendfold",
     "about": "Acerca de Spendfold",
     "services": "Servicios",
     "hide": "Ocultar Spendfold",
@@ -159,8 +160,7 @@
     "autoLockRange": "Ingrese minutos enteros entre 1 y 120."
   },
   "incomplete": {
-    "title": "La carpeta de datos necesita atención",
-    "code": "Código de error: {{code}}"
+    "title": "La carpeta de datos necesita atención"
   },
   "lock": {
     "title": "Iniciar sesión",

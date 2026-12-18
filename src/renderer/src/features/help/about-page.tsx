@@ -1,13 +1,22 @@
 import { ExternalLinkIcon } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAppInfo } from "@/app/use-app-info.ts";
+import { Spinner } from "@/components/ui/spinner.tsx";
 import { REPOSITORY_URL } from "@shared/links.ts";
 
+// The license texts are large: their chunk loads only when About opens.
+const NoticesList = lazy(async () => {
+  const loaded = await import("./notices-list.tsx");
+  return { default: loaded.NoticesList };
+});
+
 /**
- * About Spendfold (MASTERPLAN 4.9): version, author, license and the source
- * code. The link opens in the system browser: the window refuses popups and
- * hands allow-listed `https://` links to the OS (MASTERPLAN 4.1).
+ * About Spendfold (MASTERPLAN 4.9): version, author, license, the source
+ * code and the third-party notices. The link opens in the system browser:
+ * the window refuses popups and hands allow-listed `https://` links to the
+ * OS (MASTERPLAN 4.1).
  */
 export function AboutPage(): React.JSX.Element {
   const { t } = useTranslation();
@@ -44,6 +53,24 @@ export function AboutPage(): React.JSX.Element {
           />
         </a>
       </p>
+      <section
+        aria-labelledby="notices-title"
+        className="mt-4 flex flex-col gap-3"
+      >
+        <h2
+          id="notices-title"
+          className="font-heading text-lg font-medium tracking-tight"
+        >
+          {t("help:about.notices.title")}
+        </h2>
+        <p className="text-sm">{t("help:about.notices.intro")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("help:about.notices.electron")}
+        </p>
+        <Suspense fallback={<Spinner />}>
+          <NoticesList />
+        </Suspense>
+      </section>
     </section>
   );
 }

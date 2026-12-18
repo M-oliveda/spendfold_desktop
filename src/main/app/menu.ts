@@ -2,6 +2,7 @@ import { SUPPORTED_LANGUAGES } from "../../shared/i18n/config.ts";
 import { navLabelKey, visibleRoutes } from "../../shared/navigation.ts";
 import { hasRole } from "../../shared/roles.ts";
 import { THEMES } from "../../shared/schemas/preferences.ts";
+import { acceleratorFor } from "../../shared/shortcuts.ts";
 import { EXTERNAL_URL_PREFIX } from "./security.ts";
 
 import type { Role } from "../../shared/roles.ts";
@@ -46,6 +47,7 @@ export const MENU_IDS = {
   language: (language: string) => `language-${language}`,
   go: (route: string) => `go-${route}`,
   openLogs: "open-logs",
+  help: "help",
 } as const;
 
 function separator(): MenuItemConstructorOptions {
@@ -67,7 +69,7 @@ function viewMenu(options: IMenuOptions): MenuItemConstructorOptions {
       {
         id: MENU_IDS.commandPalette,
         label: t("app:menu.commandPalette"),
-        accelerator: "CmdOrCtrl+K",
+        accelerator: acceleratorFor("commandPalette", options.platform),
         click: () => {
           options.sendCommand({ command: "openCommandPalette" });
         },
@@ -75,7 +77,7 @@ function viewMenu(options: IMenuOptions): MenuItemConstructorOptions {
       {
         id: MENU_IDS.toggleSidebar,
         label: t("app:menu.toggleSidebar"),
-        accelerator: "CmdOrCtrl+B",
+        accelerator: acceleratorFor("toggleSidebar", options.platform),
         click: () => {
           options.sendCommand({ command: "toggleSidebar" });
         },
@@ -151,7 +153,7 @@ function settingsItem(options: IMenuOptions): MenuItemConstructorOptions {
   return {
     id: MENU_IDS.go("settings"),
     label: options.t("app:menu.settings"),
-    accelerator: "CmdOrCtrl+,",
+    accelerator: acceleratorFor("settings", options.platform),
     enabled: options.role !== undefined,
     click: () => {
       options.sendCommand({ command: "navigate", route: "settings" });
@@ -166,6 +168,16 @@ function helpMenu(options: IMenuOptions): MenuItemConstructorOptions {
     role: "help",
     label: options.t("app:menu.help"),
     submenu: [
+      {
+        id: MENU_IDS.help,
+        label: options.t("app:menu.helpCenter"),
+        accelerator: acceleratorFor("help", options.platform),
+        // Also while locked: the page opens the help that needs no account.
+        click: () => {
+          options.sendCommand({ command: "openHelp" });
+        },
+      },
+      separator(),
       {
         id: MENU_IDS.openLogs,
         label: options.t("app:menu.openLogs"),
@@ -223,7 +235,7 @@ export function buildMenuTemplate(
       {
         id: MENU_IDS.newExpense,
         label: translate("app:menu.newExpense"),
-        accelerator: "CmdOrCtrl+N",
+        accelerator: acceleratorFor("newExpense", platform),
         // Editors and admins only (MASTERPLAN 4.5); disabled while locked.
         enabled: options.role !== undefined && hasRole(options.role, "EDITOR"),
         click: () => {
@@ -233,7 +245,7 @@ export function buildMenuTemplate(
       {
         id: MENU_IDS.print,
         label: translate("app:menu.print"),
-        accelerator: "CmdOrCtrl+P",
+        accelerator: acceleratorFor("print", platform),
         // Every role prints; the screen shown says when it has nothing to.
         enabled: options.role !== undefined,
         click: () => {
@@ -245,7 +257,7 @@ export function buildMenuTemplate(
       {
         id: MENU_IDS.lock,
         label: translate("app:menu.lock"),
-        accelerator: "CmdOrCtrl+L",
+        accelerator: acceleratorFor("lock", platform),
         enabled: options.role !== undefined,
         click: options.lock,
       },

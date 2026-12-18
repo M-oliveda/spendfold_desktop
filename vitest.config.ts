@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { configDefaults, defineConfig } from "vitest/config";
 
 import { RENDERER_ALIASES } from "./aliases.config.ts";
+import { thirdPartyNoticesPlugin } from "./scripts/lib/notices.ts";
 
 export default defineConfig({
   test: {
@@ -26,7 +27,7 @@ export default defineConfig({
       },
       {
         extends: true,
-        plugins: [react()],
+        plugins: [react(), thirdPartyNoticesPlugin(import.meta.dirname)],
         resolve: { alias: RENDERER_ALIASES },
         test: {
           name: "renderer",

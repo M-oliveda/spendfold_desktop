@@ -24,7 +24,7 @@ import { Kbd } from "@/components/ui/kbd.tsx";
 import { showToast } from "@/components/ui/toast.tsx";
 import { ChangePasswordForm } from "@/features/auth/change-password-form.tsx";
 import { useLock, useSessionUser } from "@/features/auth/hooks.ts";
-import { formatShortcut } from "@/lib/shortcuts.ts";
+import { shortcutLabel } from "@shared/shortcuts.ts";
 
 /**
  * The signed-in account in the header: name and role, "Change password"
@@ -83,7 +83,7 @@ export function UserMenu(): React.JSX.Element | null {
             <LockIcon aria-hidden="true" />
             <span className="flex-1">{t("app:menu.lock")}</span>
             {info === undefined ? null : (
-              <Kbd>{formatShortcut("l", info.platform)}</Kbd>
+              <Kbd>{shortcutLabel("lock", info.platform)}</Kbd>
             )}
           </DropdownMenuItem>
         </DropdownMenuContent>

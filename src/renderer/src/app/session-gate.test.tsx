@@ -26,6 +26,16 @@ describe("redirectFor", () => {
     [unlocked(), "/lock", "/"],
     [unlocked(), "/setup", "/"],
     [unlocked(), "/users", undefined],
+    // The guide is open in every state; signed in, it is the shell's help.
+    [{ status: "locked" }, "/guide/backup", undefined],
+    [{ status: "locked" }, "/help/backup", "/lock"],
+    [{ status: "setup" }, "/guide", undefined],
+    [{ status: "incomplete" }, "/guide/error-codes/SPF-1006", undefined],
+    [unlocked({ mustChangePassword: true }), "/guide", undefined],
+    [unlocked({ mustChangePassword: true }), "/help", "/change-password"],
+    [unlocked(), "/guide/backup", "/help/backup"],
+    [unlocked(), "/guide", "/help"],
+    [unlocked(), "/help", undefined],
   ] as const)("%j at %s goes to %s", (state, path, target) => {
     expect(redirectFor(state, path)).toBe(target);
   });
@@ -51,7 +61,38 @@ describe("SessionGate", () => {
     expect(
       await screen.findByText("The data folder needs attention")
     ).toBeInTheDocument();
-    expect(screen.getByText("Error code: SPF-1006")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "SPF-1006 · What does this mean?" })
+    ).toHaveAttribute("href", "#/guide/error-codes/SPF-1006");
+  });
+
+  it("opens the help without an account from an incomplete folder", async () => {
+    renderApp(
+      "/guide/error-codes/SPF-1006",
+      stubSpendfold({ session: { status: "incomplete" } })
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Error codes", level: 1 })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("The data folder needs attention")
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [{ status: "locked" } as const, "#/guide"],
+    [unlocked(), "#/help"],
+  ])("opens help from the menu while %j", async (session, hash) => {
+    const fake = stubSpendfold({ session });
+    renderApp("/", fake);
+    await screen.findAllByRole("heading");
+    act(() => {
+      fake.emitMenuCommand({ command: "openHelp" });
+    });
+    expect(
+      await screen.findByRole("heading", { name: "Help center", level: 1 })
+    ).toBeInTheDocument();
+    expect(window.location.hash).toBe(hash);
   });
 
   it("forgets the session's data and shows why it locked", async () => {

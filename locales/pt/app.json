@@ -21,6 +21,7 @@
     "go": "Ir",
     "window": "Janela",
     "help": "Ajuda",
+    "helpCenter": "Ajuda do Spendfold",
     "about": "Sobre o Spendfold",
     "services": "Serviços",
     "hide": "Ocultar Spendfold",
@@ -159,8 +160,7 @@
     "autoLockRange": "Digite minutos inteiros de 1 a 120."
   },
   "incomplete": {
-    "title": "A pasta de dados precisa de atenção",
-    "code": "Código de erro: {{code}}"
+    "title": "A pasta de dados precisa de atenção"
   },
   "lock": {
     "title": "Entrar",
@@ -591,15 +591,15 @@
   },
   "print": {
     "print": "Imprimir…",
-    "pdf": "Guardar como PDF…",
-    "pdfSaved": "O ficheiro PDF foi guardado.",
-    "nothing": "Este ecrã não tem nada para imprimir.",
-    "saveTitle": "Guardar como PDF",
+    "pdf": "Salvar como PDF…",
+    "pdfSaved": "O arquivo PDF foi salvo.",
+    "nothing": "Esta tela não tem nada para imprimir.",
+    "saveTitle": "Salvar como PDF",
     "fileType": "Documento PDF",
     "dialog": {
       "title": {
         "print": "Imprimir",
-        "pdf": "Guardar como PDF"
+        "pdf": "Salvar como PDF"
       },
       "description": "Escolha a orientação do papel. O tamanho do papel segue o formato da sua região.",
       "orientation": "Orientação",
@@ -607,7 +607,7 @@
       "landscape": "Horizontal",
       "confirm": {
         "print": "Continuar",
-        "pdf": "Escolher onde guardar"
+        "pdf": "Escolher onde salvar"
       }
     },
     "heading": {

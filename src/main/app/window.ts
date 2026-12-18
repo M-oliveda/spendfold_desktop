@@ -1,6 +1,6 @@
 import { join } from "node:path";
 
-import { BrowserWindow } from "electron";
+import { app, BrowserWindow } from "electron";
 
 import { APP_ENTRY_URL } from "./app-protocol.ts";
 import { createSecureWebPreferences } from "./web-preferences.ts";
@@ -30,7 +30,8 @@ export function createMainWindow(
     useContentSize: true,
     show: false,
     webPreferences: createSecureWebPreferences(
-      join(import.meta.dirname, "../preload/index.cjs")
+      join(import.meta.dirname, "../preload/index.cjs"),
+      app.isPackaged
     ),
   });
   // `minWidth` and `minHeight` limit the outer window on Windows even with

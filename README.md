@@ -4,7 +4,7 @@
 
 Spendfold is a full redesign of _SaGip_, a Windows Forms application the author wrote in 2017, rebuilt on Electron and Node.js.
 
-> **Status:** Phase 8 (dashboard, reports, printing and PDF). The first run creates an encrypted data folder and an administrator through a setup wizard with a recovery key; accounts sign in on a lock screen, roles limit what each one can do, and the app locks itself after inactivity, on sleep or from the menu. Families, classes and expenses work: expenses over any period with filters, totals, CSV export, "hide from print", and receipt attachments previewed in the app. The dashboard compares this month with the last, reports group any period by family, class or month with a chart, and lists and reports print through the system dialog or save as PDF. CI packages, smoke-tests and delivers installers for every environment. Settings, backup and the help center arrive in Phases 9 and 10, and no release has been published. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
+> **Status:** Phase 10 (help center, accessibility and security review), the last phase before `1.0.0`. The first run creates an encrypted data folder and an administrator through a setup wizard with a recovery key; accounts sign in on a lock screen, roles limit what each one can do, and the app locks itself after inactivity, on sleep or from the menu. Families, classes and expenses work: expenses over any period with filters, totals, CSV export, "hide from print", and receipt attachments previewed in the app. The dashboard compares this month with the last, reports group any period by family, class or month with a chart, and lists and reports print through the system dialog or save as PDF. Admins change the settings, read the audit log and export or import backups. The help center explains every screen and error code in four languages. CI packages, smoke-tests and delivers installers for every environment; no release has been published yet. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
 
 ## Table of contents
 
@@ -43,6 +43,7 @@ Spendfold is a full redesign of _SaGip_, a Windows Forms application the author 
 - **One app-wide currency**, chosen at setup; amounts and dates follow your operating system's regional format.
 - **Manual backup:** export to a single `.spendfold` file and import it again; an import that fails puts the previous data back.
 - **Command palette** (`Ctrl/Cmd+K`), keyboard shortcuts, light, dark and system themes.
+- **Help center** in English, Spanish, French and Portuguese (Help → Spendfold Help, `F1` or `Cmd+?`): searchable guides, the keyboard shortcuts, and every error code with its cause and what to do. Each error message links to its entry, and the help opens from the sign-in and setup screens without an account.
 
 Planned for `1.1.0`: monthly budgets per family with alerts, and Excel export.
 
@@ -168,17 +169,18 @@ Scripts marked with a phase arrive with that phase of `MASTERPLAN.md` section 12
 | `npm run package:dir`             | Same, unpacked only (`release/<os>-unpacked`), for a quick local check                                                                                                                            |
 | `npm run smoke:packaged -- <app>` | Packaged smoke test: check the Fuses, launch the unpacked app on a temporary data folder, wait for it to start and quit cleanly (for example `-- "release/mac-arm64/Spendfold Local.app"`)        |
 | `npm run check:no-seed`           | Fail when the build (`out/`), or a packaged `app.asar` given after `--`, contains development seed code                                                                                           |
+| `npm run check:electron`          | Fail when the pinned Electron has left the three supported majors or a newer patch of it is out (reads Electron's public release list; weekly in `scheduled.yml`)                                 |
 | `npm run verify`                  | Run every gate below in order, ending with the build and `check:no-seed` (what CI and the definition of done use)                                                                                 |
 | `npm run lint`                    | ESLint on the whole project (zero warnings)                                                                                                                                                       |
 | `npm run format`                  | Format all files with Prettier                                                                                                                                                                    |
 | `npm run format:check`            | Check formatting without writing                                                                                                                                                                  |
-| `npm run check:locales`           | Fail when a translation key is missing, empty or extra in any locale                                                                                                                              |
+| `npm run check:locales`           | Fail when a translation key is missing, empty or extra in any locale, or a help article differs from English in its sections or help links                                                        |
 | `npm run typecheck`               | Type-check the main and preload, renderer and end-to-end projects                                                                                                                                 |
 | `npm run test`                    | Run unit and integration tests once                                                                                                                                                               |
 | `npm run test:watch`              | Run tests in watch mode                                                                                                                                                                           |
 | `npm run test:coverage`           | Run tests and fail below 100% coverage                                                                                                                                                            |
 | `npm run test:e2e`                | Run Playwright end-to-end tests against the built app (`npm run build` first)                                                                                                                     |
-| `npm run test:mutation`           | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow; later)                                                                                                              |
+| `npm run test:mutation`           | Run StrykerJS mutation tests on `src/shared/` and `src/main/features/` (slow; reports in `reports/mutation/`)                                                                                     |
 | `npm run db:seed`                 | Build a seeded data folder in `SPENDFOLD_DATA_DIR` (see [Sample data](#sample-data))                                                                                                              |
 
 Before opening a pull request, run `docker compose run --rm dev npm run verify`.
@@ -252,6 +254,7 @@ These environments do **not** use Docker Compose. They are installers built by G
 - Every CI run builds its environment's installers **once** (the `package` jobs): Windows and Linux on every run, macOS (Apple Silicon and Intel) as an advisory job. Each is checked for seed code and smoke-tested, then kept as an artifact. They are delivered only after the single required check, `CI passed`, succeeds; the release workflows publish exactly those files, with the update metadata and a `SHA256SUMS.txt`, and require the macOS builds (ADR 0007).
 - **Releasing:** create `release/x.y.z` from `develop`, bump the version (`npm version x.y.z --no-git-tag-version`), test the rc builds, then merge into `main`. `release.yml` publishes `vX.Y.Z`; tags are created only by the release workflows. Merge back into `develop` afterwards. Steps: [`docs/runbooks/release.md`](./docs/runbooks/release.md).
 - **Rollback:** mark the bad release as a pre-release so updaters stop offering it, then publish a fixed `X.Y.Z+1`. Database migrations are forward-only and never rolled back in place. See [`docs/runbooks/rollback.md`](./docs/runbooks/rollback.md).
+- **Helping a user recover:** forgotten passwords, a lost recovery key, an incomplete data folder or an interrupted import: [`docs/runbooks/recovery.md`](./docs/runbooks/recovery.md).
 
 `MASTERPLAN.md` section 10 describes the workflows (`ci.yml`, `build-artifacts.yml`, `release-rc.yml`, `release.yml`, `codeql.yml`, `scorecard.yml`, `scheduled.yml`).
 
@@ -275,8 +278,10 @@ The app needs **no secrets** at runtime. Copy `.env.example` to `.env` for local
 - **End to end:** Playwright launches the app with a temporary data folder and covers setup, lock and unlock, roles, every feature, print to PDF, CSV, backup and import, language and theme, with axe accessibility checks on every screen. Linux runs in Docker and Windows on a CI runner; both must pass before a merge. **macOS is tested locally** on the maintainer's Mac (`npm run test:e2e`) before every merge and release. CI also runs macOS on pushes to `main`, `develop`, `release/**` and `hotfix/**`, but only as an advisory check: GitHub's macOS runners are often unavailable, so that job never blocks a merge.
 - **Visual snapshots:** Playwright screenshots of the shell at 1024 × 700, 1440 and 1920 px wide in both themes (`e2e/visual.spec.ts`). Text renders differently on each OS, so the reference images are Linux only and taken in the Docker `e2e` container; refresh them after an intended UI change with `docker compose --profile e2e run --rm e2e sh -c "npm run build && xvfb-run --auto-servernum npx playwright test visual --update-snapshots"` and review the images before committing them.
 - **Packaged smoke test:** on every CI run, each OS's packaged app has its Electron Fuses read back and compared with `electron-builder.yml`, is launched on a temporary data folder until its log shows the native modules and the window loaded, and must quit cleanly (`npm run smoke:packaged`; Linux in the Docker `e2e` container). It runs without Playwright, because the Fuses block the debugger Playwright needs.
-- **Mutation testing:** Stryker on `src/shared/` and `src/main/features/`, weekly.
-- **Security scanning:** CodeQL and OpenSSF Scorecard; gitleaks, `npm audit`, dependency review and REUSE in CI.
+- **Accessibility modes:** `e2e/a11y-modes.spec.ts` checks keyboard-only use, reduced motion, forced colors (high contrast) and reflow at 200% zoom; axe also runs on the help pages, the help before sign-in and a form error.
+- **Mutation testing:** Stryker on `src/shared/` and `src/main/features/` (`stryker.config.json`, with the node tests only through `vitest.mutation.config.ts`), weekly in `scheduled.yml` and never on pull requests. The first measured score was 82.52%, so the run fails below 77 (`thresholds.break`). Run it with `docker compose run --rm dev npm run test:mutation`; at the default concurrency of 2 it takes about 33 minutes and fits in a 7.6 GB Docker VM.
+- **Electron security releases:** `npm run check:electron`, weekly.
+- **Security scanning:** CodeQL and OpenSSF Scorecard; gitleaks, `npm audit`, dependency review and REUSE in CI. The 1.0.0 review against Electron's security checklist is in [`docs/security/review-1.0.0.md`](./docs/security/review-1.0.0.md).
 - **Accessibility target:** WCAG 2.2 AA.
 
 ## Known gaps
