@@ -17,7 +17,7 @@ const MODEL: PrintModel = {
   heading: "Expenses",
   details: [],
   caption: "Expenses",
-  columns: [{ label: "Date", align: "start" }],
+  columns: [{ label: "Date", align: "start", wrap: "none" }],
   rows: [["Dec 1"]],
   summary: [],
   note: null,

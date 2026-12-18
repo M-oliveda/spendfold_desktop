@@ -63,6 +63,28 @@ describe("SummaryBar", () => {
     expect(within(totals).getByText("€0.00")).toBeVisible();
     expect(within(totals).getAllByText("—")).toHaveLength(3);
   });
+
+  it("shortens totals from a million up and keeps the exact amounts", () => {
+    renderWithProviders(
+      <SummaryBar
+        summary={{
+          count: 2090,
+          totalMinor: "1000000014171",
+          minMinor: 1,
+          maxMinor: 1_000_000_000_000_000,
+        }}
+        currency="USD"
+      />
+    );
+    const totals = screen.getByRole("region", { name: "Totals" });
+    expect(within(totals).getByText("2,090")).toBeVisible();
+    expect(within(totals).getByText("$10B")).toBeVisible();
+    expect(within(totals).getByText("$10T")).toBeVisible();
+    expect(within(totals).getByText("$0.01")).toBeVisible();
+    expect(
+      within(totals).getByRole("button", { name: "$10,000,000,000,000.00" })
+    ).toBeVisible();
+  });
 });
 
 describe("DateField", () => {

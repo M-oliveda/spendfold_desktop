@@ -4,7 +4,11 @@ import {
   changeBasisPoints,
   divideHalfEven,
   formatBasisPoints,
+  formatShare,
+  isShareHidden,
   MAX_CHANGE_BASIS_POINTS,
+  MAX_SHOWN_CHANGE_BASIS_POINTS,
+  MIN_SHOWN_SHARE_BASIS_POINTS,
   shareBasisPoints,
 } from "./ratios.ts";
 
@@ -53,5 +57,40 @@ describe("formatBasisPoints", () => {
     expect(formatBasisPoints(1250, "en-US")).toBe("12.5%");
     // French puts a no-break space before %; ICU versions differ on which.
     expect(formatBasisPoints(10_000, "fr-FR")).toMatch(/^100,0\s%$/u);
+  });
+
+  it("formats with the decimals asked for", () => {
+    expect(formatBasisPoints(MAX_SHOWN_CHANGE_BASIS_POINTS, "en-US", 0)).toBe(
+      "999%"
+    );
+    expect(formatBasisPoints(MAX_CHANGE_BASIS_POINTS, "en-US")).toBe(
+      "1,000,000,000.0%"
+    );
+  });
+});
+
+describe("isShareHidden", () => {
+  it("hides a share that rounds to 0.0 % of an amount that is not 0", () => {
+    expect(isShareHidden(0, "77168721")).toBe(true);
+    expect(isShareHidden(4, 1n)).toBe(true);
+  });
+
+  it("shows a share of 0.1 % or more, and the 0 % of nothing", () => {
+    expect(isShareHidden(5, "1")).toBe(false);
+    expect(isShareHidden(MIN_SHOWN_SHARE_BASIS_POINTS, 1)).toBe(false);
+    expect(isShareHidden(0, "0")).toBe(false);
+  });
+});
+
+describe("formatShare", () => {
+  const hidden = (percent: string): string => `< ${percent}`;
+
+  it("words a share too small to show", () => {
+    expect(formatShare(0, "77168721", "en-US", hidden)).toBe("< 0.1%");
+  });
+
+  it("formats any other share with one decimal", () => {
+    expect(formatShare(1250, "1", "en-US", hidden)).toBe("12.5%");
+    expect(formatShare(0, "0", "en-US", hidden)).toBe("0.0%");
   });
 });

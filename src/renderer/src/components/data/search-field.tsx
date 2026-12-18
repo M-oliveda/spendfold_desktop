@@ -2,6 +2,7 @@ import { SearchIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 
 import { Input } from "@/components/ui/input.tsx";
+import { cn } from "@/lib/utils.ts";
 import { SEARCH_MAX_LENGTH } from "@shared/schemas/paging.ts";
 
 /** How long typing must pause before the list searches, in ms. */
@@ -14,6 +15,8 @@ export interface ISearchFieldProps {
   readonly value: string;
   /** Called once typing pauses for {@link SEARCH_DELAY_MS}. */
   readonly onSearch: (value: string) => void;
+  /** Replaces the default width (at most `max-w-xs`). */
+  readonly className?: string;
 }
 
 /**
@@ -24,6 +27,7 @@ export function SearchField({
   label,
   value,
   onSearch,
+  className,
 }: ISearchFieldProps): React.JSX.Element {
   const id = useId();
   const [text, setText] = useState(value);
@@ -50,7 +54,7 @@ export function SearchField({
   }, [text, value]);
 
   return (
-    <div className="relative w-full max-w-xs">
+    <div className={cn("relative w-full max-w-xs", className)}>
       <label
         htmlFor={id}
         className="sr-only"

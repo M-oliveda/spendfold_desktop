@@ -61,11 +61,24 @@ export type PrintResult = z.infer<typeof printResultSchema>;
 
 const textSchema = z.string().max(2000);
 
+/** How a printed column's text wraps. */
+export const PRINT_WRAPS = ["none", "words", "anywhere"] as const;
+
+/** How a printed column's text wraps. */
+export type PrintWrap = (typeof PRINT_WRAPS)[number];
+
 /** One column of the printed table. */
 const printColumnSchema = z.strictObject({
   label: textSchema,
   /** Numbers line up at the end. */
   align: z.enum(["start", "end"]),
+  /**
+   * How the column's text wraps: `none` keeps dates and numbers on one
+   * line, `words` wraps names only between words, and `anywhere` marks the
+   * free-text column that takes the width left over and may break a long
+   * word.
+   */
+  wrap: z.enum(PRINT_WRAPS),
 });
 
 /** One label and value of the summary under the table. */

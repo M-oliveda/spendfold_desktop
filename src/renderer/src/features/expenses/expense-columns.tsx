@@ -2,6 +2,7 @@ import { EyeIcon, EyeOffIcon, PaperclipIcon } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MoneyValue } from "@/components/data/money-value.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { useNumberFormat } from "@/hooks/use-number-format.ts";
 import { useRegional } from "@/hooks/use-regional.ts";
@@ -84,12 +85,14 @@ export function useExpenseColumns(
         id: "family",
         header: t("app:expenses.fields.family"),
         sortKey: "family",
+        wrap: true,
         cell: (row) => row.familyName,
       },
       {
         id: "class",
         header: t("app:expenses.fields.class"),
         sortKey: "class",
+        wrap: true,
         cell: (row) => row.className,
       },
       {
@@ -121,7 +124,12 @@ export function useExpenseColumns(
         header: t("app:expenses.fields.amount"),
         sortKey: "amount",
         numeric: true,
-        cell: (row) => formatMoney(row.amountMinor, currency, locale),
+        cell: (row) => (
+          <MoneyValue
+            minor={row.amountMinor}
+            currency={currency}
+          />
+        ),
       },
       {
         id: "print",

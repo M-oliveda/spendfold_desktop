@@ -5,7 +5,7 @@ import {
 } from "../../shared/dates.ts";
 import { averageMinor, formatMoney } from "../../shared/money.ts";
 import { paperSizeFor } from "../../shared/paper.ts";
-import { formatBasisPoints } from "../../shared/ratios.ts";
+import { formatShare } from "../../shared/ratios.ts";
 import { MAX_PRINT_ROWS } from "../../shared/schemas/print.ts";
 import { findClassById } from "../features/classes/repository.ts";
 import {
@@ -217,12 +217,28 @@ export function createPrintModels(deps: IPrintModelsDeps): IPrintModels {
           details: lines(filters),
           caption: t("app:expenses.caption"),
           columns: [
-            { label: t("app:csv.columns.date"), align: "start" },
-            { label: t("app:csv.columns.family"), align: "start" },
-            { label: t("app:csv.columns.class"), align: "start" },
-            { label: t("app:csv.columns.receiptNumber"), align: "start" },
-            { label: t("app:csv.columns.notes"), align: "start" },
-            { label: t("app:csv.columns.amount"), align: "end" },
+            { label: t("app:csv.columns.date"), align: "start", wrap: "none" },
+            {
+              label: t("app:csv.columns.family"),
+              align: "start",
+              wrap: "words",
+            },
+            {
+              label: t("app:csv.columns.class"),
+              align: "start",
+              wrap: "words",
+            },
+            {
+              label: t("app:csv.columns.receiptNumber"),
+              align: "start",
+              wrap: "words",
+            },
+            {
+              label: t("app:csv.columns.notes"),
+              align: "start",
+              wrap: "anywhere",
+            },
+            { label: t("app:csv.columns.amount"), align: "end", wrap: "none" },
           ],
           rows: rows.map((row) => [
             formatIsoDate(row.spentOn, locale, "short"),
@@ -254,8 +270,10 @@ export function createPrintModels(deps: IPrintModelsDeps): IPrintModels {
         input.to,
         input.orientation
       );
-      const percent = (basisPoints: number): string =>
-        formatBasisPoints(basisPoints, locale);
+      const share = (basisPoints: number, part: string): string =>
+        formatShare(basisPoints, part, locale, (shown) =>
+          t("app:share.hidden", { percent: shown })
+        );
       return {
         pdfName: `Spendfold-report-${input.groupBy}-${input.from}-${input.to}.pdf`,
         model: {
@@ -267,10 +285,11 @@ export function createPrintModels(deps: IPrintModelsDeps): IPrintModels {
             ...REPORT_GROUP_COLUMNS[input.groupBy].map((key) => ({
               label: t(key),
               align: "start" as const,
+              wrap: "words" as const,
             })),
-            { label: t("app:csv.columns.count"), align: "end" },
-            { label: t("app:csv.columns.amount"), align: "end" },
-            { label: t("app:csv.columns.share"), align: "end" },
+            { label: t("app:csv.columns.count"), align: "end", wrap: "none" },
+            { label: t("app:csv.columns.amount"), align: "end", wrap: "none" },
+            { label: t("app:csv.columns.share"), align: "end", wrap: "none" },
           ],
           rows: report.rows.map((row) => [
             input.groupBy === "month"
@@ -280,7 +299,7 @@ export function createPrintModels(deps: IPrintModelsDeps): IPrintModels {
             ...(row.familyName === null ? [] : [row.familyName]),
             number(row.count),
             money(row.totalMinor),
-            percent(row.shareBasisPoints),
+            share(row.shareBasisPoints, row.totalMinor),
           ]),
           summary: summaryItems(report.summary, money, number),
           note: null,

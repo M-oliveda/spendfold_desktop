@@ -117,7 +117,7 @@ export function DashboardPage(): React.JSX.Element {
             }))}
           />
         </DashboardCard>
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           <TopList
             title={t("app:dashboard.topFamilies")}
             items={data.topFamilies}
@@ -133,14 +133,17 @@ export function DashboardPage(): React.JSX.Element {
           <RecentExpenses
             items={data.recent}
             currency={currency}
+            className="@2xl:col-span-2 @5xl:col-span-1"
           />
         </div>
       </div>
     );
   }
 
+  // A size container: the layout follows the room beside the sidebar,
+  // not the window's width.
   return (
-    <div className="flex flex-col gap-6">
+    <div className="@container flex flex-col gap-6">
       <h1 className="font-heading text-xl font-semibold">
         {t("common:nav.dashboard")}
       </h1>

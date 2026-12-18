@@ -2,12 +2,20 @@ import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { amountTicks, tooltipText } from "@/components/data/totals-chart.tsx";
+import {
+  amountTicks,
+  MIN_BAR_PIXELS,
+  minBarSize,
+  NameTick,
+  tooltipText,
+} from "@/components/data/totals-chart.tsx";
 import { ChartTooltipContent } from "@/components/ui/chart.tsx";
 import { useUiStore } from "@/stores/ui.ts";
 import { FAMILIES } from "@/test/expenses.ts";
 import { stubSpendfold } from "@/test/fake-api.ts";
 import { renderApp, renderWithProviders } from "@/test/render-app.tsx";
+
+import { ReportTable } from "./report-table.tsx";
 
 import type { IFakeApi } from "@/test/fake-api.ts";
 import type { Report, ReportGroup } from "@shared/schemas/report.ts";
@@ -382,9 +390,82 @@ describe("ReportsPage", () => {
   });
 });
 
+describe("ReportTable", () => {
+  it("words a share too small to show instead of 0.0%", () => {
+    renderWithProviders(
+      <ReportTable
+        report={{
+          groupBy: "family",
+          rows: [
+            {
+              key: "1",
+              label: "Ocio",
+              familyName: null,
+              count: 1,
+              totalMinor: "1000000000000000",
+              minMinor: 1000,
+              maxMinor: 1000,
+              shareBasisPoints: 10_000,
+            },
+            {
+              key: "2",
+              label: "Hogar",
+              familyName: null,
+              count: 1,
+              totalMinor: "100",
+              minMinor: 100,
+              maxMinor: 100,
+              shareBasisPoints: 0,
+            },
+          ],
+          summary: { ...SUMMARY, count: 2, totalMinor: "1000000000000100" },
+        }}
+        currency="USD"
+      />
+    );
+    expect(tableRows()[1]).toStrictEqual(["Hogar", "1", "$1.00", "< 0.1%"]);
+  });
+});
+
 describe("chart axis", () => {
   it("labels amounts briefly in the regional format", () => {
     expect(amountTicks("USD", "en-US")(1234)).toBe("$1.2K");
+  });
+
+  it("keeps a bar of a small total visible, and none for 0", () => {
+    expect(minBarSize(0.01)).toBe(MIN_BAR_PIXELS);
+    expect(minBarSize(0)).toBe(0);
+    expect(minBarSize(null)).toBe(0);
+  });
+
+  it("writes each name on one line", () => {
+    const tick = {
+      fill: "currentColor",
+      textAnchor: "end",
+      verticalAnchor: "middle",
+      x: 140,
+      y: 20,
+    } as const;
+    const named = renderWithProviders(
+      <svg>
+        <NameTick
+          {...tick}
+          payload={{ value: "Hogar", coordinate: 20, index: 0, offset: 0 }}
+        />
+      </svg>
+    );
+    const text = named.container.querySelector("text");
+    expect(text?.textContent).toBe("Hogar");
+    expect(text?.querySelectorAll("tspan")).toHaveLength(1);
+    const unnamed = renderWithProviders(
+      <svg>
+        <NameTick
+          {...tick}
+          payload={{ value: 3, coordinate: 20, index: 0, offset: 0 }}
+        />
+      </svg>
+    );
+    expect(unnamed.container.querySelector("text")?.textContent).toBe("");
   });
 });
 

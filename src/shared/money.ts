@@ -215,6 +215,41 @@ export function formatMoney(
 }
 
 /**
+ * Amounts from this many major units up are shortened on screen
+ * ({@link formatMoneyCompact}): `$999,999.99` stays exact, `$1.2M` does not.
+ */
+export const COMPACT_FROM_MAJOR = 1_000_000;
+
+/**
+ * Whether an amount is large enough to be shortened on screen: at least
+ * {@link COMPACT_FROM_MAJOR} major units of `currency`.
+ */
+export function isCompactAmount(minor: MinorAmount, currency: string): boolean {
+  const threshold =
+    BigInt(COMPACT_FROM_MAJOR) * 10n ** BigInt(fractionDigits(currency));
+  return BigInt(minor) >= threshold;
+}
+
+/**
+ * Formats an amount in short form with its currency in the OS regional
+ * format, such as `$10B`, `10 Md $US` or `US$ 1,2 mi`, for numbers too long
+ * to fit their place on screen. It is rounded, so every place that shows it
+ * also gives the exact amount ({@link formatMoney}); CSV, print and PDF
+ * always use the exact one.
+ */
+export function formatMoneyCompact(
+  minor: MinorAmount,
+  currency: string,
+  locale: string
+): string {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    notation: "compact",
+  }).format(toDecimalString(minor, currency) as Intl.StringNumericLiteral);
+}
+
+/**
  * Formats an amount without its currency, with the currency's decimals and
  * the locale's grouping (`1.234,56`): what a money field shows, and what
  * {@link toMinor} reads back.

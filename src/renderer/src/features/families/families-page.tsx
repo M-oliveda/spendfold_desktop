@@ -129,13 +129,15 @@ export function FamiliesPage(): React.JSX.Element {
         id: "name",
         header: t("app:catalog.name"),
         sortKey: "name",
+        wrap: true,
         cell: (row) => <span className="font-medium">{row.name}</span>,
       },
       {
         id: "description",
         header: t("app:catalog.description"),
+        wrap: true,
         cell: (row) => (
-          <span className="line-clamp-2 max-w-md text-muted-foreground">
+          <span className="line-clamp-2 text-muted-foreground">
             {row.description}
           </span>
         ),

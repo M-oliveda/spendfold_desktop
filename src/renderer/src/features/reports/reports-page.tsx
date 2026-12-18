@@ -150,8 +150,9 @@ export function ReportsPage(): React.JSX.Element {
     );
   }
 
+  // A size container: the filters follow the room beside the sidebar.
   return (
-    <div className="flex flex-col gap-6">
+    <div className="@container flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-heading text-xl font-semibold">
           {t("common:nav.reports")}
@@ -168,13 +169,13 @@ export function ReportsPage(): React.JSX.Element {
           />
         </div>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="grid grid-cols-1 items-end gap-3 @md:grid-cols-2 @xl:grid-cols-3 @4xl:grid-cols-4">
         <PeriodField
           query={query}
           range={resolvePeriod(query, today)}
           onChange={update}
         />
-        <div className="w-full sm:w-48">
+        <div className="w-full">
           <ChoiceSelect
             label={t("app:reports.groupBy.label")}
             items={REPORT_GROUPS.map((group) => ({
@@ -187,7 +188,7 @@ export function ReportsPage(): React.JSX.Element {
             }}
           />
         </div>
-        <div className="w-full sm:w-56">
+        <div className="w-full">
           <FamilySelect
             label={t("app:expenses.fields.family")}
             families={families.data ?? []}

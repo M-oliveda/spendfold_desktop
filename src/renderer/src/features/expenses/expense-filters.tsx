@@ -62,7 +62,7 @@ function AmountFilter({
       currency={currency}
       locale={locale}
       error={error}
-      className="w-full sm:w-40"
+      className="w-full"
       onBlur={() => {
         const minor = toMinor(text, currency, locale);
         if (text.trim() === "") {
@@ -97,7 +97,8 @@ export interface IExpenseFiltersProps extends Pick<
  * The Expenses filters (MASTERPLAN 4.6, D29): the period (a preset or a
  * custom range), family, class, amount range, attachments, and text in the
  * receipt number or notes. Every filter lives in the address, so Back and
- * Forward restore it.
+ * Forward restore it. The fields share one grid whose columns follow the
+ * room it has, not the window's width.
  */
 export function ExpenseFilters({
   query,
@@ -122,8 +123,8 @@ export function ExpenseFilters({
     query.search !== undefined;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end gap-3">
+    <div className="@container">
+      <div className="grid grid-cols-1 items-end gap-3 @md:grid-cols-2 @xl:grid-cols-3 @4xl:grid-cols-4">
         <PeriodField
           query={query}
           range={range}
@@ -132,13 +133,12 @@ export function ExpenseFilters({
         <SearchField
           label={t("app:expenses.filters.search")}
           value={query.search ?? ""}
+          className="max-w-none"
           onSearch={(search) => {
             update({ search });
           }}
         />
-      </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="w-full sm:w-56">
+        <div className="w-full">
           <FamilySelect
             label={t("app:expenses.fields.family")}
             families={families}
@@ -159,7 +159,7 @@ export function ExpenseFilters({
             }}
           />
         </div>
-        <div className="w-full sm:w-56">
+        <div className="w-full">
           <ClassCombobox
             label={t("app:expenses.fields.class")}
             options={shownClasses}
@@ -193,7 +193,7 @@ export function ExpenseFilters({
             update({ amountMax });
           }}
         />
-        <div className="w-full sm:w-52">
+        <div className="w-full">
           <ChoiceSelect
             label={t("app:expenses.fields.attachments")}
             items={ATTACHMENT_FILTERS.map((choice) => ({
@@ -209,6 +209,7 @@ export function ExpenseFilters({
         {filtered ? (
           <Button
             variant="ghost"
+            className="justify-self-start"
             onClick={() => {
               update({
                 familyId: undefined,

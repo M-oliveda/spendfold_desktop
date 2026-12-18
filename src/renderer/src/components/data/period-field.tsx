@@ -25,7 +25,8 @@ export interface IPeriodFieldProps {
 /**
  * The period of a list or report (D29): a preset, or a custom range with
  * its two dates. A custom range starts from the dates shown, and a start
- * after the end moves the end along (and the reverse).
+ * after the end moves the end along (and the reverse). Each field fills
+ * its place, so the parent's grid decides the widths.
  */
 export function PeriodField({
   query,
@@ -35,7 +36,7 @@ export function PeriodField({
   const { t } = useTranslation();
   return (
     <>
-      <div className="w-full sm:w-48">
+      <div className="w-full">
         <ChoiceSelect
           label={t("app:expenses.period.label")}
           items={PERIOD_CHOICES.map((choice) => ({
@@ -57,7 +58,7 @@ export function PeriodField({
           <DateField
             label={t("app:expenses.period.from")}
             value={range.from}
-            className="w-full sm:w-48"
+            className="w-full"
             onChange={(from) => {
               onChange({
                 period: "custom",
@@ -69,7 +70,7 @@ export function PeriodField({
           <DateField
             label={t("app:expenses.period.to")}
             value={range.to}
-            className="w-full sm:w-48"
+            className="w-full"
             onChange={(to) => {
               onChange({
                 period: "custom",
