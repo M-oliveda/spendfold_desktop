@@ -12,16 +12,18 @@ import { seedCatalog } from "./dataset/catalog.ts";
 import { seedExpenses } from "./dataset/expenses.ts";
 import { seedSettings } from "./dataset/settings.ts";
 import { seedUsers } from "./dataset/users.ts";
-import { clearSeedTarget, prepareSeedTarget, SEED_MANIFEST } from "./guards.ts";
+import {
+  clearSeedTarget,
+  prepareSeedTarget,
+  SEED_MANIFEST,
+  SEED_VERSION,
+} from "./guards.ts";
 
 import type { IKdfParams } from "../../crypto/kdf.ts";
 import type { IClock } from "../../lib/clock.ts";
 import type { ILogger } from "../../lib/logger.ts";
 import type { ISessionStore } from "../../session/session-store.ts";
 import type { ISeedOptions } from "./options.ts";
-
-/** Bumped when the dataset changes, so old folders can be told apart. */
-export const SEED_VERSION = 3;
 
 /** What a dataset step may use while the folder is being built. */
 export interface ISeedContext {

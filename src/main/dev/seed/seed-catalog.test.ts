@@ -23,7 +23,8 @@ import {
   UNUSED_CLASS,
   UNUSED_FAMILY,
 } from "./dataset/catalog.ts";
-import { runSeed, SEED_VERSION } from "./run-seed.ts";
+import { SEED_VERSION } from "./guards.ts";
+import { runSeed } from "./run-seed.ts";
 
 import type { ISessionStore } from "../../session/session-store.ts";
 

@@ -1,6 +1,7 @@
-import { readdir, realpath, rm, rmdir, stat } from "node:fs/promises";
+import { readdir, readFile, realpath, rm, rmdir, stat } from "node:fs/promises";
 import { basename, dirname, join, sep } from "node:path";
 
+import { z } from "../../../shared/zod.ts";
 import {
   IMPORT_JOURNAL,
   IMPORT_STAGING,
@@ -10,6 +11,15 @@ import { AppError } from "../../lib/app-error.ts";
 
 /** The file the seed writes into every folder it creates. */
 export const SEED_MANIFEST = "seed-manifest.json";
+
+/**
+ * The dataset's version, written to {@link SEED_MANIFEST}. Bumped when the
+ * dataset changes, so a folder built by an older seed can be told apart.
+ */
+export const SEED_VERSION = 3;
+
+/** The command that rebuilds a seeded folder; `--` passes it past npm. */
+export const RESET_COMMAND = "npm run db:seed -- --reset";
 
 /**
  * What the app and the seed create in a data folder (MASTERPLAN 4.4 and
@@ -82,6 +92,26 @@ async function resolveReal(path: string): Promise<string> {
   }
 }
 
+const manifestVersionSchema = z.object({
+  seedVersion: z.int().positive(),
+});
+
+/**
+ * The `seedVersion` in the folder's manifest, or `undefined` when the
+ * manifest is missing, unreadable or not one the seed wrote. It only
+ * improves an error message, so it never throws.
+ */
+async function readSeedVersion(dir: string): Promise<number | undefined> {
+  try {
+    const parsed = manifestVersionSchema.safeParse(
+      JSON.parse(await readFile(join(dir, SEED_MANIFEST), "utf8"))
+    );
+    return parsed.success ? parsed.data.seedVersion : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Where the seed may write. */
 export interface ISeedTarget {
   /** The real path of the data folder. */
@@ -100,7 +130,8 @@ export interface ISeedTarget {
  * - The target is resolved to its real path, and refused when it is or is
  *   inside a real Spendfold data folder.
  * - A missing or empty folder is accepted.
- * - A non-empty folder is refused, unless `--reset` is given and the folder
+ * - A non-empty folder is refused, naming an out-of-date seeded folder's
+ *   version, unless `--reset` is given and the folder
  *   holds `seed-manifest.json` (the seed made it) and nothing but
  *   {@link RESETTABLE_ENTRIES}, so the seed never deletes something it did
  *   not create.
@@ -137,8 +168,16 @@ export async function prepareSeedTarget(
     return { dir, exists: true, resetEntries: [] };
   }
   if (!reset) {
+    const version = entries.includes(SEED_MANIFEST)
+      ? await readSeedVersion(dir)
+      : undefined;
+    if (version !== undefined && version < SEED_VERSION) {
+      throw refuse(
+        `SPENDFOLD_DATA_DIR was seeded by seed version ${String(version)}, but the current dataset is version ${String(SEED_VERSION)}; rebuild it with \`${RESET_COMMAND}\` (close the app first)`
+      );
+    }
     throw refuse(
-      "SPENDFOLD_DATA_DIR is not empty; pass --reset to rebuild a seeded folder"
+      `SPENDFOLD_DATA_DIR is not empty; pass --reset to rebuild a seeded folder (\`${RESET_COMMAND}\`)`
     );
   }
   if (!entries.includes(SEED_MANIFEST)) {

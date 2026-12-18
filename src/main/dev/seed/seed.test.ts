@@ -22,10 +22,11 @@ import {
   prepareSeedTarget,
   RESETTABLE_ENTRIES,
   SEED_MANIFEST,
+  SEED_VERSION,
 } from "./guards.ts";
 import { parseSeedOptions } from "./options.ts";
 import { createRandom } from "./random.ts";
-import { DATASET_STEPS, runSeed, SEED_VERSION } from "./run-seed.ts";
+import { DATASET_STEPS, runSeed } from "./run-seed.ts";
 
 import type { ISeedOptions } from "./options.ts";
 
