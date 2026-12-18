@@ -143,9 +143,11 @@ docker compose run --rm dev npm run verify   # every check, in a container
 To try every screen with realistic data, build a seeded data folder (see `MASTERPLAN.md` section 8.1). It holds the encrypted database and keyring with five accounts: `admin`, `editor`, `viewer`, `newhire` (must change the password at the first sign-in) and `former` (inactive, cannot sign in), 8 families and 30 classes (including an unused family and class to try deleting, accented names and names at the length limits), about 50,000 expenses over the 24 months up to `--anchor` (with edge cases such as one minor unit, the largest amount and notes at the 1,000-character limit), and 40 expenses with PNG, JPEG, WebP and PDF attachments, and settings (report title "Spendfold sample data", auto-lock after 15 minutes, update check on). Set `SPENDFOLD_SEED_PASSWORD` in your `.env` first (12 to 256 characters): every active seeded account uses it. The recovery key is not printed; sign in as `admin` and create a new one from Users to try the recovery flow.
 
 ```bash
-docker compose run --rm -e SPENDFOLD_DATA_DIR=/app/.local-data dev npm run db:seed   # add --reset to rebuild
+docker compose run --rm -e SPENDFOLD_DATA_DIR=/app/.local-data dev npm run db:seed
 SPENDFOLD_DATA_DIR="$PWD/.local-data" npm run dev
 ```
+
+To rebuild a seeded folder (close the app first), pass `--reset` after `--`, so npm hands it to the script: `docker compose run --rm -e SPENDFOLD_DATA_DIR=/app/.local-data dev npm run db:seed -- --reset`. Rebuild whenever the dataset changes: `seed-manifest.json` records the `seedVersion` that built the folder, and the seed names it when it refuses a folder built by an older version. The Dashboard and Reports have no data of their own; they are computed from the seeded expenses, so a folder from before the expenses step shows them empty.
 
 Options: `--reset` (rebuild a folder the seed created), `--currency <ISO 4217>` (default `USD`) and `--anchor <YYYY-MM-DD>` (the dataset's "today", default today). Without Docker, run the same script with Electron's Node.js: `SPENDFOLD_DATA_DIR="$PWD/.local-data" ELECTRON_RUN_AS_NODE=1 npx electron --env-file-if-exists=.env scripts/seed.ts`.
 
