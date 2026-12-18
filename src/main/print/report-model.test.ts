@@ -254,6 +254,17 @@ describe("report printout", () => {
     expect(model.note).toBeNull();
   });
 
+  it("words a share too small to show", () => {
+    add(w.ids.rent, "2026-12-06", 9_000_000_000_000);
+    expect(reportModel({ groupBy: "class" }).model.rows[1]).toStrictEqual([
+      "Food",
+      "Groceries",
+      "1",
+      "$100.00",
+      'app:share.hidden {"percent":"0.1%"}',
+    ]);
+  });
+
   it("names months in full and keeps to a family", () => {
     const { model } = reportModel({
       groupBy: "month",

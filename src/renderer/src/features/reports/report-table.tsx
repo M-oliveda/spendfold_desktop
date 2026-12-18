@@ -14,7 +14,11 @@ import {
 import { useNumberFormat } from "@/hooks/use-number-format.ts";
 import { useRegional } from "@/hooks/use-regional.ts";
 import { formatMonth } from "@shared/dates.ts";
-import { BASIS_POINTS, formatBasisPoints } from "@shared/ratios.ts";
+import {
+  BASIS_POINTS,
+  formatBasisPoints,
+  formatShare,
+} from "@shared/ratios.ts";
 
 import type { Report } from "@shared/schemas/report.ts";
 
@@ -38,6 +42,8 @@ export function ReportTable({
   const { locale } = useRegional();
   const formatNumber = useNumberFormat();
   const byClass = report.groupBy === "class";
+  const hidden = (percent: string): string =>
+    t("app:share.hidden", { percent });
   const end = "text-end tabular-nums";
   // Row headers read like cells: the column header style is for the top row.
   const rowHead =
@@ -101,7 +107,7 @@ export function ReportTable({
               />
             </TableCell>
             <TableCell className={end}>
-              {formatBasisPoints(row.shareBasisPoints, locale)}
+              {formatShare(row.shareBasisPoints, row.totalMinor, locale, hidden)}
             </TableCell>
           </TableRow>
         ))}

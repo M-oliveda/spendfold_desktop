@@ -100,6 +100,25 @@ const FULL: Partial<Dashboard> = {
 };
 
 describe("DashboardPage", () => {
+  it("words a share too small to show instead of 0.0%", async () => {
+    renderApp(
+      "/",
+      withDashboard({
+        ...FULL,
+        topFamilies: [
+          {
+            id: 1,
+            name: "Hogar",
+            familyName: null,
+            totalMinor: "100",
+            shareBasisPoints: 0,
+          },
+        ],
+      })
+    );
+    expect(await screen.findByText("< 0.1%")).toBeVisible();
+  });
+
   it("shows this month against last month, the leaders and the latest", async () => {
     const fake = withDashboard(FULL);
     renderApp("/", fake);

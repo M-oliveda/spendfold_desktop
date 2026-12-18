@@ -637,6 +637,9 @@
   "chart": {
     "value": "{{label}}: {{value}}"
   },
+  "share": {
+    "hidden": "< {{percent}}"
+  },
   "settings": {
     "loading": "Loading settings…",
     "retry": "Try again",

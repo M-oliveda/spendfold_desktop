@@ -89,3 +89,30 @@ export function formatBasisPoints(
     maximumFractionDigits: decimals,
   }).format(basisPoints / BASIS_POINTS);
 }
+
+/** The smallest share shown as a number: 0.1 %, one decimal's step. */
+export const MIN_SHOWN_SHARE_BASIS_POINTS = 10;
+
+/**
+ * Whether a share would read "0.0 %" although its amount is not 0, so it
+ * reads "< 0.1 %" instead. One decimal rounds half up, so below 0.05 %.
+ */
+export function isShareHidden(basisPoints: number, part: MinorAmount): boolean {
+  return BigInt(part) > 0n && basisPoints * 2 < MIN_SHOWN_SHARE_BASIS_POINTS;
+}
+
+/**
+ * Formats a share with one decimal (`12.5 %`), or, when it would read
+ * "0.0 %" for an amount that is not 0, gives the smallest shown share to
+ * `hidden`, which words it (`< 0.1 %`, message `app:share.hidden`).
+ */
+export function formatShare(
+  basisPoints: number,
+  part: MinorAmount,
+  locale: string,
+  hidden: (percent: string) => string
+): string {
+  return isShareHidden(basisPoints, part)
+    ? hidden(formatBasisPoints(MIN_SHOWN_SHARE_BASIS_POINTS, locale))
+    : formatBasisPoints(basisPoints, locale);
+}

@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils.ts";
 import { formatIsoDate } from "@shared/dates.ts";
 import {
   formatBasisPoints,
+  formatShare,
   MAX_SHOWN_CHANGE_BASIS_POINTS,
 } from "@shared/ratios.ts";
 
@@ -224,7 +225,12 @@ export function TopList({
                   currency={currency}
                 />
                 <span className="block text-xs text-muted-foreground">
-                  {formatBasisPoints(item.shareBasisPoints, locale)}
+                  {formatShare(
+                    item.shareBasisPoints,
+                    item.totalMinor,
+                    locale,
+                    (percent) => t("app:share.hidden", { percent })
+                  )}
                 </span>
               </span>
             </li>

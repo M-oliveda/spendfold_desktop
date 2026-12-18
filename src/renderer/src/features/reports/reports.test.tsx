@@ -15,6 +15,8 @@ import { FAMILIES } from "@/test/expenses.ts";
 import { stubSpendfold } from "@/test/fake-api.ts";
 import { renderApp, renderWithProviders } from "@/test/render-app.tsx";
 
+import { ReportTable } from "./report-table.tsx";
+
 import type { IFakeApi } from "@/test/fake-api.ts";
 import type { Report, ReportGroup } from "@shared/schemas/report.ts";
 
@@ -385,6 +387,43 @@ describe("ReportsPage", () => {
     expect(
       await screen.findByText("This screen has nothing to print.")
     ).toBeInTheDocument();
+  });
+});
+
+describe("ReportTable", () => {
+  it("words a share too small to show instead of 0.0%", () => {
+    renderWithProviders(
+      <ReportTable
+        report={{
+          groupBy: "family",
+          rows: [
+            {
+              key: "1",
+              label: "Ocio",
+              familyName: null,
+              count: 1,
+              totalMinor: "1000000000000000",
+              minMinor: 1000,
+              maxMinor: 1000,
+              shareBasisPoints: 10_000,
+            },
+            {
+              key: "2",
+              label: "Hogar",
+              familyName: null,
+              count: 1,
+              totalMinor: "100",
+              minMinor: 100,
+              maxMinor: 100,
+              shareBasisPoints: 0,
+            },
+          ],
+          summary: { ...SUMMARY, count: 2, totalMinor: "1000000000000100" },
+        }}
+        currency="USD"
+      />
+    );
+    expect(tableRows()[1]).toStrictEqual(["Hogar", "1", "$1.00", "< 0.1%"]);
   });
 });
 
