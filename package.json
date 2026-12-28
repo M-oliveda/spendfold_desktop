@@ -1,7 +1,7 @@
 {
   "name": "spendfold",
   "productName": "Spendfold",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Offline desktop app for recording and analysing expenses",
   "author": "Mauricio Oliveda",
